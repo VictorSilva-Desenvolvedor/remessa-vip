@@ -24,23 +24,36 @@ public class QuadroDoTelaoTests
     }
 
     [Fact]
-    public void RN24_sempre_3_no_podio_e_7_na_lista_mesmo_com_vagas()
+    public void RN24_sempre_3_no_podio_e_12_na_lista_mesmo_com_vagas()
     {
         var quadro = QuadroDoTelao.Montar(Painel([500, 400, 300, 200, 100]));
 
         Assert.Equal(3, quadro.Podio.Count);
-        Assert.Equal(7, quadro.Lista.Count);
-        Assert.Equal(["4º", "5º", "6º", "7º", "8º", "9º", "10º"], quadro.Lista.Select(l => l.Posicao));
-        Assert.Equal([false, false, true, true, true, true, true], quadro.Lista.Select(l => l.Vaga));
-        Assert.Null(quadro.Lista[2].Nome);
+        Assert.Equal(12, quadro.Lista.Count);
+        Assert.Equal(Enumerable.Range(4, 12).Select(n => $"{n}º"), quadro.Lista.Select(l => l.Posicao));
+        Assert.Equal([false, false], quadro.Lista.Take(2).Select(l => l.Vaga));
+        Assert.All(quadro.Lista.Skip(2), l => Assert.True(l.Vaga));
     }
 
     [Fact]
-    public void RN24_mostra_so_o_top10()
+    public void RN24_mostra_so_o_top15()
     {
-        var quadro = QuadroDoTelao.Montar(Painel(Enumerable.Range(1, 14).Select(i => 2000 - i * 10).ToArray()));
+        var quadro = QuadroDoTelao.Montar(Painel(Enumerable.Range(1, 18).Select(i => 2000 - i * 10).ToArray()));
 
-        Assert.Equal("Loja 10", quadro.Lista[^1].Nome);
+        Assert.Equal("Loja 15", quadro.Lista[^1].Nome);
+    }
+
+    [Fact]
+    public void RN24_do_11o_ao_15o_aparece_sem_premio()
+    {
+        var quadro = QuadroDoTelao.Montar(Painel(Enumerable.Range(1, 15).Select(i => 2000 - i * 10).ToArray()));
+        var decimo = quadro.Lista.Single(l => l.Numero == 10);
+        var depois = quadro.Lista.Where(l => l.Numero > 10).ToList();
+
+        Assert.Equal((true, "1.900"), (decimo.Premiada, decimo.Etiquetas));
+        Assert.Equal(5, depois.Count);
+        Assert.All(depois, l => Assert.Equal((false, null, null), (l.Premiada, l.Etiquetas, l.Envelopes)));
+        Assert.All(depois, l => Assert.NotNull(l.Pacotes));
     }
 
     [Fact]

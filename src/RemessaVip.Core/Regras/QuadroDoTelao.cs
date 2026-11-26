@@ -3,7 +3,10 @@ using RemessaVip.Core.Servicos;
 
 namespace RemessaVip.Core.Regras;
 
-/// <summary>Uma linha do Telão já em texto. <see cref="Vaga"/> = posição ainda sem ninguém.</summary>
+/// <summary>
+/// Uma linha do Telão já em texto. <see cref="Vaga"/> = posição ainda sem ninguém;
+/// <see cref="Premiada"/> = dentro do Top 10, que ganha prêmio (o 11º ao 15º aparece sem prêmio, RN-24).
+/// </summary>
 public sealed record LinhaDoTelao(
     int Numero,
     string Posicao,
@@ -16,6 +19,8 @@ public sealed record LinhaDoTelao(
     bool SubiuHoje = false)
 {
     public bool Vaga => Nome is null;
+
+    public bool Premiada => Numero <= CalculadoraDePremios.TamanhoDoTop;
 
     public static LinhaDoTelao Vazia(int numero) =>
         new(numero, Formatacao.Posicao(numero), null, null, 0, null, null, null);
@@ -39,11 +44,12 @@ public sealed record QuadroDoTelao(
     QuadroDeCampeoes? Campeoes)
 {
     private const int TamanhoDoPodio = CalculadoraDePremios.TamanhoDoPodio;
-    private const int TamanhoDoTop = CalculadoraDePremios.TamanhoDoTop;
+    /// <summary>RN-24: o Telão mostra até o 15º; só o Top 10 ganha prêmio.</summary>
+    public const int TamanhoDoTelao = 15;
 
     public static QuadroDoTelao Montar(PainelDoRanking painel)
     {
-        var linhas = Enumerable.Range(1, TamanhoDoTop)
+        var linhas = Enumerable.Range(1, TamanhoDoTelao)
             .Select(n => painel.Ranking.FirstOrDefault(p => p.Posicao == n) is { } p ? DaPosicao(p, painel) : LinhaDoTelao.Vazia(n))
             .ToList();
 

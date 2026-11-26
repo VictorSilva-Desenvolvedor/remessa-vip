@@ -56,7 +56,9 @@ aquele total primeiro** (data/hora do último lançamento válido mais antiga). 
 empatar, ordem alfabética do nome de exibição. As posições são sempre sequenciais
 (1º, 2º, 3º… — nunca dois "3º").
 
-**RN-24 — Telão mostra o Top 10.** Do 11º para baixo aparece só no Balcão.
+**RN-24 — Telão mostra o Top 15.** O 11º ao 15º aparecem no Telão **sem prêmio** (quem está
+perto do Top 10 se vê e corre atrás); o prêmio continua só no Top 10 (RN-30, RN-31). Do 16º
+para baixo aparece só no Balcão. (Era Top 10 até 11/2026; decidido pelo dono em 26/11/2026.)
 
 **RN-25 — Linha de corte ⚙️ (P-01).** Se houver 10 ou mais no ranking, o Telão mostra
 no rodapé quantos pacotes tem o 10º colocado: *"Para entrar no TOP 10: mais de 1.250
