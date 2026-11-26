@@ -221,6 +221,85 @@ public sealed class ServicoDeRankingTests : IDisposable
     }
 
     [Fact]
+    public void UX02_cadastrar_e_lancar_cria_o_cliente_junto_com_o_lancamento()
+    {
+        var servico = Iniciar();
+
+        var resultado = servico.CadastrarELancar("  Loja Nova ", 120);
+
+        Assert.Equal(("Loja Nova", 120), (resultado.Cliente.NomeExibicao, resultado.TotalDoMes));
+        Assert.Single(_disco.CarregarClientes());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10000)]
+    public void UX02_pacotes_invalidos_nao_deixam_cliente_fantasma(int pacotes)
+    {
+        var servico = Iniciar();
+
+        Assert.Throws<OperacaoInvalidaException>(() => servico.CadastrarELancar("Loja Nova", pacotes));
+
+        Assert.Empty(servico.Clientes);
+        Assert.Empty(_disco.CarregarClientes());
+    }
+
+    [Fact]
+    public void UX02_nome_repetido_e_recusado_antes_de_lancar()
+    {
+        var servico = Iniciar();
+        servico.CadastrarCliente("Loja");
+
+        Assert.Throws<OperacaoInvalidaException>(() => servico.CadastrarELancar("loja", 10));
+        Assert.Empty(_disco.CarregarMes(Novembro).Lancamentos);
+    }
+
+    [Fact]
+    public void B02_painel_guarda_a_posicao_do_comeco_do_dia()
+    {
+        var servico = Iniciar();
+        var a = servico.CadastrarCliente("A");
+        var b = servico.CadastrarCliente("B");
+        servico.Lancar(a.Id, 300, Em(2026, 11, 25, 10, 0));
+        servico.Lancar(b.Id, 200, Em(2026, 11, 25, 11, 0));
+
+        servico.Lancar(b.Id, 200);
+
+        Assert.Equal(2, servico.Painel.PosicaoNoComecoDoDia[b.Id]);
+        Assert.Equal(1, servico.Painel.PosicaoNoComecoDoDia[a.Id]);
+        Assert.True(servico.Painel.SubiuHoje(b.Id));
+        Assert.False(servico.Painel.SubiuHoje(a.Id));
+    }
+
+    [Fact]
+    public void B02_quem_entrou_hoje_nao_ganha_seta()
+    {
+        var servico = Iniciar();
+        var nova = servico.CadastrarCliente("Nova");
+
+        servico.Lancar(nova.Id, 50);
+
+        Assert.False(servico.Painel.SubiuHoje(nova.Id));
+    }
+
+    [Fact]
+    public void B02_seta_some_no_dia_seguinte()
+    {
+        var servico = Iniciar();
+        var a = servico.CadastrarCliente("A");
+        var b = servico.CadastrarCliente("B");
+        servico.Lancar(a.Id, 300, Em(2026, 11, 25, 10, 0));
+        servico.Lancar(b.Id, 200, Em(2026, 11, 25, 11, 0));
+        servico.Lancar(b.Id, 200);
+        Assert.True(servico.Painel.SubiuHoje(b.Id));
+
+        _relogio.SetUtcNow(Em(2026, 11, 27, 0, 0, 30).ToUniversalTime());
+        servico.VerificarVirada();
+
+        Assert.False(_publicados[^1].SubiuHoje(b.Id));
+    }
+
+    [Fact]
     public void RN40_cadastro_guarda_o_nome_sem_espacos_nas_pontas()
     {
         var cliente = Iniciar().CadastrarCliente("  Loja da Moda ");

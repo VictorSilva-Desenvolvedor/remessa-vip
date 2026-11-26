@@ -19,6 +19,7 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
     private MesDeLancamentos _mes = MesDeLancamentos.Vazio(Competencia.Atual(relogio));
     private ResultadoFinal? _resultadoAnterior;
     private PainelDoRanking? _painel;
+    private DateOnly _diaDoPainel;
 
     /// <summary>Disparado a cada mudança visível. Pode vir de qualquer thread: a UI deve despachar.</summary>
     public event Action<PainelDoRanking>? RankingAtualizado;
@@ -69,8 +70,10 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
         {
             virou = VirarSeNecessario();
             var anterior = _painel;
+            var diaAnterior = _diaDoPainel;
             var novo = Recalcular();
-            mudou = virou || anterior?.CampeoesDoMesAnterior != novo.CampeoesDoMesAnterior ? novo : null;
+            var virouODia = diaAnterior != _diaDoPainel;
+            mudou = virou || virouODia || anterior?.CampeoesDoMesAnterior != novo.CampeoesDoMesAnterior ? novo : null;
         }
 
         if (mudou is not null)
@@ -115,6 +118,27 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
 
         Publicar(painel);
         return resultado;
+    }
+
+    /// <summary>
+    /// UX-02: cliente novo só nasce junto com o primeiro lançamento. Tudo é validado antes (nome,
+    /// pacotes, data), então digitar errado e desistir não deixa cliente fantasma.
+    /// </summary>
+    public ResultadoDoLancamento CadastrarELancar(string nome, int pacotes, DateTimeOffset? data = null)
+    {
+        Cliente cliente;
+        lock (_trava)
+        {
+            VirarSeNecessario();
+            var agora = relogio.GetLocalNow();
+            Recusar(Validacoes.NomeDeCliente(nome, _clientes, ignorarId: null));
+            Recusar(Validacoes.Pacotes(pacotes));
+            Recusar(Validacoes.DataDoLancamento(data ?? agora, agora));
+            cliente = new Cliente(Guid.NewGuid(), nome.Trim(), Ativo: true, Observacao: "");
+            SalvarClientes([.. _clientes, cliente]);
+        }
+
+        return Lancar(cliente.Id, pacotes, data);
     }
 
     /// <summary>RN-12. Só no mês aberto; cancelar de novo não muda nada.</summary>
@@ -403,13 +427,23 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
             ? _resultadoAnterior
             : null;
 
+        // B-02: o ranking como estava à meia-noite de hoje, para a seta de "subiu hoje".
+        var agora = relogio.GetLocalNow();
+        var comecoDoDia = new DateTimeOffset(agora.Date, agora.Offset);
+        var rankingDoComecoDoDia = CalculadoraDeRanking.Calcular(
+            _clientes, _mes.Lancamentos.Where(l => l.DataHora < comecoDoDia).ToList(), _mes.Competencia, _configuracao.Premios);
+        _diaDoPainel = DateOnly.FromDateTime(agora.DateTime);
+
         _painel = new PainelDoRanking(
             _mes.Competencia,
             ranking,
             _configuracao.MostrarLinhaDeCorte ? LinhaDeCorte.Calcular(ranking) : null,
             campeoes,
             _resultadoAnterior?.FaltamEntregar ?? 0,
-            _configuracao);
+            _configuracao)
+        {
+            PosicaoNoComecoDoDia = rankingDoComecoDoDia.ToDictionary(p => p.Cliente.Id, p => p.Posicao),
+        };
         return _painel;
     }
 

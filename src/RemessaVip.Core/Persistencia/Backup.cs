@@ -1,4 +1,5 @@
 using System.Globalization;
+using RemessaVip.Core.Dominio;
 
 namespace RemessaVip.Core.Persistencia;
 
@@ -53,10 +54,11 @@ public static class Backup
     }
 
     /// <summary>
-    /// Volta os dados para o backup do <paramref name="dia"/>. Os arquivos atuais (talvez quebrados)
-    /// são guardados antes em <c>backup/quebrado-AAAAMMDD-HHMMSS/</c>; nada é apagado de vez.
+    /// UX-04: volta do backup do <paramref name="dia"/> só os arquivos que não abrem; os bons ficam
+    /// como estão. Os estragados são guardados antes em <c>backup/quebrado-AAAAMMDD-HHMMSS/</c>.
+    /// Mês estragado que não existia no backup sai de cena (fica guardado). Devolve os arquivos trocados.
     /// </summary>
-    public static void Restaurar(string pastaDados, DateOnly dia, TimeProvider relogio)
+    public static IReadOnlyList<string> Restaurar(string pastaDados, DateOnly dia, TimeProvider relogio)
     {
         var origem = Path.Combine(pastaDados, "backup", dia.ToString(FormatoDaPasta, CultureInfo.InvariantCulture));
         if (!Directory.Exists(origem))
@@ -64,15 +66,66 @@ public static class Backup
             throw new DirectoryNotFoundException($"Não há backup de {dia:dd/MM/yyyy}.");
         }
 
-        var guarda = Path.Combine(pastaDados, "backup", $"quebrado-{relogio.GetLocalNow():yyyyMMdd-HHmmss}");
-        CopiarDados(pastaDados, guarda);
-
-        foreach (var arquivo in ArquivosDeDados(pastaDados))
+        var estragados = ArquivosDeDados(pastaDados)
+            .Select(arquivo => Path.GetRelativePath(pastaDados, arquivo))
+            .Where(relativo => !Abre(pastaDados, relativo))
+            .ToList();
+        if (estragados.Count == 0)
         {
-            File.Delete(arquivo);
+            return [];
         }
 
-        CopiarDados(origem, pastaDados);
+        var guarda = Path.Combine(pastaDados, "backup", $"quebrado-{relogio.GetLocalNow():yyyyMMdd-HHmmss}");
+        foreach (var relativo in estragados)
+        {
+            var atual = Path.Combine(pastaDados, relativo);
+            var guardado = Path.Combine(guarda, relativo);
+            Directory.CreateDirectory(Path.GetDirectoryName(guardado)!);
+            File.Copy(atual, guardado, overwrite: true);
+
+            var doBackup = Path.Combine(origem, relativo);
+            if (File.Exists(doBackup))
+            {
+                File.Copy(doBackup, atual, overwrite: true);
+            }
+            else
+            {
+                File.Delete(atual);
+            }
+        }
+
+        return estragados;
+    }
+
+    /// <summary>Um arquivo de dados (config, clientes ou um mês) abre e passa na validação?</summary>
+    private static bool Abre(string pastaDados, string relativo)
+    {
+        var repositorio = new RepositorioJson(pastaDados, TimeProvider.System);
+        try
+        {
+            switch (Path.GetFileName(relativo))
+            {
+                case "config.json" when !relativo.Contains(Path.DirectorySeparatorChar):
+                    repositorio.CarregarConfiguracao();
+                    break;
+                case "clientes.json" when !relativo.Contains(Path.DirectorySeparatorChar):
+                    repositorio.CarregarClientes();
+                    break;
+                default:
+                    if (Competencia.TryParse(Path.GetFileNameWithoutExtension(relativo), out var competencia))
+                    {
+                        repositorio.CarregarMes(competencia);
+                    }
+
+                    break;
+            }
+
+            return true;
+        }
+        catch (DadosInvalidosException erro) when (erro.InnerException is not IOException)
+        {
+            return false;
+        }
     }
 
     private static bool AbreInteiro(string pasta)

@@ -79,6 +79,23 @@ public class QuadroDoTelaoTests
     }
 
     [Fact]
+    public void B02_seta_so_para_quem_subiu_desde_o_comeco_do_dia()
+    {
+        var painel = Painel([500, 400, 300]);
+        var ids = painel.Ranking.Select(p => p.Cliente.Id).ToArray();
+        var (primeiro, segundo) = (ids[0], ids[1]);
+        painel = painel with
+        {
+            PosicaoNoComecoDoDia = new Dictionary<Guid, int> { [primeiro] = 2, [segundo] = 1 },
+        };
+
+        var quadro = QuadroDoTelao.Montar(painel);
+
+        Assert.Equal([true, false, false], quadro.Podio.Select(l => l.SubiuHoje));
+        Assert.False(quadro.Lista[0].SubiuHoje);
+    }
+
+    [Fact]
     public void RN52_rodape_vem_da_configuracao()
     {
         Assert.Equal(ConfiguracaoApp.FraseRodapePadrao, QuadroDoTelao.Montar(Painel([])).Rodape);

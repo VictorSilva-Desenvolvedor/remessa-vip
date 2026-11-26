@@ -53,6 +53,23 @@ public sealed class BackupTests : IDisposable
     }
 
     [Fact]
+    public void UX04_restaurar_mexe_so_no_arquivo_estragado()
+    {
+        Repositorio().SalvarClientes([Cliente("Backup")]);
+        Repositorio().SalvarMes(MesDeLancamentos.Vazio(Novembro));
+        _relogio.Advance(TimeSpan.FromDays(1));
+        var loja = Cliente("Lançado hoje");
+        Repositorio().SalvarClientes([loja]);
+        File.WriteAllText(_pasta.Arquivo("meses", "2026-11.json"), "{ quebrado");
+
+        var restaurados = Backup.Restaurar(_pasta.Caminho, new DateOnly(2026, 11, 25), _relogio);
+
+        Assert.Equal([Path.Combine("meses", "2026-11.json")], restaurados);
+        Assert.Equal("Lançado hoje", Assert.Single(Repositorio().CarregarClientes()).NomeExibicao);
+        Assert.Empty(Repositorio().CarregarMes(Novembro).Lancamentos);
+    }
+
+    [Fact]
     public void Restaurar_tira_mes_que_nao_existia_no_backup()
     {
         Repositorio().SalvarClientes([Cliente("Bom")]);

@@ -15,6 +15,15 @@ public sealed record PainelDoRanking(
     int PremiosNaoEntreguesDoMesAnterior,
     ConfiguracaoApp Configuracao)
 {
+    /// <summary>B-02: posição de cada cliente no começo de hoje (só quem já estava no ranking).</summary>
+    public IReadOnlyDictionary<Guid, int> PosicaoNoComecoDoDia { get; init; } = new Dictionary<Guid, int>();
+
+    /// <summary>B-02: estava no ranking no começo do dia e hoje está numa posição melhor.</summary>
+    public bool SubiuHoje(Guid clienteId) =>
+        PosicaoNoComecoDoDia.TryGetValue(clienteId, out var antes)
+        && Ranking.FirstOrDefault(p => p.Cliente.Id == clienteId) is { } agora
+        && agora.Posicao < antes;
+
     /// <summary>"RANKING DE NOVEMBRO" (RN-03).</summary>
     public string Titulo => Competencia.Titulo;
 

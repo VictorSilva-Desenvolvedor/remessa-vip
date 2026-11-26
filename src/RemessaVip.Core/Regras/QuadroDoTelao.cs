@@ -12,7 +12,8 @@ public sealed record LinhaDoTelao(
     int Total,
     string? Pacotes,
     string? Etiquetas,
-    string? Sacos)
+    string? Sacos,
+    bool SubiuHoje = false)
 {
     public bool Vaga => Nome is null;
 
@@ -43,7 +44,7 @@ public sealed record QuadroDoTelao(
     public static QuadroDoTelao Montar(PainelDoRanking painel)
     {
         var linhas = Enumerable.Range(1, TamanhoDoTop)
-            .Select(n => painel.Ranking.FirstOrDefault(p => p.Posicao == n) is { } p ? DaPosicao(p) : LinhaDoTelao.Vazia(n))
+            .Select(n => painel.Ranking.FirstOrDefault(p => p.Posicao == n) is { } p ? DaPosicao(p, painel) : LinhaDoTelao.Vazia(n))
             .ToList();
 
         return new QuadroDoTelao(
@@ -57,7 +58,7 @@ public sealed record QuadroDoTelao(
             painel.CampeoesDoMesAnterior is { } resultado ? MontarCampeoes(resultado, painel.Competencia.Anterior) : null);
     }
 
-    private static LinhaDoTelao DaPosicao(PosicaoNoRanking p) => new(
+    private static LinhaDoTelao DaPosicao(PosicaoNoRanking p, PainelDoRanking painel) => new(
         p.Posicao,
         Formatacao.Posicao(p.Posicao),
         p.Cliente.Id,
@@ -65,7 +66,8 @@ public sealed record QuadroDoTelao(
         p.TotalPacotes,
         Formatacao.Numero(p.TotalPacotes),
         TextoOuNulo(p.Etiquetas),
-        TextoOuNulo(p.Sacos));
+        TextoOuNulo(p.Sacos),
+        painel.SubiuHoje(p.Cliente.Id));
 
     private static QuadroDeCampeoes MontarCampeoes(ResultadoFinal resultado, Competencia competencia)
     {
