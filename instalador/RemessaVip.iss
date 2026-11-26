@@ -7,7 +7,7 @@
 ;   (Documentos\RemessaVip): ranking, clientes e backups continuam lá.
 ; - Identidade da loja Jasmine Dresses: assistente escuro, cabide com vestido de pétalas (imagens de gerar-imagens.py).
 
-#define Versao "1.1.0"
+#define Versao "1.2.0"
 #define Nome "Remessa VIP"
 #define Exe "RemessaVip.exe"
 
