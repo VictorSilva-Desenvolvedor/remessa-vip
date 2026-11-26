@@ -1,0 +1,93 @@
+# Remessa VIP — manual do balcão
+
+Uma página para quem usa no dia a dia. O programa tem duas janelas:
+
+- **Balcão** — no seu monitor. É onde você lança os pacotes.
+- **Telão** — no monitor vertical virado para o cliente. Só mostra; não precisa mexer.
+
+![Telão com o ranking do mês](manual/telao-ranking.png)
+
+---
+
+## Instalar (uma vez)
+
+1. Copie `RemessaVip.exe` para uma pasta do computador da loja, por exemplo `C:\RemessaVip\`.
+   Não precisa instalar mais nada.
+2. Abra o `RemessaVip.exe`. O Balcão aparece e o Telão abre sozinho no monitor vertical.
+3. Na aba **Configurações**, confira o monitor do Telão (o botão **Identificar** mostra o número
+   de cada monitor) e deixe marcado **Abrir o Remessa VIP quando o Windows ligar**. Clique em **Salvar**.
+
+Para atualizar o programa no futuro: feche-o e troque o `RemessaVip.exe` pelo novo. Os dados não
+ficam no `.exe`, então nada se perde.
+
+## Lançar pacotes (o dia todo)
+
+Na aba **Lançar**, só com o teclado:
+
+1. Digite parte do nome do cliente → **Enter** (ou Tab).
+2. Digite a quantidade de pacotes → **Enter**.
+3. Pronto: aparece em verde `✓ +200 para Loja da Moda — total 3.200 — agora em 4º (subiu 2)` e o
+   Telão já mudou.
+
+- **Cliente novo:** digite o nome inteiro; aparece **＋ Cadastrar "Nome"** → Enter.
+- **Esqueceu de lançar ontem:** marque **Lançar em outro dia deste mês** e escolha o dia.
+
+## Corrigir um engano
+
+- **Acabou de lançar errado:** aperte **Ctrl+Z**. O último lançamento é desfeito.
+- **Foi um lançamento mais antigo de hoje:** em **Lançamentos de hoje**, clique em **Cancelar** na linha.
+- Depois, lance de novo o número certo. (Lançamento não se edita; cancela e lança de novo.)
+- **Nome do cliente errado:** aba **Clientes** → escolha o cliente → corrija → **Salvar nome**.
+- **Cliente que não deve mais aparecer:** aba **Clientes** → **Inativar**. Dá para reativar depois.
+
+## Quando o cliente pergunta "quanto eu tô?"
+
+Aba **Ranking**: mostra todo mundo (inclusive do 11º para baixo) e quanto falta para subir uma posição.
+
+## Telão
+
+- **Fechar:** clique no Telão e aperte **ESC**. Ou use o botão **Fechar Telão** no topo do Balcão.
+- **Abrir de novo:** botão **Abrir Telão** no topo do Balcão.
+- **Sem o monitor vertical ligado**, o Telão abre como uma janela de prévia no seu monitor.
+
+## Virada do mês (dia 1º)
+
+Não precisa fazer nada. À meia-noite do dia 1º o programa:
+
+- fecha o mês que acabou e guarda o resultado final (os prêmios ficam valendo como estavam);
+- começa o ranking novo, zerado;
+- nos 3 primeiros dias, o Telão alterna com **"CAMPEÕES DE {MÊS}"** — quem ganhou o mês que passou.
+
+![Tela de campeões do mês anterior](manual/telao-campeoes.png)
+
+## Entregar os prêmios
+
+1. Aba **Meses anteriores** → escolha o mês.
+2. Ao entregar o prêmio a alguém, clique em **Marcar entregue** na linha dele.
+3. Enquanto faltar entregar, o Balcão mostra um aviso amarelo no topo.
+4. **Exportar para Excel (CSV)** gera uma planilha com a lista, na pasta `exportacoes`.
+
+## Mudar prêmios e textos
+
+Aba **Configurações** → **Salvar**. Vale na hora para o mês atual; meses fechados não mudam.
+
+- **Etiquetas:** "arredondar para baixo na centena" (2.360 → 2.300) ou "igual aos pacotes".
+- **Sacos de segurança** do 1º, 2º e 3º.
+- **Frase do rodapé** (até 60 letras).
+- **"Para entrar no TOP 10"** ligado ou desligado.
+- **Dias mostrando os campeões** (0 desliga).
+
+## Onde estão os dados
+
+Na pasta **Documentos\RemessaVip** (botão **Abrir pasta** em Configurações).
+
+- Copiar essa pasta para um pendrive guarda tudo.
+- Há cópias automáticas dos últimos 60 dias na subpasta `backup`.
+- Se algum arquivo estragar, ao abrir o programa ele pergunta se pode voltar para a última cópia
+  boa. Responda **Sim**: o que foi lançado depois da cópia precisa ser lançado de novo.
+
+## Se der problema
+
+- **Faixa vermelha no topo do Balcão:** o último lançamento **não** foi salvo. Tente de novo; se
+  continuar, chame quem cuida do computador.
+- Detalhes técnicos de qualquer erro ficam em `Documentos\RemessaVip\erros.log`.

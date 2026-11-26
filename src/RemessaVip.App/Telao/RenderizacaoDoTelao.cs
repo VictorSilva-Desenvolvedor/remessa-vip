@@ -49,7 +49,7 @@ internal static class RenderizacaoDoTelao
         var fundo = new System.Windows.Controls.Grid { Width = Largura, Height = Altura };
         fundo.Resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/RemessaVip.App;component/Telao/TemaTelao.xaml"),
+            Source = new Uri("pack://application:,,,/Telao/TemaTelao.xaml"),
         });
         fundo.SetResourceReference(System.Windows.Controls.Panel.BackgroundProperty, "TFundo");
         fundo.Children.Add(tela);

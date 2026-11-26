@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\RemessaVip.Core\RemessaVip.Core.csproj" />
@@ -12,6 +12,19 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- O programa se chama RemessaVip.exe (o namespace continua RemessaVip.App). -->
+    <AssemblyName>RemessaVip</AssemblyName>
+    <Product>Remessa VIP</Product>
+    <Description>Ranking mensal de clientes para o balcão</Description>
+  </PropertyGroup>
+
+  <!-- Publicação: um .exe só, sem .pdb e sem precisar instalar .NET (ADR-0001). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
   </PropertyGroup>
 
 </Project>
