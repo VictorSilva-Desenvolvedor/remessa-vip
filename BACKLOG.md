@@ -8,37 +8,6 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 
 ---
 
-## 2026-11-26 — UX-01 Cancelar da lista não pede confirmação
-
-- **Arquivo:** `src/RemessaVip.App/Balcao/LancarView.xaml` (botão Cancelar), `LancarViewModel.Cancelar`.
-- **Sintoma:** um clique cancela na hora; a única volta é lançar de novo, o que muda a hora do
-  lançamento e pode mudar o desempate (RN-23).
-- **Sugestão:** confirmação inline ("Cancelar? Sim / Não") ou `Restaurar` no Core.
-- **Por que não agora:** decisão de produto (achado do ux-reviewer na Fase 2).
-
-## 2026-11-26 — UX-02 Cliente cadastrado com nome digitado errado
-
-- **Arquivo:** `LancarViewModel.EscolherSugestao`.
-- **Sintoma:** Enter em "Cadastrar" grava o cliente antes do lançamento; nome com erro de digitação
-  vira cliente fantasma (corrige-se renomeando ou inativando na aba Clientes; há aviso na tela).
-- **Sugestão:** só criar o cliente quando o lançamento for confirmado.
-- **Por que não agora:** muda o fluxo; decidir com uso real.
-
-## 2026-11-26 — UX-03 Lançamento em outro dia não aparece em "Lançamentos de hoje"
-
-- **Sintoma:** só dá para desfazer com Ctrl+Z (se for o último da sessão); o histórico da aba
-  Clientes não tem Cancelar.
-- **Sugestão:** botão Cancelar no histórico do cliente, ou lista "recentes" em vez de "de hoje".
-- **Por que não agora:** decisão de produto.
-
-## 2026-11-26 — UX-04 Restaurar backup troca todos os arquivos
-
-- **Arquivo:** `src/RemessaVip.Core/Persistencia/Backup.cs` (`Restaurar`).
-- **Sintoma:** se só um arquivo estragou, a restauração volta também os que estavam bons (perde
-  lançamentos do dia além do necessário). Os arquivos atuais ficam guardados em `backup/quebrado-*`.
-- **Sugestão:** restaurar só o(s) arquivo(s) que não abrem.
-- **Por que não agora:** decisão de produto; caso raro.
-
 ## 2026-11-26 — UX-05 Pontos não verificados em execução
 
 - **ESC do Telão em tela cheia:** depende de `Activate()` vencer o `WS_EX_NOACTIVATE`; conferir no
@@ -55,10 +24,16 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 - Telão em prévia abre centralizado e pode cobrir o Balcão.
 - **Por que não agora:** baixa severidade; juntar numa passada de polimento.
 
-## 2026-11-26 — B-02 Indicador de subida
+## 2026-11-26 — VIS-01 Restos claros e rigidez no Balcão escuro
 
-- **Sugestão:** seta ↑ discreta ao lado de quem subiu de posição hoje.
-- **Por que não agora:** precisa guardar a posição do início do dia; validar com uso real.
+- Caixas de mensagem do Windows (`MessageBox`, ex.: "Fechar o Remessa VIP?") e a barra de título
+  seguem o tema claro do Windows; escurecer pede janela de diálogo própria e `DwmSetWindowAttribute`.
+- Colunas do GridView são fixas: maximizado sobra espaço à direita; abaixo de ~1250 px a
+  confirmação "Sim / Não" de Lançar corta um pouco. Solução: linhas em Grid com colunas `*`.
+- Sugestões empurram o formulário; ideal seria lista flutuante sobre os campos.
+- A faixa "prêmios não entregues" aparece em todas as abas (o doc 03 pede só em Lançar, discreta).
+- Calendário e menu de contexto escuros foram vistos só fora do popup real; conferir no PC.
+- **Por que não agora:** pedem código/decisão; primeira rodada do design escuro já entregue.
 
 ## 2026-11-26 — B-03 "Revelação do mês"
 

@@ -25,7 +25,8 @@ registra só o que é específico ou exceção.
   rápido e à prova de erro de digitação.
 - **Entidade central:** **Lançamento** (cliente + quantidade de pacotes + data/hora).
   O ranking é sempre derivado dos lançamentos do mês.
-- **Fase atual:** núcleo pronto (Fase 1: regras, dados e serviço testados); telas ainda não.
+- **Fase atual:** em uso — Fases 0–5 entregues (núcleo, Balcão, Telão, operação, 1ª rodada de melhorias).
+  Próximas mudanças vêm do uso real na loja.
   Isso proíbe: banco de dados servidor, nuvem, login, serviço pago, instalador
   complexo, qualquer dependência que exija internet para funcionar.
 - **Idioma:** Português (pt-BR) em documentação, interface, mensagens e commits.

@@ -22,6 +22,8 @@ ficam no `.exe`, então nada se perde.
 
 ## Lançar pacotes (o dia todo)
 
+![Balcão: aba Lançar](manual/balcao-lancar.png)
+
 Na aba **Lançar**, só com o teclado:
 
 1. Digite parte do nome do cliente → **Enter** (ou Tab).
@@ -29,13 +31,16 @@ Na aba **Lançar**, só com o teclado:
 3. Pronto: aparece em verde `✓ +200 para Loja da Moda — total 3.200 — agora em 4º (subiu 2)` e o
    Telão já mudou.
 
-- **Cliente novo:** digite o nome inteiro; aparece **＋ Cadastrar "Nome"** → Enter.
+- **Cliente novo:** digite o nome inteiro; aparece **＋ Cadastrar "Nome"** → Enter. Ele só é
+  cadastrado quando você confirmar o lançamento (desistiu com Esc? nada é criado).
 - **Esqueceu de lançar ontem:** marque **Lançar em outro dia deste mês** e escolha o dia.
 
 ## Corrigir um engano
 
 - **Acabou de lançar errado:** aperte **Ctrl+Z**. O último lançamento é desfeito.
-- **Foi um lançamento mais antigo de hoje:** em **Lançamentos de hoje**, clique em **Cancelar** na linha.
+- **Foi um lançamento mais antigo de hoje:** em **Lançamentos de hoje**, clique em **Cancelar** na
+  linha e confirme em **Sim**.
+- **Foi em outro dia do mês:** aba **Clientes** → escolha o cliente → **Cancelar** no lançamento → **Sim**.
 - Depois, lance de novo o número certo. (Lançamento não se edita; cancela e lança de novo.)
 - **Nome do cliente errado:** aba **Clientes** → escolha o cliente → corrija → **Salvar nome**.
 - **Cliente que não deve mais aparecer:** aba **Clientes** → **Inativar**. Dá para reativar depois.
@@ -55,6 +60,11 @@ Aba **Ranking**: mostra todo mundo (inclusive do 11º para baixo) e quanto falta
   de monitor sozinho. Escolher o monitor em que o Balcão está faz o Telão cobrir o Balcão.
 - **Vai desligar ou trocar o monitor do Telão de lugar?** Feche o Telão antes (botão **Fechar Telão**) e abra de novo
   depois que o monitor estiver ligado.
+
+## Seta de subida
+
+No Telão, quem subiu de posição hoje ganha uma setinha dourada ao lado do nome. Ela some à
+meia-noite.
 
 ## Virada do mês (dia 1º)
 

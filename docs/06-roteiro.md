@@ -126,6 +126,14 @@ e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para le
 
 ## Fase 5 — Melhorias (depois de uso real)
 
-Só depois de ~2 semanas de uso, com o que o dono e os clientes disserem. Candidatas
-no [BACKLOG.md](../BACKLOG.md) e nas propostas de [07-perguntas-abertas.md](07-perguntas-abertas.md).
-Mudança em regra de prêmio passa por `game-economy-balance` e `systems-thinker`.
+Escolhidas pelo dono em 2026-11-26 (o resto segue no [BACKLOG.md](../BACKLOG.md)):
+
+- [x] UX-01 — "Cancelar" pede "Cancelar? Sim / Não" na própria linha.
+- [x] UX-02 — cliente novo só é criado junto com o lançamento (`CadastrarELancar`).
+- [x] UX-03 — Cancelar também no histórico do cliente (aba Clientes), com a mesma confirmação.
+- [x] UX-04 — restaurar backup troca só o arquivo estragado.
+- [x] B-02 — seta dourada no Telão para quem subiu de posição hoje (RN-27).
+- [x] Novo design do Balcão: escuro, "irmão do Telão", navegação lateral, números do mês no topo.
+
+Próximas candidatas só depois de ~2 semanas de uso real. Mudança em regra de prêmio passa por
+`game-economy-balance` e `systems-thinker`.

@@ -69,6 +69,10 @@ a tela **"CAMPEÕES DE {MÊS ANTERIOR}"** com o Top 3 do resultado congelado (RN
 posição, nome, pacotes e prêmio. Sem resultado anterior (primeiro mês de uso), não
 alterna.
 
+**RN-27 — Seta de subida (B-02).** No Telão, ao lado do nome de quem está numa posição melhor
+do que estava à meia-noite de hoje, aparece uma seta dourada. Quem entrou no ranking hoje não
+ganha seta (não tinha posição antes). A seta some na virada do dia.
+
 ## Prêmios
 
 **RN-30 — Etiquetas ⚙️ (P-03).** A regra das etiquetas é **configurável**, separada

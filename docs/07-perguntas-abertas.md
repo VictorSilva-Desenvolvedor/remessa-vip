@@ -32,8 +32,8 @@ Não entram sem aprovação. Detalhe no [BACKLOG.md](../BACKLOG.md).
 
 | # | Ideia | Por quê |
 |---|---|---|
-| B-02 | Seta ↑ ao lado de quem subiu hoje | Reforça movimento; quem é ultrapassado vê |
 | B-03 | "Revelação do mês" (maior crescimento vs. mês anterior) | O 1º tende a ser sempre o mesmo "peixe grande"; dá chance a quem é pequeno |
 | B-04 | Meta coletiva da loja ("este mês: 18.430 pacotes") | Sensação de comunidade, mostra movimento da agência |
 
-B-01 (campeões do mês anterior) foi aprovada e virou a RN-26.
+B-01 (campeões do mês anterior) foi aprovada e virou a RN-26. B-02 (seta de subida) foi aprovada em
+2026-11-26 e virou a RN-27.

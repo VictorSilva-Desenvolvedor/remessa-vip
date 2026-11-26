@@ -80,6 +80,17 @@ some — o espaço vazio também convida a entrar.
 **Objetivo:** lançar uma entrega em **até 5 segundos, só com o teclado**, sem tirar
 o olho do cliente por mais que isso.
 
+### Estrutura e visual (Fase 5)
+
+- **Escuro, "irmão do Telão":** grafite, um único acento dourado (ação principal e o que é do
+  ranking), Bahnschrift. Tokens e contrastes medidos em `Tema/Tema.xaml`.
+- **Barra lateral:** marca (coroa + REMESSA VIP), navegação com ícones (Lançar, Ranking, Clientes,
+  Meses anteriores, Configurações; a atual com barra dourada), cartão do Telão (situação + Abrir/
+  Fechar) e a dica do Ctrl+Z.
+- **Cabeçalho da área:** data de hoje, "RANKING DE {MÊS}" em dourado e três números do mês: no
+  ranking, pacotes no mês e líder. Abaixo, as faixas de erro de gravação e de prêmios pendentes.
+- Imagens de cada aba: `RemessaVip.exe --dados <pasta> --renderizar <saída>` (sem abrir janela).
+
 ### Aba "Lançar" (abre nela, foco no campo Cliente)
 
 Fluxo principal:
