@@ -27,8 +27,20 @@ public sealed record ConfiguracaoPremios(
         new(new RegraEtiquetas(ModoEtiquetas.Centena, ModoEtiquetas.Centena), [1000, 700, 500]);
 }
 
-/// <summary>Onde e como o Telão abre. <see cref="Monitor"/> é o nome do dispositivo do Windows.</summary>
-public sealed record ConfiguracaoTelao(string? Monitor, bool AbrirAoIniciar);
+/// <summary>Fundo animado do Telão (RN-53): três escuros e um claro, todos com etiquetas caindo.</summary>
+public enum FundoDoTelao
+{
+    PretoDourado,
+    VerdeJasmine,
+    RosaNoturno,
+    Claro,
+}
+
+/// <summary>
+/// Onde e como o Telão abre. <see cref="Monitor"/> é o nome do dispositivo do Windows. <see cref="Fundo"/>
+/// tem padrão porque os arquivos gravados antes dele não têm a chave.
+/// </summary>
+public sealed record ConfiguracaoTelao(string? Monitor, bool AbrirAoIniciar, FundoDoTelao Fundo = FundoDoTelao.PretoDourado);
 
 /// <summary>Tudo o que o dono ajusta na aba Configurações.</summary>
 public sealed record ConfiguracaoApp(

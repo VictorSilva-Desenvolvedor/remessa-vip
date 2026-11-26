@@ -72,7 +72,7 @@ public sealed class RepositorioJsonTests : IDisposable
     {
         var config = ConfiguracaoApp.Padrao with
         {
-            Telao = new ConfiguracaoTelao(@"\\.\DISPLAY2", false),
+            Telao = new ConfiguracaoTelao(@"\\.\DISPLAY2", false, FundoDoTelao.Claro),
             Premios = new ConfiguracaoPremios(new RegraEtiquetas(ModoEtiquetas.Exato, ModoEtiquetas.Centena), [1200, 800, 400]),
             DiasCampeoesMesAnterior = 0,
         };
@@ -86,7 +86,7 @@ public sealed class RepositorioJsonTests : IDisposable
     }
 
     [Fact]
-    public void Envelopes_continuam_com_as_chaves_antigas_do_arquivo()
+    public void Arquivo_antigo_abre_com_as_chaves_de_sacos_e_sem_fundo_do_telao()
     {
         // Os arquivos já gravados usam "sacosPorPosicao" e "sacos" (antes de virar "envelopes de segurança").
         _pasta.Escrever("""
@@ -106,6 +106,7 @@ public sealed class RepositorioJsonTests : IDisposable
         _repositorio.SalvarMes(new MesDeLancamentos(Novembro, true, [], resultado));
 
         Assert.Equal([900, 600, 300], _repositorio.CarregarConfiguracao().Premios.EnvelopesPorPosicao);
+        Assert.Equal(FundoDoTelao.PretoDourado, _repositorio.CarregarConfiguracao().Telao.Fundo);
         Assert.Contains("\"sacos\": 1000", File.ReadAllText(_pasta.Arquivo("meses", "2026-11.json")));
         Assert.Equal(1000, _repositorio.CarregarMes(Novembro).ResultadoFinal!.Premiados[0].Envelopes);
     }
@@ -122,6 +123,7 @@ public sealed class RepositorioJsonTests : IDisposable
         Assert.Contains("\"nomeExibicao\": \"Ateliê Bela\"", clientes);
         Assert.Contains("\"versao\": 1", clientes);
         Assert.Contains("\"top3\": \"centena\"", config);
+        Assert.Contains("\"fundo\": \"pretoDourado\"", config);
     }
 
     [Fact]

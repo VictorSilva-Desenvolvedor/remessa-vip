@@ -81,6 +81,10 @@
                                           AutomationProperties.Name="Monitor do Telão" />
                             </DockPanel>
                             <TextBlock Style="{StaticResource LinhaDeAviso}" Text="{Binding AvisoDoMonitor}" />
+                            <TextBlock Text="Fundo animado" Margin="0,12,0,6" />
+                            <ComboBox Style="{StaticResource Lista}" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding Fundos}" SelectedItem="{Binding Fundo}" DisplayMemberPath="Texto"
+                                      AutomationProperties.Name="Fundo animado do Telão" />
                             <CheckBox Style="{StaticResource Caixa}" Margin="0,8,0,0" Content="Abrir o Telão quando o programa abrir"
                                       IsChecked="{Binding AbrirTelaoAoIniciar}" />
                             <CheckBox Style="{StaticResource Caixa}" Content="Mostrar &quot;Para entrar no TOP 10&quot;"

@@ -19,6 +19,8 @@ public sealed record OpcaoDeMonitor(string? Nome, string Texto, bool Principal =
 
 public sealed record OpcaoDeEtiquetas(ModoEtiquetas Modo, string Texto);
 
+public sealed record OpcaoDeFundo(FundoDoTelao Fundo, string Texto);
+
 /// <summary>
 /// Aba "Configurações" (docs/03-telas.md). Edita uma cópia; só vale ao clicar em Salvar. Mudanças
 /// valem na hora para o mês aberto e nunca alteram meses encerrados (INV-08).
@@ -31,7 +33,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     /// <summary>Campos que o dono edita: mexer em qualquer um apaga o aviso anterior e recalcula "há mudanças".</summary>
     private static readonly HashSet<string> CamposEditaveis =
     [
-        nameof(Monitor), nameof(AbrirTelaoAoIniciar), nameof(EtiquetasTop3), nameof(EtiquetasDemais),
+        nameof(Monitor), nameof(AbrirTelaoAoIniciar), nameof(Fundo), nameof(EtiquetasTop3), nameof(EtiquetasDemais),
         nameof(Envelopes1), nameof(Envelopes2), nameof(Envelopes3), nameof(Frase), nameof(MostrarLinhaDeCorte),
         nameof(DiasCampeoes), nameof(IniciarComWindows),
     ];
@@ -54,6 +56,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _abrirTelaoAoIniciar;
+
+    [ObservableProperty]
+    private OpcaoDeFundo? _fundo;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Previa))]
@@ -106,6 +111,15 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public ObservableCollection<OpcaoDeMonitor> Monitores { get; } = [];
 
+    /// <summary>RN-53: os quatro fundos animados do Telão.</summary>
+    public IReadOnlyList<OpcaoDeFundo> Fundos { get; } =
+    [
+        new(FundoDoTelao.PretoDourado, "Preto e dourado"),
+        new(FundoDoTelao.VerdeJasmine, "Verde Jasmine"),
+        new(FundoDoTelao.RosaNoturno, "Rosa noturno"),
+        new(FundoDoTelao.Claro, "Claro (rosa e creme)"),
+    ];
+
     public IReadOnlyList<OpcaoDeEtiquetas> ModosDeEtiquetas { get; } =
     [
         new(ModoEtiquetas.Centena, "Arredondar para baixo na centena"),
@@ -125,6 +139,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             var c = _servico.Configuracao;
             return Monitor?.Nome != c.Telao.Monitor
                 || AbrirTelaoAoIniciar != c.Telao.AbrirAoIniciar
+                || Fundo?.Fundo != c.Telao.Fundo
                 || EtiquetasTop3?.Modo != c.Premios.Etiquetas.Top3
                 || EtiquetasDemais?.Modo != c.Premios.Etiquetas.Demais
                 || Envelopes1.Trim() != Envelopes(c, 0)
@@ -206,6 +221,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         {
             MontarMonitores(c.Telao.Monitor);
             AbrirTelaoAoIniciar = c.Telao.AbrirAoIniciar;
+            Fundo = Fundos.First(o => o.Fundo == c.Telao.Fundo);
             EtiquetasTop3 = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Top3);
             EtiquetasDemais = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Demais);
             Envelopes1 = Envelopes(c, 0);
@@ -244,7 +260,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         var anterior = _servico.Configuracao;
         var nova = anterior with
         {
-            Telao = new ConfiguracaoTelao(Monitor?.Nome, AbrirTelaoAoIniciar),
+            Telao = new ConfiguracaoTelao(Monitor?.Nome, AbrirTelaoAoIniciar, Fundo?.Fundo ?? FundoDoTelao.PretoDourado),
             Premios = new ConfiguracaoPremios(
                 new RegraEtiquetas(EtiquetasTop3?.Modo ?? ModoEtiquetas.Centena, EtiquetasDemais?.Modo ?? ModoEtiquetas.Centena),
                 [s1, s2, s3]),
