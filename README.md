@@ -7,9 +7,20 @@ Ranking mensal de clientes para o balcão de uma agência de envio de pacotes.
 - **Balcão** — monitor do atendente, no mesmo PC: lança "+200 pacotes para a Loja da
   Moda" em poucos segundos, só com o teclado.
 
+## Baixar
+
+**[⬇ Baixar o instalador (RemessaVip-Setup-1.0.0.exe, 42 MB)](https://github.com/VictorSilva-Desenvolvedor/remessa-vip/releases/download/v1.0.0/RemessaVip-Setup-1.0.0.exe)**
+— Windows 10/11, sem precisar instalar mais nada. Notas da versão em
+[Releases](https://github.com/VictorSilva-Desenvolvedor/remessa-vip/releases/latest).
+
+Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações →
+Executar assim mesmo** (o instalador não tem assinatura digital paga).
+
+## Sobre o projeto
+
 C# / .NET 10 / WPF. Dados em JSON em `Documentos\RemessaVip\`.
 
-**Situação:** Fases 0–4 com o código pronto (171 testes); falta usar um dia na loja.
+**Situação:** Fases 0–5 entregues (180 testes); versão 1.0.0 publicada.
 
 - **Para usar:** [docs/manual-do-dono.md](docs/manual-do-dono.md).
 - **Gerar o instalador para compartilhar:** `instalador/gerar-instalador.ps1` → `instalador/saida/RemessaVip-Setup-1.0.0.exe`
