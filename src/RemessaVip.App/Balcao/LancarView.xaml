@@ -1,0 +1,247 @@
+<UserControl x:Class="RemessaVip.App.Balcao.LancarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:LancarViewModel}"
+             Loaded="AoCarregar"
+             DataContextChanged="AoTrocarContexto">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" MinWidth="460" />
+            <ColumnDefinition Width="{StaticResource EspacoColunas}" />
+            <ColumnDefinition Width="4*" MinWidth="475" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Formulário: cliente → Enter → pacotes → Enter -->
+        <StackPanel Grid.Column="0">
+            <Border Style="{StaticResource Cartao}">
+                <StackPanel>
+                    <TextBlock Text="CLIENTE" Style="{StaticResource Rotulo}" />
+                    <TextBox x:Name="CampoCliente" Style="{StaticResource CampoGrande}"
+                             Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="AoTeclarNoCliente"
+                             AutomationProperties.Name="Cliente: digite parte do nome" />
+                    <TextBlock Text="{Binding ErroCliente}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
+                               Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ErroCliente}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Sugestões: setas escolhem, Enter confirma; o foco fica no campo -->
+                    <ListBox x:Name="ListaDeSugestoes"
+                             ItemsSource="{Binding Sugestoes}" SelectedItem="{Binding SugestaoSelecionada}"
+                             Focusable="False" Margin="0,6,0,0" MaxHeight="340"
+                             Foreground="{StaticResource Texto}"
+                             BorderBrush="{StaticResource Borda}" Background="{StaticResource Superficie}"
+                             PreviewMouseLeftButtonUp="AoClicarSugestao"
+                             AutomationProperties.Name="Sugestões de cliente">
+                        <ListBox.Style>
+                            <Style TargetType="ListBox">
+                                <Style.Triggers>
+                                    <Trigger Property="HasItems" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.Style>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource LinhaDaSugestao}" />
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:SugestaoDeCliente}">
+                                <StackPanel>
+                                    <TextBlock x:Name="Nome" Text="{Binding Texto}" FontSize="{StaticResource TamanhoDestaque}"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Detalhe}" Foreground="{StaticResource TextoSuave}"
+                                               FontSize="{StaticResource TamanhoRotulo}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding EhCadastro}" Value="True">
+                                        <Setter TargetName="Nome" Property="Foreground" Value="{StaticResource Acento}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Cliente escolhido -->
+                    <Border Style="{StaticResource Faixa}" Margin="0,12,0,0"
+                            Background="{StaticResource AcentoFundo}" BorderBrush="{StaticResource Acento}"
+                            Visibility="{Binding TemClienteEscolhido, Converter={StaticResource SeVerdadeiro}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ClienteEscolhido.NomeExibicao}" FontSize="{StaticResource TamanhoDestaque}"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="{Binding ResumoDoEscolhido}" Foreground="{StaticResource TextoSuave}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="PACOTES" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                    <TextBox x:Name="CampoPacotes" Style="{StaticResource CampoGrande}" MaxLength="4" Width="200"
+                             HorizontalAlignment="Left"
+                             Text="{Binding Pacotes, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="AoTeclarNosPacotes"
+                             PreviewTextInput="SoNumeros"
+                             DataObject.Pasting="AoColar"
+                             InputMethod.IsInputMethodEnabled="False"
+                             AutomationProperties.Name="Quantidade de pacotes" />
+                    <TextBlock Text="{Binding ErroPacotes}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
+                               Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ErroPacotes}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- RN-11: esqueceu de lançar ontem -->
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <!-- MinHeight 40: o alvo do clique é o controle inteiro, não só a caixinha -->
+                        <CheckBox Content="Lançar em outro dia deste mês" IsChecked="{Binding OutroDia}" MinHeight="40" />
+                        <DatePicker Margin="12,0,0,0" MinWidth="150" SelectedDate="{Binding Dia}"
+                                    DisplayDateStart="{Binding PrimeiroDiaDoMes, Mode=OneWay}"
+                                    DisplayDateEnd="{Binding Hoje, Mode=OneWay}"
+                                    Visibility="{Binding OutroDia, Converter={StaticResource SeVerdadeiro}}"
+                                    AutomationProperties.Name="Dia do lançamento" />
+                    </StackPanel>
+
+                    <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                        <Button DockPanel.Dock="Left" Style="{StaticResource BotaoPrincipal}" Content="Lançar  (Enter)"
+                                Command="{Binding ConfirmarCommand}" />
+                        <Button DockPanel.Dock="Left" Style="{StaticResource Botao}" Content="Limpar  (Esc)" Margin="10,0,0,0"
+                                Command="{Binding LimparCommand}" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Resultado do lançamento (some sozinho em ~4 s) -->
+            <Border Margin="0,16,0,0"
+                    Visibility="{Binding TemMensagem, Converter={StaticResource SeVerdadeiro}}">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Faixa}">
+                        <Setter Property="Background" Value="{StaticResource SucessoFundo}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource Sucesso}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding MensagemDeDesfeito}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AvisoFundo}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource Aviso}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Mensagem}" FontSize="{StaticResource TamanhoMensagem}" FontWeight="SemiBold"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MensagemDeDesfeito}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Aviso}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+        </StackPanel>
+
+        <!-- Lançamentos de hoje -->
+        <Border Grid.Column="2" Style="{StaticResource Cartao}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="LANÇAMENTOS DE HOJE" Style="{StaticResource Rotulo}" />
+                <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" Foreground="{StaticResource TextoSuave}"
+                           TextWrapping="Wrap" FontSize="{StaticResource TamanhoRotulo}"
+                           Text="Lançou errado? Cancele aqui e lance de novo o valor certo." />
+                <Grid>
+                    <!-- Lista só de consulta + botão Cancelar por linha. Lista e linhas não são paradas do Tab e a
+                         navegação é "Continue": assim o Tab chega em cada Cancelar (por padrão o ListView
+                         "engole" o Tab e os botões das linhas ficam inalcançáveis pelo teclado). -->
+                    <ListView ItemsSource="{Binding LancamentosDeHoje}" BorderThickness="0"
+                              Focusable="False" KeyboardNavigation.TabNavigation="Continue"
+                              AutomationProperties.Name="Lançamentos de hoje">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                                <Setter Property="Focusable" Value="False" />
+                                <!-- o botão Cancelar já dá altura à linha -->
+                                <Setter Property="Padding" Value="0,2" />
+                                <Style.Triggers>
+                                    <!-- Cancelado: texto suave (contraste mantido, 5,2:1+) em vez de Opacity, que o derrubava a ~2,7:1 -->
+                                    <DataTrigger Binding="{Binding Cancelado}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Hora" Width="56">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Hora}" Style="{StaticResource Numero}" HorizontalAlignment="Left" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Cliente" Width="190" DisplayMemberBinding="{Binding Cliente}" />
+                                <GridViewColumn Width="74">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Pacotes}" Style="{StaticResource Numero}" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="" Width="96">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <!-- MinHeight = altura do botão (40, o alvo mínimo do projeto): linha cancelada (sem botão) não fica mais baixa -->
+                                            <Grid MinHeight="40">
+                                                <Button Content="Cancelar" Style="{StaticResource Botao}" Padding="10,2" MinHeight="40"
+                                                        FontSize="{StaticResource TamanhoRotulo}"
+                                                        Command="{Binding DataContext.CancelarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        AutomationProperties.Name="{Binding DescricaoDoCancelamento}"
+                                                        Visibility="{Binding PodeCancelar, Converter={StaticResource SeVerdadeiro}}" />
+                                                <TextBlock Text="{Binding Situacao}" FontStyle="Italic" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <!-- Estado vazio -->
+                    <TextBlock Text="Nenhum lançamento hoje ainda." Foreground="{StaticResource TextoSuave}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LancamentosDeHoje.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

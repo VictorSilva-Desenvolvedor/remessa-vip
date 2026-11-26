@@ -1,0 +1,232 @@
+<UserControl x:Class="RemessaVip.App.Balcao.ClientesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:ClientesViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" />
+            <ColumnDefinition Width="{StaticResource EspacoColunas}" />
+            <ColumnDefinition Width="4*" MinWidth="360" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Lista -->
+        <Border Grid.Column="0" Style="{StaticResource Cartao}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="NOVO CLIENTE" Style="{StaticResource Rotulo}" />
+                    <!-- O botão vem antes no XAML só para o DockPanel dar o resto da largura ao campo; o TabIndex
+                         põe o campo primeiro na ordem do Tab (senão o Tab caía no botão antes de digitar). -->
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrincipal}" Content="Cadastrar"
+                                Margin="10,0,0,0" Command="{Binding CadastrarCommand}"
+                                KeyboardNavigation.TabIndex="2"
+                                AutomationProperties.Name="Cadastrar novo cliente" />
+                        <TextBox Style="{StaticResource Campo}" MaxLength="24"
+                                 Text="{Binding NovoNome, UpdateSourceTrigger=PropertyChanged}"
+                                 KeyboardNavigation.TabIndex="1"
+                                 AutomationProperties.Name="Nome do novo cliente">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding CadastrarCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <!-- A recusa do cadastro aparece aqui: o painel da direita só existe com um cliente escolhido -->
+                    <TextBlock Text="{Binding ErroNovoNome}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
+                               Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ErroNovoNome}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock Text="BUSCAR" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                    <TextBox Style="{StaticResource Campo}" Text="{Binding Filtro, UpdateSourceTrigger=PropertyChanged}"
+                             MinHeight="40"
+                             AutomationProperties.Name="Buscar cliente" />
+                    <CheckBox Content="Mostrar inativos" IsChecked="{Binding MostrarInativos}" Margin="0,4,0,4" MinHeight="40" />
+                </StackPanel>
+
+                <Grid>
+                    <ListView ItemsSource="{Binding Lista}" SelectedItem="{Binding Selecionado}" BorderThickness="0"
+                              AutomationProperties.Name="Clientes">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Inativo}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Cliente" Width="240" DisplayMemberBinding="{Binding Nome}" />
+                                <GridViewColumn Width="150">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="Neste mês" HorizontalAlignment="Right" />
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding NoMes}" Style="{StaticResource Numero}" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="" Width="80" DisplayMemberBinding="{Binding Situacao}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <!-- Estado vazio (filtro sem resultado ou nenhum cliente cadastrado) -->
+                    <TextBlock Text="Nenhum cliente encontrado." Foreground="{StaticResource TextoSuave}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Lista.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Detalhe do selecionado -->
+        <Border Grid.Column="2" Style="{StaticResource Cartao}">
+            <Grid>
+                <TextBlock Text="Escolha um cliente na lista para editar." Foreground="{StaticResource TextoSuave}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding TemSelecionado}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <DockPanel Visibility="{Binding TemSelecionado, Converter={StaticResource SeVerdadeiro}}">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="NOME NO TELÃO (até 24 letras)" Style="{StaticResource Rotulo}" />
+                        <!-- Campo antes do botão no Tab (ver a nota em "Novo cliente"); Enter salva, como no cadastro -->
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Salvar nome"
+                                    Margin="10,0,0,0" Command="{Binding SalvarNomeCommand}"
+                                    KeyboardNavigation.TabIndex="2" />
+                            <TextBox Style="{StaticResource Campo}" MaxLength="24"
+                                     Text="{Binding NomeEditado, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyboardNavigation.TabIndex="1"
+                                     AutomationProperties.Name="Nome no Telão">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SalvarNomeCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+
+                        <TextBlock Text="OBSERVAÇÃO (só aparece aqui)" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Salvar"
+                                    Margin="10,0,0,0" Command="{Binding SalvarObservacaoCommand}"
+                                    KeyboardNavigation.TabIndex="2"
+                                    AutomationProperties.Name="Salvar observação" />
+                            <TextBox Style="{StaticResource Campo}"
+                                     Text="{Binding ObservacaoEditada, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyboardNavigation.TabIndex="1"
+                                     AutomationProperties.Name="Observação">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SalvarObservacaoCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+
+                        <Button Style="{StaticResource Botao}" Content="{Binding TextoBotaoAtivo}" HorizontalAlignment="Left"
+                                Margin="0,16,0,0" Command="{Binding AlternarAtivoCommand}" />
+
+                        <TextBlock Text="{Binding Mensagem}" Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="SemiBold"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Visibility="{Binding TemMensagem, Converter={StaticResource SeVerdadeiro}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Erro}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock Text="LANÇAMENTOS NESTE MÊS" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                    </StackPanel>
+
+                    <Grid>
+                        <ListView ItemsSource="{Binding Historico}" BorderThickness="0"
+                                  AutomationProperties.Name="Lançamentos do cliente neste mês">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                                    <Style.Triggers>
+                                        <!-- Cancelado: texto suave (contraste mantido) em vez de Opacity -->
+                                        <DataTrigger Binding="{Binding Cancelado}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Quando" Width="120">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Quando}" Style="{StaticResource Numero}" HorizontalAlignment="Left" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Width="90">
+                                        <GridViewColumn.Header>
+                                            <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
+                                        </GridViewColumn.Header>
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Pacotes}" Style="{StaticResource Numero}" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="" Width="90" DisplayMemberBinding="{Binding Situacao}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <TextBlock Text="Nenhum lançamento neste mês." Foreground="{StaticResource TextoSuave}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Historico.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

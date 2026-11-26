@@ -1,0 +1,78 @@
+<UserControl x:Class="RemessaVip.App.Balcao.RankingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:RankingViewModel}">
+    <Border Style="{StaticResource Cartao}">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <TextBlock Text="{Binding Resumo}" FontSize="{StaticResource TamanhoDestaque}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding LinhaDeCorte}" Foreground="{StaticResource Acento}" Margin="0,4,0,0" />
+                <TextBlock Foreground="{StaticResource TextoSuave}" Margin="0,4,0,0" FontSize="{StaticResource TamanhoRotulo}"
+                           Text="Do 11º em diante só aparece aqui, não no Telão. Use para responder &quot;quanto eu tô?&quot;." />
+            </StackPanel>
+            <ListView ItemsSource="{Binding Linhas}" BorderThickness="0"
+                      AutomationProperties.Name="Ranking completo do mês">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                        <Style.Triggers>
+                            <!-- 11º em diante: fora do Telão, texto suave -->
+                            <DataTrigger Binding="{Binding NoTop10}" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="60">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Pos." HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Posicao}" FontWeight="Bold" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Cliente" Width="260" DisplayMemberBinding="{Binding Cliente}" />
+                        <GridViewColumn Width="100">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Pacotes}" FontWeight="SemiBold" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="100">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Etiquetas" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Etiquetas}" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="90">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Sacos" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Sacos}" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Para subir uma posição" Width="340" DisplayMemberBinding="{Binding ParaPassar}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+    </Border>
+</UserControl>

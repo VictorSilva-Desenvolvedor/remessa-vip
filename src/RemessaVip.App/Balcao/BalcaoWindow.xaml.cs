@@ -1,0 +1,59 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+
+namespace RemessaVip.App.Balcao;
+
+public partial class BalcaoWindow : Window
+{
+    public BalcaoWindow(BalcaoViewModel viewModel)
+    {
+        InitializeComponent();
+        DataContext = viewModel;
+    }
+
+    private BalcaoViewModel ViewModel => (BalcaoViewModel)DataContext;
+
+    /// <summary>
+    /// Ctrl+Z desfaz o último lançamento (RN-13) em qualquer campo da aba Lançar — por isso é tratado
+    /// antes do TextBox, que usaria o atalho para desfazer a digitação.
+    /// </summary>
+    private void AoTeclar(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Z || Keyboard.Modifiers != ModifierKeys.Control)
+        {
+            return;
+        }
+
+        // Digitando numa caixa de texto de outra aba (Clientes: nome, observação, busca), Ctrl+Z é do texto.
+        // Antes, corrigir uma letra ali cancelava em silêncio o último lançamento e trocava de aba.
+        if (Abas.SelectedIndex != 0 && Keyboard.FocusedElement is TextBoxBase)
+        {
+            return;
+        }
+
+        e.Handled = true;
+
+        // Segurar Ctrl+Z repete a tecla: cada repetição cancelaria mais um lançamento.
+        if (e.IsRepeat)
+        {
+            return;
+        }
+
+        Abas.SelectedIndex = 0;
+        ViewModel.DesfazerCommand.Execute(null);
+    }
+
+    private void AoFechar(object? sender, CancelEventArgs e)
+    {
+        var resposta = MessageBox.Show(
+            this,
+            "Fechar o Remessa VIP?\n\nO ranking para de atualizar até abrir de novo.",
+            "Remessa VIP",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question,
+            MessageBoxResult.No);
+        e.Cancel = resposta != MessageBoxResult.Yes;
+    }
+}

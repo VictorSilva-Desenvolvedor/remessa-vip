@@ -1,0 +1,63 @@
+<Window x:Class="RemessaVip.App.Balcao.BalcaoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=local:BalcaoViewModel}"
+        Title="Remessa VIP — Balcão"
+        Width="1280" Height="800" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Fundo}"
+        Foreground="{StaticResource Texto}"
+        FontFamily="{StaticResource Fonte}"
+        FontSize="{StaticResource TamanhoTexto}"
+        PreviewKeyDown="AoTeclar"
+        Closing="AoFechar">
+    <Grid Margin="{StaticResource EspacoTela}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="REMESSA VIP · BALCÃO" Style="{StaticResource Rotulo}" Foreground="{StaticResource Acento}" />
+                <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Bottom" Foreground="{StaticResource TextoSuave}"
+                       Text="Ctrl+Z desfaz o último lançamento" />
+        </DockPanel>
+
+        <!-- INV-06: falha ao gravar fica visível até a próxima operação dar certo -->
+        <Border Grid.Row="1" Style="{StaticResource Faixa}" Margin="0,0,0,12"
+                Background="{StaticResource ErroFundo}" BorderBrush="{StaticResource Erro}"
+                Visibility="{Binding TemErroDeGravacao, Converter={StaticResource SeVerdadeiro}}">
+            <TextBlock Text="{Binding ErroDeGravacao}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+        </Border>
+
+        <!-- RN-34: prêmios do mês anterior ainda não entregues -->
+        <Border Grid.Row="2" Style="{StaticResource Faixa}" Margin="0,0,0,12"
+                Background="{StaticResource AvisoFundo}" BorderBrush="{StaticResource Aviso}"
+                Visibility="{Binding TemAvisoDePremios, Converter={StaticResource SeVerdadeiro}}">
+            <TextBlock Text="{Binding AvisoDePremios}" Foreground="{StaticResource Aviso}" TextWrapping="Wrap" />
+        </Border>
+
+        <TabControl Grid.Row="3" x:Name="Abas" Background="{StaticResource Fundo}" BorderThickness="0" Padding="0,16,0,0">
+            <TabItem Header="Lançar">
+                <local:LancarView DataContext="{Binding Lancar}" x:Name="AbaLancar" />
+            </TabItem>
+            <TabItem Header="Ranking">
+                <local:RankingView DataContext="{Binding Ranking}" />
+            </TabItem>
+            <TabItem Header="Clientes">
+                <local:ClientesView DataContext="{Binding Clientes}" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
