@@ -1,0 +1,15 @@
+# .NET
+bin/
+obj/
+publicar/
+*.user
+*.suo
+.vs/
+TestResults/
+*.binlog
+
+# Dados reais nunca vão para o repositório (só docs/exemplos/)
+RemessaVip-dados/
+
+# Claude Code — configuração local
+.claude/settings.local.json

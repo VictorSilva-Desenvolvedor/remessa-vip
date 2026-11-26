@@ -1,0 +1,123 @@
+# 06 — Roteiro (o caminho a seguir)
+
+Uma fase por vez. Cada fase vira um plano detalhado com a skill `writing-plans`
+(salvo em `docs/planos/AAAA-MM-DD-fase-N.md`) e é executada com `executing-plans`.
+Fase só termina quando o **critério de pronto** foi verificado de verdade
+(`verification-before-completion`) e a tabela de [00-LEIA-PRIMEIRO.md](00-LEIA-PRIMEIRO.md)
+foi atualizada.
+
+---
+
+## Fase 0 — Preparação
+
+- [x] Perguntas P-01 a P-08 respondidas (2026-11-26) — [07-perguntas-abertas.md](07-perguntas-abertas.md).
+- [x] Exceção da regra 6 decidida: todos os commits direto em `main`, sem co-autoria.
+- [x] `git init` (branch `main`), `.gitignore` já existe.
+- [x] Criar a solution e os projetos:
+  ```
+  dotnet new sln --name RemessaVip --format slnx
+  dotnet new classlib -n RemessaVip.Core -o src/RemessaVip.Core -f net10.0
+  dotnet new wpf      -n RemessaVip.App  -o src/RemessaVip.App  -f net10.0
+  dotnet new xunit3   -n RemessaVip.Core.Tests -o tests/RemessaVip.Core.Tests -f net10.0
+  dotnet sln RemessaVip.slnx add src/RemessaVip.Core src/RemessaVip.App tests/RemessaVip.Core.Tests
+  dotnet add src/RemessaVip.App reference src/RemessaVip.Core
+  dotnet add tests/RemessaVip.Core.Tests reference src/RemessaVip.Core
+  ```
+  (template instalado com `dotnet new install xunit.v3.templates`; ele criou o `global.json`
+  que liga o runner Microsoft.Testing.Platform — necessário para `dotnet test`)
+- [x] `Directory.Build.props` na raiz: `Nullable=enable`, `TreatWarningsAsErrors=true`,
+      `ImplicitUsings=enable`, `LangVersion=latest`.
+- [x] Remover os `README.md` provisórios de `src/*` e `tests/*` quando os projetos existirem
+      (o conteúdo deles já está nos docs).
+
+**Pronto quando:** `dotnet build RemessaVip.slnx -warnaserror` e `dotnet test RemessaVip.slnx` passam
+(com um teste trivial) e o primeiro commit está feito.
+
+**Skills:** `git-workflow`.
+
+---
+
+## Fase 1 — Núcleo (regras + dados) — *a fase mais importante*
+
+TDD puro em `RemessaVip.Core`. Nenhuma tela ainda.
+
+- [ ] `Dominio/`: `Cliente`, `Lancamento`, `Competencia`, `PosicaoNoRanking`, `ConfiguracaoPremios`.
+- [ ] `Regras/CalculadoraDeRanking` — RN-20 a RN-24 (incluindo desempate e inativos).
+- [ ] `Regras/CalculadoraDePremios` — RN-30 (modos `centena`/`exato` por faixa; a tabela
+      do doc 02 vira teste), RN-31.
+- [ ] `Regras/LinhaDeCorte` — RN-25.
+- [ ] `Regras/Encerramento` — congelar resultado do Top 10 com a configuração vigente
+      (RN-33, `INV-08`); marcar/desmarcar entrega (RN-34); mês encerrado recusa todo o resto (`INV-03`).
+- [ ] `Regras/CampeoesDoMesAnterior` — mostrar ou não, conforme dia do mês e configuração (RN-26).
+- [ ] `Regras/Validacoes` — RN-10, RN-11, RN-42.
+- [ ] `Persistencia/RepositorioJson` + `Backup` — formatos do doc 05, gravação atômica,
+      arquivo inválido → erro legível.
+- [ ] `Servicos/ServicoDeRanking` — Lancar, Cancelar, DesfazerUltimo, clientes; evento
+      `RankingAtualizado`; falha de gravação não altera o ranking (`INV-06`).
+- [ ] `Servicos/RelogioDeCompetencia` — virada de mês com `FakeTimeProvider` (RN-02).
+
+**Pronto quando:** todas as RN de 01 a 43 têm teste (inclusive "mudar a configuração não
+altera mês encerrado") com o código da regra no nome; os
+exemplos de [exemplos/](exemplos/) carregam e geram o ranking esperado; `test-writer`
+não acha lógica de risco sem cobertura.
+
+**Skills:** `test-driven-development`, `test-writer`, `boas-praticas`.
+
+---
+
+## Fase 2 — Balcão (lançar)
+
+- [ ] Host + DI no `App.xaml.cs`; instância única (mutex).
+- [ ] Aba **Lançar** com o fluxo de 5 passos do doc 03 — só teclado.
+- [ ] Lançamentos de hoje + Cancelar + `Ctrl+Z`.
+- [ ] Aba **Ranking** completa (com 11º+ e "faltam X").
+- [ ] Aba **Clientes** (com Inativar/Reativar).
+- [ ] Faixa de erro de gravação.
+
+**Pronto quando:** cronometrado, um lançamento de cliente existente leva ≤ 5 s só com
+teclado; cliente novo ≤ 10 s; `ux-reviewer` passou.
+
+**Skills:** `interface-taste`, `ux-reviewer`, `design-reviewer`.
+
+---
+
+## Fase 3 — Telão
+
+- [ ] `Tema/Tema.xaml` com os tokens (decidir a direção com `interface-taste` antes).
+- [ ] `TelaoWindow` em tela cheia no monitor escolhido, sem foco nem cursor; layout em
+      superfície de referência 1080×1920 escalada proporcionalmente (P-08).
+- [ ] Cards 1º–3º, lista 4º–10º, linha de corte, rodapé — doc 03.
+- [ ] Tela "CAMPEÕES DE {MÊS}" alternando nos primeiros dias (RN-26).
+- [ ] Atualização ao vivo pelo evento do serviço; animação de troca de posição ≤ 600 ms.
+- [ ] Estados: mês vazio, menos de 10, nome longo, número grande (99.999).
+
+**Pronto quando:** testado em janela simulada 1080×1920, 2160×3840 e 1200×1920, a 100%
+e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para ler o 10º?);
+`design-reviewer` e `ux-reviewer` passaram.
+
+**Skills:** `interface-taste`, `design-reviewer`, `ux-reviewer`.
+
+---
+
+## Fase 4 — Operação na loja
+
+- [ ] Aba **Configurações** (monitor + "Identificar", regra de etiquetas com prévia,
+      sacos, frase, linha de corte, dias de campeões, iniciar com Windows).
+- [ ] Aba **Meses anteriores** + marcar entregue + exportar CSV (RN-33, RN-34).
+- [ ] Conferir o Telão no monitor real do dono e ajustar tamanhos (P-08).
+- [ ] Backup diário com retenção de 60 dias; restauração ao detectar arquivo inválido.
+- [ ] `dotnet publish` single-file; testar num Windows sem .NET instalado.
+- [ ] `docs/manual-do-dono.md`: uma página, com prints, "como lançar / como corrigir /
+      como trocar o monitor / onde estão os dados / o que fazer no dia 1º".
+
+**Pronto quando:** o dono usa um dia inteiro na loja sem precisar de ajuda.
+
+**Skills:** `verification-before-completion`, `session-handoff` (entregar o contexto).
+
+---
+
+## Fase 5 — Melhorias (depois de uso real)
+
+Só depois de ~2 semanas de uso, com o que o dono e os clientes disserem. Candidatas
+no [BACKLOG.md](../BACKLOG.md) e nas propostas de [07-perguntas-abertas.md](07-perguntas-abertas.md).
+Mudança em regra de prêmio passa por `game-economy-balance` e `systems-thinker`.

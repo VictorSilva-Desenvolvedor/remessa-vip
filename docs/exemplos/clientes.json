@@ -1,0 +1,11 @@
+{
+  "versao": 1,
+  "clientes": [
+    { "id": "00000000-0000-0000-0000-000000000001", "nomeExibicao": "Loja da Moda",        "ativo": true,  "observacao": "" },
+    { "id": "00000000-0000-0000-0000-000000000002", "nomeExibicao": "Bazar Central",       "ativo": true,  "observacao": "" },
+    { "id": "00000000-0000-0000-0000-000000000003", "nomeExibicao": "Mundo Fitness",       "ativo": true,  "observacao": "" },
+    { "id": "00000000-0000-0000-0000-000000000004", "nomeExibicao": "Casa & Cia",          "ativo": true,  "observacao": "" },
+    { "id": "00000000-0000-0000-0000-000000000005", "nomeExibicao": "Ateliê Bela",         "ativo": false, "observacao": "Parou de vir em nov/2026" },
+    { "id": "00000000-0000-0000-0000-000000000006", "nomeExibicao": "Eletrônicos Vitória", "ativo": true,  "observacao": "" }
+  ]
+}

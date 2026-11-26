@@ -1,0 +1,12 @@
+{
+  "versao": 1,
+  "telao": { "monitor": "\\\\.\\DISPLAY2", "abrirAoIniciar": true },
+  "premios": {
+    "etiquetas": { "top3": "centena", "demais": "centena" },
+    "sacosPorPosicao": [1000, 700, 500]
+  },
+  "fraseRodape": "Seu resultado constrói nossa parceria. Continue evoluindo!",
+  "mostrarLinhaDeCorte": true,
+  "diasCampeoesMesAnterior": 3,
+  "iniciarComWindows": true
+}
