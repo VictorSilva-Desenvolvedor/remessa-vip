@@ -193,6 +193,15 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
         }
     }
 
+    /// <summary>Histórico do cliente no mês aberto (inclusive cancelados), do mais recente para o mais antigo.</summary>
+    public IReadOnlyList<Lancamento> LancamentosDoCliente(Guid clienteId)
+    {
+        lock (_trava)
+        {
+            return _mes.Lancamentos.Where(l => l.ClienteId == clienteId).OrderByDescending(l => l.DataHora).ToList();
+        }
+    }
+
     /// <summary>Busca do Balcão: ativos cujo nome contém o trecho; quem está no ranking vem primeiro.</summary>
     public IReadOnlyList<Cliente> Buscar(string trecho)
     {

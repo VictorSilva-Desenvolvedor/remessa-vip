@@ -282,6 +282,19 @@ public sealed class ServicoDeRankingTests : IDisposable
     }
 
     [Fact]
+    public void Lancamentos_do_cliente_no_mes_do_mais_recente_para_o_mais_antigo()
+    {
+        var servico = Iniciar();
+        var loja = servico.CadastrarCliente("Loja");
+        var outra = servico.CadastrarCliente("Outra");
+        var antigo = servico.Lancar(loja.Id, 1, Em(2026, 11, 2, 10, 0)).Lancamento;
+        servico.Lancar(outra.Id, 5);
+        var recente = servico.Lancar(loja.Id, 2).Lancamento;
+
+        Assert.Equal([recente.Id, antigo.Id], servico.LancamentosDoCliente(loja.Id).Select(l => l.Id));
+    }
+
+    [Fact]
     public void Lancamentos_do_dia_em_ordem_do_mais_recente()
     {
         var servico = Iniciar();
