@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace RemessaVip.Core.Dominio;
 
 /// <summary>Como as etiquetas são calculadas (RN-30).</summary>
@@ -13,8 +15,13 @@ public enum ModoEtiquetas
 /// <summary>Modo das etiquetas por faixa: Top 3 e 4º–10º (RN-30).</summary>
 public sealed record RegraEtiquetas(ModoEtiquetas Top3, ModoEtiquetas Demais);
 
-/// <summary>Prêmios editáveis (RN-30, RN-31). Só afetam o mês aberto (INV-08).</summary>
-public sealed record ConfiguracaoPremios(RegraEtiquetas Etiquetas, IReadOnlyList<int> SacosPorPosicao)
+/// <summary>
+/// Prêmios editáveis (RN-30, RN-31). Só afetam o mês aberto (INV-08). No arquivo, os envelopes
+/// continuam com a chave antiga "sacosPorPosicao" (eram "sacos de segurança") para os dados já gravados abrirem.
+/// </summary>
+public sealed record ConfiguracaoPremios(
+    RegraEtiquetas Etiquetas,
+    [property: JsonPropertyName("sacosPorPosicao")] IReadOnlyList<int> EnvelopesPorPosicao)
 {
     public static ConfiguracaoPremios Padrao { get; } =
         new(new RegraEtiquetas(ModoEtiquetas.Centena, ModoEtiquetas.Centena), [1000, 700, 500]);

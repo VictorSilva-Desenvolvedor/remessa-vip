@@ -49,7 +49,7 @@ public class QuadroDoTelaoTests
         var quadro = QuadroDoTelao.Montar(Painel([2360, 248, 90]));
 
         Assert.Equal(("Loja 01", "2.360", "2.300", "1.000"),
-            (quadro.Podio[0].Nome, quadro.Podio[0].Pacotes, quadro.Podio[0].Etiquetas, quadro.Podio[0].Sacos));
+            (quadro.Podio[0].Nome, quadro.Podio[0].Pacotes, quadro.Podio[0].Etiquetas, quadro.Podio[0].Envelopes));
         Assert.Equal("200", quadro.Podio[1].Etiquetas);
     }
 
@@ -59,15 +59,15 @@ public class QuadroDoTelaoTests
         var quadro = QuadroDoTelao.Montar(Painel([2360, 248, 90]));
 
         Assert.Null(quadro.Podio[2].Etiquetas);
-        Assert.Equal("500", quadro.Podio[2].Sacos);
+        Assert.Equal("500", quadro.Podio[2].Envelopes);
     }
 
     [Fact]
-    public void RN31_quarto_lugar_nao_tem_sacos()
+    public void RN31_quarto_lugar_nao_tem_envelopes()
     {
         var quadro = QuadroDoTelao.Montar(Painel([900, 800, 700, 600]));
 
-        Assert.Null(quadro.Lista[0].Sacos);
+        Assert.Null(quadro.Lista[0].Envelopes);
         Assert.Equal("600", quadro.Lista[0].Etiquetas);
     }
 
@@ -117,7 +117,7 @@ public class QuadroDoTelaoTests
         Assert.NotNull(campeoes);
         Assert.Equal(("CAMPEÕES DE", "OUTUBRO"), (campeoes.Titulo, campeoes.Mes));
         Assert.Equal(("Campeã de Outubro", "5.178", "5.100", "1.000"),
-            (campeoes.Podio[0].Nome, campeoes.Podio[0].Pacotes, campeoes.Podio[0].Etiquetas, campeoes.Podio[0].Sacos));
+            (campeoes.Podio[0].Nome, campeoes.Podio[0].Pacotes, campeoes.Podio[0].Etiquetas, campeoes.Podio[0].Envelopes));
         Assert.True(campeoes.Podio[2].Vaga);
     }
 

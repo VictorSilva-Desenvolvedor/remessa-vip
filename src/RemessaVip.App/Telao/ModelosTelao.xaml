@@ -81,13 +81,13 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Text="{Binding Sacos, Mode=OneWay}" Style="{StaticResource TNumero}" HorizontalAlignment="Right"
+                                <TextBlock Text="{Binding Envelopes, Mode=OneWay}" Style="{StaticResource TNumero}" HorizontalAlignment="Right"
                                            FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}"
                                            LineHeight="{StaticResource TAlturaLinhaPremio}" LineStackingStrategy="BlockLineHeight"
-                                           Visibility="{Binding TemSacos, Converter={StaticResource TSeVerdadeiro}}" />
-                                <TextBlock Grid.Column="1" Text="sacos de segurança" Style="{StaticResource TLegenda}"
+                                           Visibility="{Binding TemEnvelopes, Converter={StaticResource TSeVerdadeiro}}" />
+                                <TextBlock Grid.Column="1" Text="envelopes de segurança" Style="{StaticResource TLegenda}"
                                            VerticalAlignment="Bottom" Margin="{StaticResource TMargemLegendaPremio}"
-                                           Visibility="{Binding TemSacos, Converter={StaticResource TSeVerdadeiro}}" />
+                                           Visibility="{Binding TemEnvelopes, Converter={StaticResource TSeVerdadeiro}}" />
 
                                 <TextBlock Grid.Row="1" HorizontalAlignment="Right" Style="{StaticResource TNumero}"
                                            FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}"

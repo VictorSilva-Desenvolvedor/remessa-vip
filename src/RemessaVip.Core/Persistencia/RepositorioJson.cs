@@ -114,7 +114,7 @@ public sealed class RepositorioJson(string pasta, TimeProvider relogio) : IRepos
             return ConfiguracaoApp.Padrao;
         }
 
-        if (arquivo.DiasCampeoesMesAnterior < 0 || arquivo.Premios.SacosPorPosicao.Any(s => s < 0))
+        if (arquivo.DiasCampeoesMesAnterior < 0 || arquivo.Premios.EnvelopesPorPosicao.Any(s => s < 0))
         {
             throw new DadosInvalidosException(ArquivoConfiguracao, "há número negativo.");
         }

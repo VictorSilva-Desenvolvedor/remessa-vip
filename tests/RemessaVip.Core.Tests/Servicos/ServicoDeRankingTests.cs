@@ -426,7 +426,7 @@ public sealed class ServicoDeRankingTests : IDisposable
         Assert.Throws<OperacaoInvalidaException>(() =>
             servico.AtualizarConfiguracao(servico.Configuracao with
             {
-                Premios = servico.Configuracao.Premios with { SacosPorPosicao = [1000, -1, 500] },
+                Premios = servico.Configuracao.Premios with { EnvelopesPorPosicao = [1000, -1, 500] },
             }));
     }
 
@@ -533,7 +533,7 @@ public sealed class ServicoDeRankingTests : IDisposable
         });
 
         var premiado = Assert.Single(servico.ResultadoDe(Novembro).ResultadoFinal!.Premiados);
-        Assert.Equal((200, 1000), (premiado.Etiquetas, premiado.Sacos));
+        Assert.Equal((200, 1000), (premiado.Etiquetas, premiado.Envelopes));
     }
 
     [Fact]
@@ -542,7 +542,7 @@ public sealed class ServicoDeRankingTests : IDisposable
         var servico = Iniciar();
         var loja = servico.CadastrarCliente("Loja");
         servico.Lancar(loja.Id, 248);
-        Assert.Equal((200, 1000), (servico.Painel.Ranking[0].Etiquetas, servico.Painel.Ranking[0].Sacos));
+        Assert.Equal((200, 1000), (servico.Painel.Ranking[0].Etiquetas, servico.Painel.Ranking[0].Envelopes));
 
         servico.Lancar(loja.Id, 60);
         Assert.Equal(300, servico.Painel.Ranking[0].Etiquetas);
@@ -551,7 +551,7 @@ public sealed class ServicoDeRankingTests : IDisposable
         servico.VerificarVirada();
 
         var definitivo = Assert.Single(servico.ResultadoDe(Novembro).ResultadoFinal!.Premiados);
-        Assert.Equal((308, 300, 1000), (definitivo.Pacotes, definitivo.Etiquetas, definitivo.Sacos));
+        Assert.Equal((308, 300, 1000), (definitivo.Pacotes, definitivo.Etiquetas, definitivo.Envelopes));
     }
 
     [Fact]

@@ -107,7 +107,7 @@ e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para le
 ## Fase 4 — Operação na loja
 
 - [x] Aba **Configurações** (monitor + "Identificar", regra de etiquetas com prévia,
-      sacos, frase, linha de corte, dias de campeões, iniciar com Windows).
+      envelopes, frase, linha de corte, dias de campeões, iniciar com Windows).
 - [x] Limitar a frase do rodapé a ~60 caracteres no Balcão (no Telão ela cabe em 2 linhas e o resto vira "…").
 - [x] Aba **Meses anteriores** + marcar entregue + exportar CSV (RN-33, RN-34).
 - [ ] Conferir o Telão no monitor real do dono e ajustar tamanhos (P-08).

@@ -206,7 +206,7 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
-    <!-- Legenda ao lado de um número ("sacos de segurança", "etiquetas") -->
+    <!-- Legenda ao lado de um número ("envelopes de segurança", "etiquetas") -->
     <Style x:Key="TLegenda" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource TFonteTexto}" />
         <Setter Property="FontSize" Value="{StaticResource TTamanhoLegenda}" />

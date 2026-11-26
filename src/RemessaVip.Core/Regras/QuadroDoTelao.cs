@@ -12,7 +12,7 @@ public sealed record LinhaDoTelao(
     int Total,
     string? Pacotes,
     string? Etiquetas,
-    string? Sacos,
+    string? Envelopes,
     bool SubiuHoje = false)
 {
     public bool Vaga => Nome is null;
@@ -66,7 +66,7 @@ public sealed record QuadroDoTelao(
         p.TotalPacotes,
         Formatacao.Numero(p.TotalPacotes),
         TextoOuNulo(p.Etiquetas),
-        TextoOuNulo(p.Sacos),
+        TextoOuNulo(p.Envelopes),
         painel.SubiuHoje(p.Cliente.Id));
 
     private static QuadroDeCampeoes MontarCampeoes(ResultadoFinal resultado, Competencia competencia)
@@ -74,7 +74,7 @@ public sealed record QuadroDoTelao(
         var podio = Enumerable.Range(1, TamanhoDoPodio)
             .Select(n => resultado.Premiados.FirstOrDefault(p => p.Posicao == n) is { } p
                 ? new LinhaDoTelao(n, Formatacao.Posicao(n), p.ClienteId, p.NomeExibicao, p.Pacotes,
-                    Formatacao.Numero(p.Pacotes), TextoOuNulo(p.Etiquetas), TextoOuNulo(p.Sacos))
+                    Formatacao.Numero(p.Pacotes), TextoOuNulo(p.Etiquetas), TextoOuNulo(p.Envelopes))
                 : LinhaDoTelao.Vazia(n))
             .ToList();
 

@@ -20,7 +20,7 @@ registra só o que é específico ou exceção.
   pacotes, exibido ao vivo num monitor vertical virado para o balcão (estilo cardápio
   do McDonald's), atualizado pelo atendente em outro monitor do mesmo PC logo depois
   de atender cada cliente. Cria uma competição "subconsciente" com prêmio mensal
-  (sacos de segurança + etiquetas) para fidelizar quem entrega pacotes ali.
+  (envelopes de segurança + etiquetas) para fidelizar quem entrega pacotes ali.
 - **Usuário:** o dono da agência (é quem atende no balcão). Não é técnico: tudo tem que ser óbvio,
   rápido e à prova de erro de digitação.
 - **Entidade central:** **Lançamento** (cliente + quantidade de pacotes + data/hora).
@@ -100,7 +100,7 @@ RemessaVip.slnx
 ```
 
 Regras de fronteira:
-1. **Todo cálculo** (soma, ordenação, desempate, etiquetas, sacos, linha de corte)
+1. **Todo cálculo** (soma, ordenação, desempate, etiquetas, envelopes, linha de corte)
    mora em `RemessaVip.Core/Regras` e é testado. A UI só formata e exibe.
 2. `RemessaVip.Core` não referencia WPF nem nada de `System.Windows`.
 3. Um único processo, uma única instância de `ServicoDeRanking`; as duas janelas
@@ -120,7 +120,7 @@ Regras de fronteira:
   ordem no Telão e no Balcão, sempre.
 - `INV-05` No modo `centena` (RN-30), etiquetas = pacotes arredondados **para baixo**
   na centena. Nunca arredondar para cima.
-- `INV-08` Configuração de prêmio (etiquetas, sacos) só afeta o mês aberto. Resultado
+- `INV-08` Configuração de prêmio (etiquetas, envelopes) só afeta o mês aberto. Resultado
   de mês encerrado é o congelado no encerramento (RN-33), nunca recalculado.
 - `INV-06` Gravação em disco é atômica (arquivo temporário + troca). Se gravar
   falhar, o lançamento **não** aparece no ranking e o atendente vê o erro.

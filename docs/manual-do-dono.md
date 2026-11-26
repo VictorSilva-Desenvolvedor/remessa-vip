@@ -101,7 +101,7 @@ Nada vale antes de clicar em **Salvar**: enquanto houver mudança sem salvar, ap
 vermelho junto do campo e o **Salvar** só segue depois de acertar.
 
 - **Etiquetas:** "arredondar para baixo na centena" (2.360 → 2.300) ou "igual aos pacotes".
-- **Sacos de segurança** do 1º, 2º e 3º.
+- **Envelopes de segurança** do 1º, 2º e 3º.
 - **Frase do rodapé** (até 60 letras).
 - **"Para entrar no TOP 10"** ligado ou desligado.
 - **Dias mostrando os campeões** (0 desliga; no máximo 31).

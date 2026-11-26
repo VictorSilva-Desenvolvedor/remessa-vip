@@ -41,5 +41,5 @@ atendente) serve para lançar "+200 pacotes para a Loja da Moda" em poucos segun
 | **Telão** | Janela em tela cheia no monitor vertical, só exibição. |
 | **Balcão** | Janela de trabalho do atendente (lançar, clientes, configurações). |
 | **Etiquetas** | Prêmio: pacotes do mês arredondados para baixo na centena. |
-| **Sacos de segurança** | Prêmio extra fixo do 1º, 2º e 3º lugares. |
+| **Envelopes de segurança** | Prêmio extra fixo do 1º, 2º e 3º lugares. |
 | **Linha de corte** | Total do 10º colocado — quanto alguém precisa para entrar no Top 10. |

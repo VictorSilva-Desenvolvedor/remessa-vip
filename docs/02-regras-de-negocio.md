@@ -86,8 +86,10 @@ para o **Top 3** e para o **4º ao 10º**. Cada faixa escolhe um modo:
 O padrão segue a mensagem do dono (2.360 → 2.300). Trocar o modo vale na hora para
 o mês aberto; **não** altera meses encerrados (resultado congelado, RN-33).
 
-**RN-31 — Sacos de segurança (Top 3) ⚙️ (P-02).** Quantidade fixa por posição,
+**RN-31 — Envelopes de segurança (Top 3) ⚙️ (P-02).** Quantidade fixa por posição,
 editável nas Configurações. Valores iniciais: 1º = 1.000, 2º = 700, 3º = 500.
+(Até 11/2026 o prêmio se chamava "sacos de segurança"; no arquivo `config.json` a chave
+continua `sacosPorPosicao` e, no resultado congelado, `sacos` — ver docs/05-dados.md.)
 
 **RN-32 — Prêmio exibido é "parcial".** Durante o mês o Telão mostra quanto cada um
 *vai ganhar se o mês acabasse agora*, com a configuração vigente. O valor definitivo
@@ -95,7 +97,7 @@ editável nas Configurações. Valores iniciais: 1º = 1.000, 2º = 700, 3º = 5
 
 **RN-33 — Resultado final congelado.** Ao encerrar o mês (RN-02), o app grava no
 arquivo do mês o resultado final do Top 10 — posição, cliente, pacotes, etiquetas e
-sacos **calculados com a configuração daquele momento**. Mudar a configuração depois
+envelopes **calculados com a configuração daquele momento**. Mudar a configuração depois
 nunca muda um resultado congelado. O Balcão mostra esse resultado e exporta em CSV.
 
 **RN-34 — Entrega do prêmio (P-07).** Na aba *Meses anteriores*, cada premiado tem

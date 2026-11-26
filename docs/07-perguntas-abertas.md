@@ -12,7 +12,7 @@ regra com ⚠️ em [02-regras-de-negocio.md](02-regras-de-negocio.md) até a re
 | # | Pergunta | Resposta | Onde |
 |---|---|---|---|
 | P-01 | Mostrar "Para entrar no TOP 10: mais de X pacotes"? | Sim, com liga/desliga nas Configurações | RN-25 |
-| P-02 | Sacos 1.000 / 700 / 500? | Sim, como padrão, editável | RN-31 |
+| P-02 | Envelopes 1.000 / 700 / 500? | Sim, como padrão, editável | RN-31 |
 | P-03 | Etiquetas: centena para baixo ou igual aos pacotes? | O sistema decide o padrão e é **editável quando quiser** → modo configurável por faixa (Top 3 / 4º–10º), padrão "centena para baixo" | RN-30 |
 | P-04 | Empate | Fica na frente quem chegou primeiro ao total | RN-23 |
 | P-05 | Campeões do mês anterior no começo do mês? | Sim, alternando nos 3 primeiros dias (editável) | RN-26 |

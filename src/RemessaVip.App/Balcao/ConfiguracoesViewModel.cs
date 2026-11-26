@@ -32,7 +32,7 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     private static readonly HashSet<string> CamposEditaveis =
     [
         nameof(Monitor), nameof(AbrirTelaoAoIniciar), nameof(EtiquetasTop3), nameof(EtiquetasDemais),
-        nameof(Sacos1), nameof(Sacos2), nameof(Sacos3), nameof(Frase), nameof(MostrarLinhaDeCorte),
+        nameof(Envelopes1), nameof(Envelopes2), nameof(Envelopes3), nameof(Frase), nameof(MostrarLinhaDeCorte),
         nameof(DiasCampeoes), nameof(IniciarComWindows),
     ];
 
@@ -64,16 +64,16 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     private OpcaoDeEtiquetas? _etiquetasDemais;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
-    private string _sacos1 = "";
+    [NotifyPropertyChangedFor(nameof(ErroDosEnvelopes), nameof(AvisoDosEnvelopes))]
+    private string _envelopes1 = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
-    private string _sacos2 = "";
+    [NotifyPropertyChangedFor(nameof(ErroDosEnvelopes), nameof(AvisoDosEnvelopes))]
+    private string _envelopes2 = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
-    private string _sacos3 = "";
+    [NotifyPropertyChangedFor(nameof(ErroDosEnvelopes), nameof(AvisoDosEnvelopes))]
+    private string _envelopes3 = "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ContadorDaFrase), nameof(ErroDaFrase))]
@@ -127,9 +127,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
                 || AbrirTelaoAoIniciar != c.Telao.AbrirAoIniciar
                 || EtiquetasTop3?.Modo != c.Premios.Etiquetas.Top3
                 || EtiquetasDemais?.Modo != c.Premios.Etiquetas.Demais
-                || Sacos1.Trim() != Sacos(c, 0)
-                || Sacos2.Trim() != Sacos(c, 1)
-                || Sacos3.Trim() != Sacos(c, 2)
+                || Envelopes1.Trim() != Envelopes(c, 0)
+                || Envelopes2.Trim() != Envelopes(c, 1)
+                || Envelopes3.Trim() != Envelopes(c, 2)
                 || Frase.Trim() != c.FraseRodape
                 || MostrarLinhaDeCorte != c.MostrarLinhaDeCorte
                 || DiasCampeoes.Trim() != c.DiasCampeoesMesAnterior.ToString(Formatacao.Cultura)
@@ -141,8 +141,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     public bool MostrarAvisoDeMudancas => TemMudancas && !TemMensagem;
 
     /// <summary>Erros mostrados junto de cada campo (<c>null</c> = está certo). Salvar só segue sem nenhum deles.</summary>
-    public string? ErroDosSacos =>
-        ErroDoNumero(Sacos1, "Sacos do 1º lugar") ?? ErroDoNumero(Sacos2, "Sacos do 2º lugar") ?? ErroDoNumero(Sacos3, "Sacos do 3º lugar");
+    public string? ErroDosEnvelopes =>
+        ErroDoNumero(Envelopes1, "Envelopes do 1º lugar") ?? ErroDoNumero(Envelopes2, "Envelopes do 2º lugar") ?? ErroDoNumero(Envelopes3, "Envelopes do 3º lugar");
 
     public string? ErroDosDias =>
         LerNumero(DiasCampeoes, out var dias) && dias <= MaximoDeDias
@@ -151,18 +151,18 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
 
     public string? ErroDaFrase => Validacoes.FraseDoRodape(Frase);
 
-    /// <summary>Pista, não bloqueio: quase sempre é erro de digitação (ex.: 2º com mais sacos que o 1º).</summary>
-    public string? AvisoDosSacos
+    /// <summary>Pista, não bloqueio: quase sempre é erro de digitação (ex.: 2º com mais envelopes que o 1º).</summary>
+    public string? AvisoDosEnvelopes
     {
         get
         {
-            if (!LerNumero(Sacos1, out var primeiro) || !LerNumero(Sacos2, out var segundo) || !LerNumero(Sacos3, out var terceiro))
+            if (!LerNumero(Envelopes1, out var primeiro) || !LerNumero(Envelopes2, out var segundo) || !LerNumero(Envelopes3, out var terceiro))
             {
                 return null;
             }
 
-            return segundo > primeiro ? "Confira: o 2º lugar está com mais sacos que o 1º."
-                : terceiro > segundo ? "Confira: o 3º lugar está com mais sacos que o 2º."
+            return segundo > primeiro ? "Confira: o 2º lugar está com mais envelopes que o 1º."
+                : terceiro > segundo ? "Confira: o 3º lugar está com mais envelopes que o 2º."
                 : null;
         }
     }
@@ -208,9 +208,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             AbrirTelaoAoIniciar = c.Telao.AbrirAoIniciar;
             EtiquetasTop3 = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Top3);
             EtiquetasDemais = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Demais);
-            Sacos1 = Sacos(c, 0);
-            Sacos2 = Sacos(c, 1);
-            Sacos3 = Sacos(c, 2);
+            Envelopes1 = Envelopes(c, 0);
+            Envelopes2 = Envelopes(c, 1);
+            Envelopes3 = Envelopes(c, 2);
             Frase = c.FraseRodape;
             MostrarLinhaDeCorte = c.MostrarLinhaDeCorte;
             DiasCampeoes = c.DiasCampeoesMesAnterior.ToString(Formatacao.Cultura);
@@ -233,9 +233,9 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     private void Salvar()
     {
         // Os erros já estão escritos junto de cada campo; aqui só se recusa seguir com eles.
-        if (ErroDosSacos is not null || ErroDosDias is not null || ErroDaFrase is not null
-            || !LerNumero(Sacos1, out var s1) || !LerNumero(Sacos2, out var s2)
-            || !LerNumero(Sacos3, out var s3) || !LerNumero(DiasCampeoes, out var dias))
+        if (ErroDosEnvelopes is not null || ErroDosDias is not null || ErroDaFrase is not null
+            || !LerNumero(Envelopes1, out var s1) || !LerNumero(Envelopes2, out var s2)
+            || !LerNumero(Envelopes3, out var s3) || !LerNumero(DiasCampeoes, out var dias))
         {
             Erro("Falta acertar o que está em vermelho. Depois clique em Salvar de novo.");
             return;
@@ -409,8 +409,8 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         }
     }
 
-    private static string Sacos(ConfiguracaoApp c, int indice) =>
-        (indice < c.Premios.SacosPorPosicao.Count ? c.Premios.SacosPorPosicao[indice] : 0).ToString(Formatacao.Cultura);
+    private static string Envelopes(ConfiguracaoApp c, int indice) =>
+        (indice < c.Premios.EnvelopesPorPosicao.Count ? c.Premios.EnvelopesPorPosicao[indice] : 0).ToString(Formatacao.Cultura);
 
     /// <summary>Só dígitos: sem sinal, sem ponto de milhar, sem espaço (o campo já barra a digitação, mas colar passa).</summary>
     private static bool LerNumero(string texto, out int valor) =>

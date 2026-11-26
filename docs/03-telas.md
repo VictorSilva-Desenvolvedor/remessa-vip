@@ -51,7 +51,7 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
 | Bloco | Conteúdo | Notas |
 |---|---|---|
 | Cabeçalho | Coroa, `RANKING DE` + `NOVEMBRO` (dourado), faixa `DESTAQUES DO MÊS` | RN-03 |
-| Cards 1º–3º | Medalha (ouro/prata/bronze) · pacotes (grande) + "PACOTES" · nome · prêmio: sacos de segurança **+** etiquetas | RN-30, RN-31 |
+| Cards 1º–3º | Medalha (ouro/prata/bronze) · pacotes (grande) + "PACOTES" · nome · prêmio: envelopes de segurança **+** etiquetas | RN-30, RN-31 |
 | Lista 4º–10º | `4º │ Nome │ 2.360 pacotes │ + 2.300 etiquetas` | Na imagem a coluna de pacotes está coberta — ela existe (fala do dono) |
 | Linha de corte | "Para entrar no TOP 10: mais de 1.250 pacotes" | RN-25 (liga/desliga) |
 | Rodapé | Troféu + frase | RN-52 |
@@ -62,7 +62,7 @@ some — o espaço vazio também convida a entrar.
 ### Direção visual
 
 - Fundo preto, dourado como acento único, prata/bronze só nas medalhas do 2º/3º.
-  **Menos espalhafatoso que o mockup**: sem sacos e etiquetas flutuando nos cantos,
+  **Menos espalhafatoso que o mockup**: sem envelopes e etiquetas flutuando nos cantos,
   sem brilhos exagerados. Dourado é para o que importa (mês, 1º lugar, prêmios).
 - Tipografia de display pesada e condensada para números; números com algarismos
   tabulares (não "dançam" quando mudam).
@@ -143,7 +143,7 @@ não mudam (`INV-08`).
 - Abrir / fechar o Telão.
 - **Etiquetas** — modo do Top 3 e modo do 4º–10º: "Arredondar para baixo na centena"
   (padrão) ou "Igual aos pacotes", com prévia ("2.360 pacotes → 2.300 etiquetas") — RN-30.
-- Sacos por posição (1º/2º/3º, padrão 1.000/700/500) — RN-31.
+- Envelopes por posição (1º/2º/3º, padrão 1.000/700/500) — RN-31.
 - Frase do rodapé — RN-52.
 - Mostrar linha de corte (liga/desliga, padrão ligado) — RN-25.
 - Dias mostrando os campeões do mês anterior (padrão 3; 0 desliga) — RN-26.

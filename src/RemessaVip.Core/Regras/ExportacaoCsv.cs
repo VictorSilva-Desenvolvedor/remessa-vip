@@ -18,14 +18,14 @@ public static class ExportacaoCsv
             throw new OperacaoInvalidaException("Só dá para exportar um mês que já terminou.");
         }
 
-        var csv = new StringBuilder("Posicao;Cliente;Pacotes;Etiquetas;Sacos;EntregueEm\r\n");
+        var csv = new StringBuilder("Posicao;Cliente;Pacotes;Etiquetas;Envelopes;EntregueEm\r\n");
         foreach (var p in mes.ResultadoFinal.Premiados)
         {
             csv.Append(p.Posicao).Append(';')
                .Append(Campo(p.NomeExibicao)).Append(';')
                .Append(p.Pacotes).Append(';')
                .Append(p.Etiquetas).Append(';')
-               .Append(p.Sacos).Append(';')
+               .Append(p.Envelopes).Append(';')
                .Append(p.EntregueEm?.ToString("dd/MM/yyyy", Formatacao.Cultura))
                .Append("\r\n");
         }

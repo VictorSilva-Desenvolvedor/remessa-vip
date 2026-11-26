@@ -124,20 +124,20 @@
                                       AutomationProperties.Name="Regra das etiquetas do 4º ao 10º" />
                             <TextBlock Text="{Binding Previa}" Foreground="{StaticResource Acento}" Margin="0,8,0,0" TextWrapping="Wrap" />
 
-                            <TextBlock Text="Sacos de segurança" Margin="0,16,0,6" />
+                            <TextBlock Text="Envelopes de segurança" Margin="0,16,0,6" />
                             <WrapPanel>
                                 <TextBlock Text="1º" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
-                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos1, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Sacos do 1º lugar" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Envelopes1, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Envelopes do 1º lugar" />
                                 <TextBlock Text="2º" VerticalAlignment="Center" Margin="14,0,8,0" FontWeight="SemiBold" />
-                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos2, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Sacos do 2º lugar" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Envelopes2, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Envelopes do 2º lugar" />
                                 <TextBlock Text="3º" VerticalAlignment="Center" Margin="14,0,8,0" FontWeight="SemiBold" />
-                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos3, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Sacos do 3º lugar" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Envelopes3, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Envelopes do 3º lugar" />
                             </WrapPanel>
-                            <TextBlock Style="{StaticResource LinhaDeErro}" Text="{Binding ErroDosSacos}" />
-                            <TextBlock Style="{StaticResource LinhaDeAviso}" Text="{Binding AvisoDosSacos}" />
+                            <TextBlock Style="{StaticResource LinhaDeErro}" Text="{Binding ErroDosEnvelopes}" />
+                            <TextBlock Style="{StaticResource LinhaDeAviso}" Text="{Binding AvisoDosEnvelopes}" />
                         </StackPanel>
                     </Border>
 

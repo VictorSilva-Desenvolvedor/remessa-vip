@@ -20,7 +20,7 @@ public sealed record LinhaDePremiado(
     string Nome,
     string Pacotes,
     string Etiquetas,
-    string Sacos,
+    string Envelopes,
     bool TemPremio,
     bool Entregue,
     string Situacao)
@@ -230,7 +230,7 @@ public sealed partial class MesesAnterioresViewModel : ObservableObject
                 p.NomeExibicao,
                 Formatacao.Numero(p.Pacotes),
                 p.Etiquetas > 0 ? Formatacao.Numero(p.Etiquetas) : "—",
-                p.Sacos > 0 ? Formatacao.Numero(p.Sacos) : "—",
+                p.Envelopes > 0 ? Formatacao.Numero(p.Envelopes) : "—",
                 p.TemPremio,
                 p.EntregueEm is not null,
                 situacao));

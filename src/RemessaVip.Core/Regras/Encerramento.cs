@@ -20,7 +20,7 @@ public static class Encerramento
         var premiados = CalculadoraDeRanking
             .Calcular(clientes, mes.Lancamentos, mes.Competencia, config)
             .Take(CalculadoraDePremios.TamanhoDoTop)
-            .Select(p => new Premiado(p.Posicao, p.Cliente.Id, p.Cliente.NomeExibicao, p.TotalPacotes, p.Etiquetas, p.Sacos, EntregueEm: null))
+            .Select(p => new Premiado(p.Posicao, p.Cliente.Id, p.Cliente.NomeExibicao, p.TotalPacotes, p.Etiquetas, p.Envelopes, EntregueEm: null))
             .ToList();
 
         return mes with

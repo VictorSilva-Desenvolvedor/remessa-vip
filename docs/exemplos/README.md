@@ -4,7 +4,7 @@ Arquivos no formato de [../05-dados.md](../05-dados.md). Servem de **teste de
 aceitação da Fase 1**: carregados com "hoje" = 2026-11-26, o ranking tem que sair
 exatamente assim.
 
-| Pos. | Cliente | Pacotes | Etiquetas | Sacos | Por quê |
+| Pos. | Cliente | Pacotes | Etiquetas | Envelopes | Por quê |
 |---|---|---|---|---|---|
 | 1º | Loja da Moda | 3.200 | 3.200 | 1.000 | 3.000 + 200 (exemplo da fala do dono) |
 | 2º | Mundo Fitness | 1.750 | 1.700 | 700 | Empate com Bazar Central; chegou a 1.750 em 18/11 (RN-23) |

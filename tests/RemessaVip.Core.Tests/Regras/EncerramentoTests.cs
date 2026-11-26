@@ -19,7 +19,7 @@ public class EncerramentoTests
     public void RN33_congela_o_top10_com_a_configuracao_do_momento()
     {
         var (mes, clientes) = MesCom(12);
-        var config = ConfiguracaoPremios.Padrao with { SacosPorPosicao = [10, 5, 1] };
+        var config = ConfiguracaoPremios.Padrao with { EnvelopesPorPosicao = [10, 5, 1] };
 
         var encerrado = Encerramento.Encerrar(mes, clientes, config, Virada);
 
@@ -28,7 +28,7 @@ public class EncerramentoTests
         Assert.Equal(Virada, resultado.EncerradoEm);
         Assert.Equal(10, resultado.Premiados.Count);
         Assert.Equal(("C12", 1250, 1200, 10), (resultado.Premiados[0].NomeExibicao, resultado.Premiados[0].Pacotes,
-            resultado.Premiados[0].Etiquetas, resultado.Premiados[0].Sacos));
+            resultado.Premiados[0].Etiquetas, resultado.Premiados[0].Envelopes));
         Assert.Equal(config.Etiquetas, resultado.RegraEtiquetas);
         Assert.Equal(mes.Lancamentos, encerrado.Lancamentos);
     }
@@ -39,7 +39,7 @@ public class EncerramentoTests
         var (mes, clientes) = MesCom(3);
         var encerrado = Encerramento.Encerrar(mes, clientes, ConfiguracaoPremios.Padrao, Virada);
 
-        var deNovo = Encerramento.Encerrar(encerrado, clientes, ConfiguracaoPremios.Padrao with { SacosPorPosicao = [1, 1, 1] }, Virada.AddDays(3));
+        var deNovo = Encerramento.Encerrar(encerrado, clientes, ConfiguracaoPremios.Padrao with { EnvelopesPorPosicao = [1, 1, 1] }, Virada.AddDays(3));
 
         Assert.Same(encerrado, deNovo);
     }
@@ -70,7 +70,7 @@ public class EncerramentoTests
             Lancamentos = Enumerable.Range(1, 4).Select(_ => Lancamento(semPremio, 20, Em(2026, 11, 3))).ToList(),
         };
 
-        var resultado = Encerramento.Encerrar(mes, [semPremio], ConfiguracaoPremios.Padrao with { SacosPorPosicao = [0, 0, 0] }, Virada).ResultadoFinal!;
+        var resultado = Encerramento.Encerrar(mes, [semPremio], ConfiguracaoPremios.Padrao with { EnvelopesPorPosicao = [0, 0, 0] }, Virada).ResultadoFinal!;
 
         Assert.False(resultado.Premiados[0].TemPremio);
         Assert.Equal(0, resultado.FaltamEntregar);

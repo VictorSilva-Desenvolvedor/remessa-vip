@@ -29,7 +29,7 @@ public static class CalculadoraDeRanking
                 x.Cliente,
                 x.Total,
                 CalculadoraDePremios.Etiquetas(x.Total, i + 1, config),
-                CalculadoraDePremios.Sacos(i + 1, config),
+                CalculadoraDePremios.Envelopes(i + 1, config),
                 x.AlcancouEm))
             .ToList();
     }

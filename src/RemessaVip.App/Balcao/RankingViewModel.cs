@@ -10,7 +10,7 @@ public sealed record LinhaDoRanking(
     string Cliente,
     string Pacotes,
     string Etiquetas,
-    string Sacos,
+    string Envelopes,
     string ParaPassar,
     bool NoTop10);
 
@@ -37,7 +37,7 @@ public sealed partial class RankingViewModel : ObservableObject
                 p.Cliente.NomeExibicao,
                 Formatacao.Numero(p.TotalPacotes),
                 p.Etiquetas > 0 ? Formatacao.Numero(p.Etiquetas) : "—",
-                p.Sacos > 0 ? Formatacao.Numero(p.Sacos) : "—",
+                p.Envelopes > 0 ? Formatacao.Numero(p.Envelopes) : "—",
                 falta is { } f ? $"faltam {Formatacao.Numero(f)} para passar {acima}" : "lidera o mês",
                 p.Posicao <= CalculadoraDePremios.TamanhoDoTop));
         }

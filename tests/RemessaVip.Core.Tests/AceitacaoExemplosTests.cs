@@ -44,7 +44,7 @@ public sealed class AceitacaoExemplosTests : IDisposable
                 (4, "Eletrônicos Vitória", 248, 200, 0),
                 (5, "Casa & Cia", 90, 0, 0),
             ],
-            painel.Ranking.Select(p => (p.Posicao, p.Cliente.NomeExibicao, p.TotalPacotes, p.Etiquetas, p.Sacos)));
+            painel.Ranking.Select(p => (p.Posicao, p.Cliente.NomeExibicao, p.TotalPacotes, p.Etiquetas, p.Envelopes)));
         Assert.Null(painel.LinhaDeCorte);
         Assert.Null(painel.CampeoesDoMesAnterior);
     }
@@ -55,7 +55,7 @@ public sealed class AceitacaoExemplosTests : IDisposable
         var configuracao = AbrirExemplos().Configuracao;
 
         Assert.Equal(@"\\.\DISPLAY2", configuracao.Telao.Monitor);
-        Assert.Equal([1000, 700, 500], configuracao.Premios.SacosPorPosicao);
+        Assert.Equal([1000, 700, 500], configuracao.Premios.EnvelopesPorPosicao);
         Assert.Equal(3, configuracao.DiasCampeoesMesAnterior);
     }
 }

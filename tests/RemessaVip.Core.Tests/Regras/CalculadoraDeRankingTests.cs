@@ -145,8 +145,8 @@ public class CalculadoraDeRankingTests
 
         var ranking = Calcular([a, b], [Lancamento(a, 2360, Em(2026, 11, 2)), Lancamento(b, 248, Em(2026, 11, 2))]);
 
-        Assert.Equal((2300, 1000), (ranking[0].Etiquetas, ranking[0].Sacos));
-        Assert.Equal((200, 700), (ranking[1].Etiquetas, ranking[1].Sacos));
+        Assert.Equal((2300, 1000), (ranking[0].Etiquetas, ranking[0].Envelopes));
+        Assert.Equal((200, 700), (ranking[1].Etiquetas, ranking[1].Envelopes));
     }
 
     [Fact]

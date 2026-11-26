@@ -79,11 +79,11 @@
                         </GridViewColumn>
                         <GridViewColumn Width="72">
                             <GridViewColumn.Header>
-                                <TextBlock Text="Sacos" HorizontalAlignment="Right" />
+                                <TextBlock Text="Envelopes" HorizontalAlignment="Right" />
                             </GridViewColumn.Header>
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Sacos}" Style="{StaticResource Numero}" />
+                                    <TextBlock Text="{Binding Envelopes}" Style="{StaticResource Numero}" />
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

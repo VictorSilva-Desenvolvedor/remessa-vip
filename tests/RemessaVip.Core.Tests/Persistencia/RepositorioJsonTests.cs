@@ -82,7 +82,32 @@ public sealed class RepositorioJsonTests : IDisposable
 
         Assert.Equal(config with { Premios = ConfiguracaoPremios.Padrao }, lida with { Premios = ConfiguracaoPremios.Padrao });
         Assert.Equal(config.Premios.Etiquetas, lida.Premios.Etiquetas);
-        Assert.Equal(config.Premios.SacosPorPosicao, lida.Premios.SacosPorPosicao);
+        Assert.Equal(config.Premios.EnvelopesPorPosicao, lida.Premios.EnvelopesPorPosicao);
+    }
+
+    [Fact]
+    public void Envelopes_continuam_com_as_chaves_antigas_do_arquivo()
+    {
+        // Os arquivos já gravados usam "sacosPorPosicao" e "sacos" (antes de virar "envelopes de segurança").
+        _pasta.Escrever("""
+            {
+              "versao": 1,
+              "telao": { "monitor": null, "abrirAoIniciar": true },
+              "premios": { "etiquetas": { "top3": "centena", "demais": "exato" }, "sacosPorPosicao": [900, 600, 300] },
+              "fraseRodape": "Vamos!",
+              "mostrarLinhaDeCorte": true,
+              "diasCampeoesMesAnterior": 3,
+              "iniciarComWindows": false
+            }
+            """, "config.json");
+        var resultado = new ResultadoFinal(
+            Em(2026, 12, 1), new RegraEtiquetas(ModoEtiquetas.Centena, ModoEtiquetas.Centena),
+            [new Premiado(1, Guid.NewGuid(), "Loja da Moda", 500, 500, 1000, null)]);
+        _repositorio.SalvarMes(new MesDeLancamentos(Novembro, true, [], resultado));
+
+        Assert.Equal([900, 600, 300], _repositorio.CarregarConfiguracao().Premios.EnvelopesPorPosicao);
+        Assert.Contains("\"sacos\": 1000", File.ReadAllText(_pasta.Arquivo("meses", "2026-11.json")));
+        Assert.Equal(1000, _repositorio.CarregarMes(Novembro).ResultadoFinal!.Premiados[0].Envelopes);
     }
 
     [Fact]

@@ -28,13 +28,13 @@ Dominio/
   Cliente            record: Id (Guid), NomeExibicao, Ativo, Observacao
   Lancamento         record: Id, ClienteId, Pacotes, DataHora, Cancelado, CanceladoEm
   Competencia        struct: Ano, Mes; Atual(TimeProvider); Nome ("NOVEMBRO"); Contem(DateTimeOffset)
-  PosicaoNoRanking   record: Posicao, Cliente, TotalPacotes, Etiquetas, Sacos, AlcancouEm
-  ConfiguracaoPremios record: ModoEtiquetasTop3, ModoEtiquetasDemais (Centena|Exato), SacosPorPosicao
+  PosicaoNoRanking   record: Posicao, Cliente, TotalPacotes, Etiquetas, Envelopes, AlcancouEm
+  ConfiguracaoPremios record: ModoEtiquetasTop3, ModoEtiquetasDemais (Centena|Exato), EnvelopesPorPosicao
   ResultadoFinal     record: EncerradoEm, Premiados (congelados, com EntregueEm)
 
 Regras/              (funções puras, 100% testadas)
   CalculadoraDeRanking   (clientes, lançamentos, competência) → lista ordenada   RN-20..24
-  CalculadoraDePremios   (total, posição, config) → etiquetas, sacos             RN-30, RN-31
+  CalculadoraDePremios   (total, posição, config) → etiquetas, envelopes             RN-30, RN-31
   LinhaDeCorte           (ranking) → int?                                         RN-25
   Encerramento           congela Top 10 + marca entrega                           RN-33, RN-34
   CampeoesDoMesAnterior  (data, config, resultado anterior) → mostrar?            RN-26

@@ -27,8 +27,8 @@ public sealed partial class PosicaoDoTelao : ObservableObject
     private string? _etiquetas;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TemSacos))]
-    private string? _sacos;
+    [NotifyPropertyChangedFor(nameof(TemEnvelopes))]
+    private string? _envelopes;
 
     /// <summary>Liga por um instante quando alguém chega a esta posição vindo de baixo.</summary>
     [ObservableProperty]
@@ -53,7 +53,7 @@ public sealed partial class PosicaoDoTelao : ObservableObject
     public int Total { get; private set; }
     public bool Vaga => Nome is null;
     public bool TemEtiquetas => Etiquetas is not null;
-    public bool TemSacos => Sacos is not null;
+    public bool TemEnvelopes => Envelopes is not null;
 
     public void Aplicar(LinhaDoTelao linha)
     {
@@ -63,7 +63,7 @@ public sealed partial class PosicaoDoTelao : ObservableObject
         Nome = linha.Nome;
         Pacotes = linha.Pacotes;
         Etiquetas = linha.Etiquetas;
-        Sacos = linha.Sacos;
+        Envelopes = linha.Envelopes;
         SubiuHoje = linha.SubiuHoje;
     }
 }

@@ -98,13 +98,17 @@ dependerem do cadastro; renomear o cliente depois não muda o resultado históri
 
 Modos de etiquetas: `"centena"` (arredonda para baixo na centena) ou `"exato"` (RN-30).
 
+`sacosPorPosicao` (aqui) e `sacos` (no resultado congelado do mês) são os **envelopes de
+segurança** (RN-31). O prêmio se chamava "sacos de segurança" até 11/2026; as chaves ficaram
+com o nome antigo para os arquivos já gravados continuarem abrindo sem conversão.
+
 ### Exportação CSV (RN-33, RN-34)
 
 `exportacoes/resultado-2026-11.csv`, separador `;` e UTF-8 com BOM (abre direto no
 Excel em pt-BR):
 
 ```
-Posicao;Cliente;Pacotes;Etiquetas;Sacos;EntregueEm
+Posicao;Cliente;Pacotes;Etiquetas;Envelopes;EntregueEm
 1;Loja da Moda;5178;5100;1000;02/12/2026
 ```
 

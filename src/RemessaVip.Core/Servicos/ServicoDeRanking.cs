@@ -287,7 +287,7 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
     /// <summary>Vale na hora para o mês aberto; meses encerrados não mudam (INV-08).</summary>
     public void AtualizarConfiguracao(ConfiguracaoApp configuracao)
     {
-        if (configuracao.DiasCampeoesMesAnterior < 0 || configuracao.Premios.SacosPorPosicao.Any(s => s < 0))
+        if (configuracao.DiasCampeoesMesAnterior < 0 || configuracao.Premios.EnvelopesPorPosicao.Any(s => s < 0))
         {
             throw new OperacaoInvalidaException("Use só números positivos.");
         }

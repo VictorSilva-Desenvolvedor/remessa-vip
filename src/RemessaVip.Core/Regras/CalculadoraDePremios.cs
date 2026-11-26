@@ -2,7 +2,7 @@ using RemessaVip.Core.Dominio;
 
 namespace RemessaVip.Core.Regras;
 
-/// <summary>Etiquetas (RN-30) e sacos de segurança (RN-31) de uma posição.</summary>
+/// <summary>Etiquetas (RN-30) e envelopes de segurança (RN-31) de uma posição.</summary>
 public static class CalculadoraDePremios
 {
     public const int TamanhoDoTop = 10;
@@ -24,6 +24,6 @@ public static class CalculadoraDePremios
         };
     }
 
-    public static int Sacos(int posicao, ConfiguracaoPremios config) =>
-        posicao >= 1 && posicao <= config.SacosPorPosicao.Count ? config.SacosPorPosicao[posicao - 1] : 0;
+    public static int Envelopes(int posicao, ConfiguracaoPremios config) =>
+        posicao >= 1 && posicao <= config.EnvelopesPorPosicao.Count ? config.EnvelopesPorPosicao[posicao - 1] : 0;
 }

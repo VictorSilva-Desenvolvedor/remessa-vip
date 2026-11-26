@@ -58,17 +58,17 @@ public class CalculadoraDePremiosTests
     [InlineData(3, 500)]
     [InlineData(4, 0)]
     [InlineData(10, 0)]
-    public void RN31_sacos_padrao_por_posicao(int posicao, int sacos)
+    public void RN31_envelopes_padrao_por_posicao(int posicao, int envelopes)
     {
-        Assert.Equal(sacos, CalculadoraDePremios.Sacos(posicao, Padrao));
+        Assert.Equal(envelopes, CalculadoraDePremios.Envelopes(posicao, Padrao));
     }
 
     [Fact]
-    public void RN31_sacos_seguem_a_configuracao()
+    public void RN31_envelopes_seguem_a_configuracao()
     {
-        var config = Padrao with { SacosPorPosicao = [1200, 800, 400] };
+        var config = Padrao with { EnvelopesPorPosicao = [1200, 800, 400] };
 
-        Assert.Equal(1200, CalculadoraDePremios.Sacos(1, config));
-        Assert.Equal(400, CalculadoraDePremios.Sacos(3, config));
+        Assert.Equal(1200, CalculadoraDePremios.Envelopes(1, config));
+        Assert.Equal(400, CalculadoraDePremios.Envelopes(3, config));
     }
 }

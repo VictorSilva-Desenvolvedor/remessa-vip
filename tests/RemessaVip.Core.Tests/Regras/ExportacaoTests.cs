@@ -17,7 +17,7 @@ public class ExportacaoTests
             new Premiado(2, Guid.NewGuid(), "Bazar", 90, 0, 700, null)));
 
         Assert.Equal(
-            "Posicao;Cliente;Pacotes;Etiquetas;Sacos;EntregueEm\r\n"
+            "Posicao;Cliente;Pacotes;Etiquetas;Envelopes;EntregueEm\r\n"
             + "1;Loja da Moda;5178;5100;1000;02/12/2026\r\n"
             + "2;Bazar;90;0;700;\r\n",
             csv);
