@@ -92,6 +92,10 @@ Balcao/               BalcaoWindow + abas (Lancar, Ranking, Clientes, Meses, Con
 
 ## Distribuição
 
-`dotnet publish` self-contained single-file → `RemessaVip.exe` numa pasta. Copiar para o
-PC da loja; não exige instalar .NET. Atualizar = trocar o `.exe` (os dados ficam em
-outra pasta, ver [05-dados.md](05-dados.md)).
+`dotnet publish` self-contained single-file → `RemessaVip.exe` (não exige instalar .NET), que o
+**instalador** (`instalador/RemessaVip.iss`, Inno Setup 6) empacota em `RemessaVip-Setup-<versão>.exe`
+(~42 MB) — o arquivo para compartilhar. Instala só para o usuário (sem administrador) em
+`AppData\Local\Programs\Remessa VIP`, cria atalhos, abre o programa ao terminar; instalar por cima
+atualiza (fecha o programa pelo mutex da instância única). Desinstalar remove o `Run` do Windows e
+mantém `Documentos\RemessaVip`. Assistente no mesmo visual escuro; ícone e imagens gerados por
+`instalador/gerar-imagens.py`. Gerar tudo: `instalador/gerar-instalador.ps1`.

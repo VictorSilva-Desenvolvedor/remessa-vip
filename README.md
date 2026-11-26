@@ -12,5 +12,6 @@ C# / .NET 10 / WPF. Dados em JSON em `Documentos\RemessaVip\`.
 **Situação:** Fases 0–4 com o código pronto (171 testes); falta usar um dia na loja.
 
 - **Para usar:** [docs/manual-do-dono.md](docs/manual-do-dono.md).
-- **Gerar o programa:** `dotnet publish src/RemessaVip.App -c Release -o publicar/` → `publicar/RemessaVip.exe`.
+- **Gerar o instalador para compartilhar:** `instalador/gerar-instalador.ps1` → `instalador/saida/RemessaVip-Setup-1.0.0.exe`
+  (precisa do Inno Setup 6). Só o programa: `dotnet publish src/RemessaVip.App -c Release -o publicar/`.
 Comece por [docs/00-LEIA-PRIMEIRO.md](docs/00-LEIA-PRIMEIRO.md).

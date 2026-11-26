@@ -13,3 +13,6 @@ RemessaVip-dados/
 
 # Claude Code — configuração local
 .claude/settings.local.json
+
+# Instalador gerado (compartilhe o .exe; não versionar)
+instalador/saida/

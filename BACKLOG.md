@@ -26,8 +26,6 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 
 ## 2026-11-26 — VIS-01 Restos claros e rigidez no Balcão escuro
 
-- Caixas de mensagem do Windows (`MessageBox`, ex.: "Fechar o Remessa VIP?") e a barra de título
-  seguem o tema claro do Windows; escurecer pede janela de diálogo própria e `DwmSetWindowAttribute`.
 - Colunas do GridView são fixas: maximizado sobra espaço à direita; abaixo de ~1250 px a
   confirmação "Sim / Não" de Lançar corta um pouco. Solução: linhas em Grid com colunas `*`.
 - Sugestões empurram o formulário; ideal seria lista flutuante sobre os campos.
@@ -53,6 +51,13 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 - **Sintoma:** ADR-0003 assume um PC só.
 - **Sugestão:** se surgir, expor o snapshot por HTTP local e um Telão em navegador.
 - **Por que não agora:** não há pedido; adiciona rede e segunda peça.
+
+## 2026-11-26 — DIST-01 Instalador sem assinatura digital
+
+- **Sintoma:** ao abrir o `RemessaVip-Setup-*.exe` baixado, o SmartScreen avisa "O Windows protegeu
+  o computador" (é preciso "Mais informações → Executar assim mesmo").
+- **Sugestão:** certificado de assinatura de código (pago) e `SignTool` no `gerar-instalador.ps1`.
+- **Por que não agora:** custo; o manual explica o aviso.
 
 ## 2026-11-26 — Repositório remoto e CI
 

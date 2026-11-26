@@ -59,6 +59,7 @@ dotnet run   --project src/RemessaVip.App                       # dados reais em
 dotnet run   --project src/RemessaVip.App -- --dados C:\RemessaVipTeste   # pasta de dados de teste
 dotnet run   --project src/RemessaVip.App -- --dados C:\RemessaVipTeste --renderizar C:\saida   # PNGs do Telão, sem janela
 dotnet publish src/RemessaVip.App -c Release -o publicar/          # → publicar/RemessaVip.exe (único, sem .NET)
+powershell -ExecutionPolicy Bypass -File instalador/gerar-instalador.ps1   # → instalador/saida/RemessaVip-Setup-<versão>.exe
 ```
 
 > **Portão obrigatório:** `dotnet build RemessaVip.slnx -warnaserror` e `dotnet test RemessaVip.slnx`

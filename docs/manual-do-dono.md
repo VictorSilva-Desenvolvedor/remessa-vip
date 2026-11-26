@@ -11,14 +11,19 @@ Uma página para quem usa no dia a dia. O programa tem duas janelas:
 
 ## Instalar (uma vez)
 
-1. Copie `RemessaVip.exe` para uma pasta do computador da loja, por exemplo `C:\RemessaVip\`.
-   Não precisa instalar mais nada.
-2. Abra o `RemessaVip.exe`. O Balcão aparece e o Telão abre sozinho no monitor vertical.
-3. Na aba **Configurações**, confira o monitor do Telão (o botão **Identificar** mostra o número
-   de cada monitor) e deixe marcado **Abrir o Remessa VIP quando o Windows ligar**. Clique em **Salvar**.
+1. Abra o arquivo **`RemessaVip-Setup-1.0.0.exe`** (mande por WhatsApp, pendrive ou e-mail).
+   - Como o arquivo não tem assinatura digital, o Windows pode mostrar "O Windows protegeu o
+     computador". Clique em **Mais informações** → **Executar assim mesmo**.
+2. Siga o assistente: **Avançar** → marque se quer atalho na Área de Trabalho → **Instalar**.
+   Não pede senha de administrador.
+3. No fim, deixe marcado **Abrir o Remessa VIP agora**. O Balcão aparece e o Telão abre sozinho
+   no monitor vertical.
+4. Na aba **Configurações**, confira o monitor do Telão (o botão **Identificar** mostra o número de
+   cada monitor) e deixe marcado **Abrir o Remessa VIP quando o Windows ligar**. Clique em **Salvar**.
 
-Para atualizar o programa no futuro: feche-o e troque o `RemessaVip.exe` pelo novo. Os dados não
-ficam no `.exe`, então nada se perde.
+**Atualizar para uma versão nova:** abra o instalador novo por cima; ele fecha o programa, troca e
+mantém tudo. **Desinstalar:** Configurações do Windows → Aplicativos → Remessa VIP. Os dados (ranking,
+clientes, cópias) continuam em `Documentos\RemessaVip`.
 
 ## Lançar pacotes (o dia todo)
 

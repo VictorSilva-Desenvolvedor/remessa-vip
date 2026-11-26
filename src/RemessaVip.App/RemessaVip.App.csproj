@@ -16,6 +16,7 @@
     <AssemblyName>RemessaVip</AssemblyName>
     <ApplicationIcon>Recursos\RemessaVip.ico</ApplicationIcon>
     <Version>1.0.0</Version>
+    <AssemblyTitle>Remessa VIP</AssemblyTitle>
     <Company>Remessa VIP</Company>
     <Copyright>Remessa VIP</Copyright>
     <Product>Remessa VIP</Product>
