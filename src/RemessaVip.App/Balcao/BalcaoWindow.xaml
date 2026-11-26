@@ -89,14 +89,20 @@
                             <Border Background="{StaticResource Lateral}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,1,0">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Top" Margin="24,30,20,30">
+                                        <!-- Marca da loja: símbolo + "Jasmine Dresses" em letra cursiva; o programa embaixo -->
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="{StaticResource Coroa}" Fill="{StaticResource OuroGradiente}" Stretch="Uniform"
-                                                  Width="30" Height="21" VerticalAlignment="Center" />
-                                            <TextBlock Text="REMESSA VIP" FontFamily="{StaticResource FonteDisplay}" FontSize="{StaticResource TamanhoMarca}"
-                                                       Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <Image Source="{StaticResource SimboloJasmine}" Width="52" Height="64" VerticalAlignment="Center" />
+                                            <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Jasmine" FontFamily="Gabriola, Segoe Script" FontSize="40"
+                                                           Foreground="{StaticResource OuroGradiente}" Margin="0,-10,0,-14" />
+                                                <TextBlock Text="Dresses" FontFamily="Gabriola, Segoe Script" FontSize="28"
+                                                           Foreground="{StaticResource OuroGradiente}" Margin="34,0,0,0" />
+                                            </StackPanel>
                                         </StackPanel>
+                                        <TextBlock Text="REMESSA VIP" FontFamily="{StaticResource FonteDisplay}" FontSize="18"
+                                                   Margin="2,10,0,0" />
                                         <TextBlock Text="Balcão do atendente" Foreground="{StaticResource TextoSuave}"
-                                                   FontSize="{StaticResource TamanhoRotulo}" Margin="40,2,0,0" />
+                                                   FontSize="{StaticResource TamanhoRotulo}" Margin="2,0,0,0" />
                                     </StackPanel>
 
                                     <StackPanel DockPanel.Dock="Bottom" Margin="14,0,14,22">

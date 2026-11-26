@@ -89,7 +89,6 @@
     <sys:Double x:Key="TamanhoTitulo">34</sys:Double>
     <sys:Double x:Key="TamanhoNumeroResumo">26</sys:Double>
     <sys:Double x:Key="TamanhoNavegacao">16</sys:Double>
-    <sys:Double x:Key="TamanhoMarca">25</sys:Double>
     <sys:Double x:Key="TamanhoIcone">16</sys:Double>
 
     <!-- Espaço e forma -->
@@ -1088,8 +1087,32 @@
         </Setter>
     </Style>
 
-    <!-- Coroa (a mesma do Telão), para a marca na barra lateral. -->
-    <Geometry x:Key="Coroa">M 0,62 L 8,12 L 34,38 L 60,0 L 86,38 L 112,12 L 120,62 Z M 4,70 L 116,70 L 116,82 L 4,82 Z</Geometry>
+    <!-- Símbolo da loja Jasmine Dresses (cabide dourado + vestido de pétalas), para a barra lateral e os diálogos.
+         Mesmas curvas do Telão (Telao/LogoJasmine.xaml) e do ícone (instalador/gerar-imagens.py); caixa 112×136. -->
+    <DrawingImage x:Key="SimboloJasmine">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#00000000" Geometry="M 0,0 H 112 V 136 H 0 Z" />
+                <GeometryDrawing Geometry="M 56,76 C 52.9,90.1 34.2,111 14.3,116.3 C 20.3,96.6 41.8,78.6 56,76 Z M 56,76 C 70.2,78.6 91.7,96.6 97.7,116.3 C 77.8,111 59.1,90.1 56,76 Z M 56,76 C 56.9,90.4 44.7,115.6 27,126.2 C 27.3,105.6 43.1,82.4 56,76 Z M 56,76 C 68.9,82.4 84.7,105.6 85,126.2 C 67.3,115.6 55.1,90.4 56,76 Z M 56,76 C 60.6,89.7 55.3,117.2 41,132 C 36,112 45.2,85.5 56,76 Z M 56,76 C 66.8,85.5 76,112 71,132 C 56.7,117.2 51.4,89.7 56,76 Z M 56,76 C 64,88 66,116 56,134 C 46,116 48,88 56,76 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#F7B9B1" Offset="0" />
+                            <GradientStop Color="#E58C84" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#B8862A" Thickness="1.2" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F2A9A0" Geometry="M 56,76 C 47,66 39,56 36,44 C 47,48 55,58 56,76 Z M 56,76 C 65,66 73,56 76,44 C 65,48 57,58 56,76 Z M 56,72 C 51,62 52,54 56,47 C 60,54 61,62 56,72 Z" />
+                <GeometryDrawing Geometry="M 56,30 C 56,27 56,25 56,22 C 56,16 63,15 63,9 C 63,3 58,0 54,1 C 50,2 48,5 49,8 M 56,30 C 44,32 30,36 18,46 C 13,50 15,56 21,53 M 56,30 C 68,32 82,36 94,46 C 99,50 97,56 91,53">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#EBBB4A" Thickness="4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 
     <BooleanToVisibilityConverter x:Key="SeVerdadeiro" />
 </ResourceDictionary>

@@ -5,7 +5,7 @@
 ; - Atalho no Menu Iniciar e, se quiser, na Área de Trabalho; abre o programa ao terminar.
 ; - Desinstalar remove o programa e o "abrir com o Windows", mas NUNCA os dados
 ;   (Documentos\RemessaVip): ranking, clientes e backups continuam lá.
-; - Mesma identidade do programa: assistente escuro, coroa dourada (imagens de gerar-imagens.py).
+; - Identidade da loja Jasmine Dresses: assistente escuro, cabide com vestido de pétalas (imagens de gerar-imagens.py).
 
 #define Versao "1.1.0"
 #define Nome "Remessa VIP"
@@ -36,7 +36,7 @@ SolidCompression=yes
 ; Fecha o programa aberto antes de atualizar (mesmo mutex da instância única do app).
 AppMutex=Local\RemessaVip.InstanciaUnica
 CloseApplications=yes
-; Visual: escuro sempre, como o Balcão (grafite #0F0F11), imagens com a coroa.
+; Visual: escuro sempre, como o Balcão (grafite #0F0F11), imagens com o símbolo da Jasmine Dresses.
 WizardStyle=modern dark
 WizardBackColor=#0F0F11
 WizardImageFile=assistente-lateral.bmp

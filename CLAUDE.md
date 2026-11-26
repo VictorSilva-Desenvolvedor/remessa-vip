@@ -181,6 +181,7 @@ para "monitor vertical de resolução desconhecida (referência 1080×1920) a 3 
 
 - Monitor do Telão: 21" vertical (informado em 2026-11-26); resolução ainda a confirmar (P-08).
   O layout é proporcional (1080×1920) e precisa ser conferido no monitor de verdade.
-- Logos (Jasmine Dresses, Loggi, J&T, Shopee, TikTok Shop) estão **redesenhadas em vetor**, não são
+- O programa usa a marca da loja **Jasmine Dresses** (Telão, Balcão, diálogos, ícone, instalador); o nome
+  do programa continua "Remessa VIP". Logos (Jasmine Dresses, Loggi, J&T, Shopee, TikTok Shop) estão **redesenhadas em vetor**, não são
   os arquivos oficiais; trocar se o dono mandar os originais.
 - Pasta do projeto ainda se chama `SemNome`; renomear para `RemessaVip` quando conveniente.

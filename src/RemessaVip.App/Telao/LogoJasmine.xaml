@@ -5,7 +5,8 @@
              IsHitTestVisible="False" Focusable="False">
 
     <!-- Marca da loja redesenhada em vetor a partir da fachada: cabide dourado, vestido de pétalas rosa
-         e "Jasmine Dresses" em letra cursiva. Só aparece no Telão (o Balcão e o instalador continuam Remessa VIP).
+         e "Jasmine Dresses" em letra cursiva. O Balcão, os diálogos, o ícone e o instalador usam o mesmo símbolo
+         (Tema.xaml "SimboloJasmine", instalador/gerar-imagens.py); se mudar uma curva aqui, mude lá também.
          As pétalas balançam e o nome brilha devagar. -->
     <UserControl.Resources>
         <ResourceDictionary>

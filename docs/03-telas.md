@@ -59,7 +59,7 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
 
 | Bloco | Conteúdo | Notas |
 |---|---|---|
-| Marca | Logo **Jasmine Dresses** (cabide + vestido de pétalas + nome cursivo) à esquerda; selo pequeno "Ponto de Coleta" com Loggi, J&T Express, Shopee e TikTok Shop à direita | Só no Telão; redesenhados em vetor (não são os arquivos oficiais) |
+| Marca | Logo **Jasmine Dresses** (cabide + vestido de pétalas + nome cursivo) à esquerda; selo pequeno "Ponto de Coleta" com Loggi, J&T Express, Shopee e TikTok Shop à direita | Redesenhados em vetor (não são os arquivos oficiais). O símbolo também é o ícone do programa e a marca do Balcão e do instalador |
 | Título | Coroa, `RANKING DE` + `NOVEMBRO` | RN-03 |
 | Cards 1º–3º | Medalha com louro e coroa (ouro/prata/bronze) · nome · pacotes (grande) · painel de prêmio **desenhado**: envelope + quantidade, etiqueta + quantidade | RN-30, RN-31 |
 | Lista 4º–10º | `4º │ Nome │ 2.360 │ [etiqueta] +2.300` | Legenda PACOTES / ETIQUETAS uma vez, acima |
