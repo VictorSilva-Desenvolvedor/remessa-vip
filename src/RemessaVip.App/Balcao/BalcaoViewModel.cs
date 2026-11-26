@@ -50,6 +50,8 @@ public sealed partial class BalcaoViewModel : ObservableObject
         Lancar = new LancarViewModel(servico, relogio, this);
         Ranking = new RankingViewModel();
         Clientes = new ClientesViewModel(servico, this);
+        MesesAnteriores = new MesesAnterioresViewModel(servico, this);
+        Configuracoes = new ConfiguracoesViewModel(servico, this, telao);
 
         servico.RankingAtualizado += painel => NaTela(() => Atualizar(painel));
         telao.Mudou += AtualizarTelao;
@@ -58,6 +60,8 @@ public sealed partial class BalcaoViewModel : ObservableObject
     }
 
     public ControleDoTelao Telao { get; }
+    public MesesAnterioresViewModel MesesAnteriores { get; }
+    public ConfiguracoesViewModel Configuracoes { get; }
 
     /// <summary>Abre ou fecha o Telão (o monitor vem da configuração ou é escolhido sozinho).</summary>
     [RelayCommand]
@@ -151,6 +155,7 @@ public sealed partial class BalcaoViewModel : ObservableObject
         Ranking.Atualizar(painel);
         Lancar.AtualizarLancamentosDeHoje();
         Clientes.Atualizar();
+        MesesAnteriores.Atualizar();
     }
 
     private static void NaTela(Action acao)

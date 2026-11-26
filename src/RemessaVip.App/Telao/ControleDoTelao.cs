@@ -44,4 +44,16 @@ public sealed class ControleDoTelao(ServicoDeRanking servico, TelaoViewModel vie
     }
 
     public void Fechar() => _janela?.Close();
+
+    /// <summary>Depois de trocar o monitor nas configurações: fecha e abre no novo, se estava aberto.</summary>
+    public void Reabrir()
+    {
+        if (_janela is null)
+        {
+            return;
+        }
+
+        Fechar();
+        Abrir();
+    }
 }

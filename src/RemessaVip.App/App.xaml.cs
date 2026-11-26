@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
@@ -55,19 +56,19 @@ public partial class App : Application
         var relogio = TimeProvider.System;
         var repositorio = new RepositorioJson(_pastaDados, relogio);
         var servico = new ServicoDeRanking(repositorio, relogio);
-        try
+        if (!AbrirDados(servico, relogio))
         {
-            servico.Iniciar();
-        }
-        catch (Exception erro) when (erro is DadosInvalidosException or FalhaAoGravarException)
-        {
-            RegistroDeErros.Anotar(_pastaDados, erro);
-            MessageBox.Show(
-                $"{erro.Message}\n\nOs dados ficam em:\n{_pastaDados}\n\nHá cópias de segurança na pasta \"backup\".",
-                "Remessa VIP não conseguiu abrir", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
+
+#if !DEBUG
+        // Só no .exe publicado e com os dados de verdade: o teste (--dados, Debug) nunca mexe no Windows.
+        if (indice < 0)
+        {
+            SincronizarInicioComWindows(servico.Configuracao.IniciarComWindows);
+        }
+#endif
 
         var telao = new ControleDoTelao(servico, new TelaoViewModel(servico));
         var balcao = new BalcaoWindow(new BalcaoViewModel(servico, relogio, _pastaDados, telao));
@@ -84,6 +85,80 @@ public partial class App : Application
             (_, _) => ((BalcaoViewModel)balcao.DataContext).VerificarVirada(), Dispatcher);
         _relogioDaVirada.Start();
     }
+
+    /// <summary>
+    /// Carrega os dados. Se um arquivo estiver ilegível, oferece voltar ao último backup bom
+    /// (docs/05-dados.md); os arquivos com problema ficam guardados, nada se perde de vez.
+    /// </summary>
+    private bool AbrirDados(ServicoDeRanking servico, TimeProvider relogio)
+    {
+        try
+        {
+            servico.Iniciar();
+            return true;
+        }
+        catch (DadosInvalidosException erro)
+        {
+            RegistroDeErros.Anotar(_pastaDados, erro);
+            if (Backup.UltimoValido(_pastaDados) is not { } dia)
+            {
+                Avisar($"{erro.Message}\n\nNão há cópia de segurança para voltar. Os dados ficam em:\n{_pastaDados}");
+                return false;
+            }
+
+            var resposta = MessageBox.Show(
+                $"{erro.Message}\n\nPosso voltar para a cópia de segurança de {dia:dd/MM/yyyy}?\n\n"
+                + "O que foi lançado depois disso vai precisar ser lançado de novo. "
+                + "Os arquivos com problema ficam guardados na pasta \"backup\".",
+                "Remessa VIP — arquivo com problema", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.Yes);
+            if (resposta != MessageBoxResult.Yes)
+            {
+                return false;
+            }
+
+            try
+            {
+                Backup.Restaurar(_pastaDados, dia, relogio);
+                servico.Iniciar();
+                MessageBox.Show($"Pronto: os dados voltaram para {dia:dd/MM/yyyy}.", "Remessa VIP",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return true;
+            }
+            catch (Exception falha) when (falha is DadosInvalidosException or FalhaAoGravarException or IOException
+                                              or UnauthorizedAccessException)
+            {
+                RegistroDeErros.Anotar(_pastaDados, falha);
+                Avisar($"Não consegui voltar a cópia: {falha.Message}\n\nOs dados ficam em:\n{_pastaDados}");
+                return false;
+            }
+        }
+        catch (FalhaAoGravarException erro)
+        {
+            RegistroDeErros.Anotar(_pastaDados, erro);
+            Avisar($"{erro.Message}\n\nOs dados ficam em:\n{_pastaDados}");
+            return false;
+        }
+    }
+
+    private static void Avisar(string texto) =>
+        MessageBox.Show(texto, "Remessa VIP não conseguiu abrir", MessageBoxButton.OK, MessageBoxImage.Error);
+
+#if !DEBUG
+    private void SincronizarInicioComWindows(bool ligar)
+    {
+        try
+        {
+            if (InicioComWindows.Ligado() != ligar)
+            {
+                InicioComWindows.Aplicar(ligar);
+            }
+        }
+        catch (Exception erro) when (erro is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            RegistroDeErros.Anotar(_pastaDados, erro);
+        }
+    }
+#endif
 
     protected override void OnExit(ExitEventArgs e)
     {

@@ -17,6 +17,14 @@ public class FormatacaoTests
         Assert.Equal(esperado, Formatacao.Numero(numero));
     }
 
+    [Theory]
+    [InlineData(2026, 10, "Outubro de 2026")]
+    [InlineData(2027, 3, "Março de 2027")]
+    public void Mes_por_extenso_para_listas(int ano, int mes, string esperado)
+    {
+        Assert.Equal(esperado, Formatacao.Mes(new Competencia(ano, mes)));
+    }
+
     [Fact]
     public void Posicao_com_ordinal()
     {

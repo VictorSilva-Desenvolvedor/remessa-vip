@@ -30,11 +30,12 @@ internal static partial class Monitores
     }
 
     /// <summary>Ocupa o monitor inteiro, sem roubar o foco do Balcão.</summary>
-    public static void OcuparMonitor(IntPtr janela, Monitor monitor)
-    {
-        SetWindowPos(janela, IntPtr.Zero, monitor.X, monitor.Y, monitor.Dados.Largura, monitor.Dados.Altura,
-            SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
-    }
+    public static void OcuparMonitor(IntPtr janela, Monitor monitor) =>
+        OcuparRetangulo(janela, monitor.X, monitor.Y, monitor.Dados.Largura, monitor.Dados.Altura);
+
+    /// <summary>Posiciona a janela em pixels físicos (funciona com escala diferente por monitor).</summary>
+    public static void OcuparRetangulo(IntPtr janela, int x, int y, int largura, int altura) =>
+        SetWindowPos(janela, IntPtr.Zero, x, y, largura, altura, SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
 
     /// <summary>
     /// Janela que nunca recebe foco nem aparece no Alt+Tab: clicar no Telão sem querer não tira o

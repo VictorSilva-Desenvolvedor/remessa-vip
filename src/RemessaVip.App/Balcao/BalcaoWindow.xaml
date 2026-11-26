@@ -67,6 +67,12 @@
             <TabItem Header="Clientes">
                 <local:ClientesView DataContext="{Binding Clientes}" />
             </TabItem>
+            <TabItem Header="Meses anteriores">
+                <local:MesesAnterioresView DataContext="{Binding MesesAnteriores}" />
+            </TabItem>
+            <TabItem Header="Configurações">
+                <local:ConfiguracoesView DataContext="{Binding Configuracoes}" />
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

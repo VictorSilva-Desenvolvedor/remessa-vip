@@ -1,0 +1,147 @@
+<UserControl x:Class="RemessaVip.App.Balcao.ConfiguracoesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:ConfiguracoesViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="CampoNumero" TargetType="TextBox" BasedOn="{StaticResource Campo}">
+            <Setter Property="Width" Value="110" />
+            <Setter Property="MaxLength" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+        <Style x:Key="Lista" TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="Caixa" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="MinHeight" Value="40" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Salvar fica sempre visível, fora da rolagem -->
+        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Style="{StaticResource Cartao}" Padding="16,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource Botao}" Content="Descartar mudanças" Command="{Binding RecarregarCommand}" />
+                    <Button Style="{StaticResource BotaoPrincipal}" Content="Salvar" Margin="10,0,0,0" MinWidth="120"
+                            Command="{Binding SalvarCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Mensagem}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Assertive">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Erro}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{StaticResource EspacoColunas}" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Telão e prêmios -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource Cartao}">
+                        <StackPanel>
+                            <TextBlock Text="TELÃO" Style="{StaticResource Rotulo}" />
+                            <TextBlock Text="Monitor" Margin="0,4,0,6" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Identificar"
+                                        Margin="10,0,0,0" Command="{Binding IdentificarMonitoresCommand}"
+                                        ToolTip="Mostra o número de cada monitor por 3 segundos" />
+                                <ComboBox Style="{StaticResource Lista}" HorizontalAlignment="Stretch"
+                                          ItemsSource="{Binding Monitores}" SelectedItem="{Binding Monitor}" DisplayMemberPath="Texto"
+                                          AutomationProperties.Name="Monitor do Telão" />
+                            </DockPanel>
+                            <CheckBox Style="{StaticResource Caixa}" Margin="0,8,0,0" Content="Abrir o Telão quando o programa abrir"
+                                      IsChecked="{Binding AbrirTelaoAoIniciar}" />
+                            <CheckBox Style="{StaticResource Caixa}" Content="Mostrar &quot;Para entrar no TOP 10&quot;"
+                                      IsChecked="{Binding MostrarLinhaDeCorte}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="Mostrar os campeões do mês anterior nos primeiros" VerticalAlignment="Center" />
+                                <TextBox Style="{StaticResource CampoNumero}" Width="60" MaxLength="2" Margin="8,0"
+                                         Text="{Binding DiasCampeoes, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Dias mostrando os campeões" />
+                                <TextBlock Text="dias (0 desliga)" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock Text="Frase do rodapé" Margin="0,16,0,6" />
+                            <TextBox Style="{StaticResource Campo}" MaxLength="{Binding TamanhoMaximoDaFrase, Mode=OneWay}"
+                                     Text="{Binding Frase, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Frase do rodapé do Telão" />
+                            <TextBlock Text="{Binding ContadorDaFrase}" Foreground="{StaticResource TextoSuave}"
+                                       HorizontalAlignment="Right" Margin="0,4,0,0" FontSize="{StaticResource TamanhoRotulo}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Cartao}">
+                        <StackPanel>
+                            <TextBlock Text="PRÊMIOS (valem para o mês atual; meses fechados não mudam)" Style="{StaticResource Rotulo}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="Etiquetas do 1º ao 3º" Margin="0,4,0,6" />
+                            <ComboBox Style="{StaticResource Lista}" MinWidth="320" ItemsSource="{Binding ModosDeEtiquetas}"
+                                      SelectedItem="{Binding EtiquetasTop3}" DisplayMemberPath="Texto"
+                                      AutomationProperties.Name="Regra das etiquetas do 1º ao 3º" />
+                            <TextBlock Text="Etiquetas do 4º ao 10º" Margin="0,12,0,6" />
+                            <ComboBox Style="{StaticResource Lista}" MinWidth="320" ItemsSource="{Binding ModosDeEtiquetas}"
+                                      SelectedItem="{Binding EtiquetasDemais}" DisplayMemberPath="Texto"
+                                      AutomationProperties.Name="Regra das etiquetas do 4º ao 10º" />
+                            <TextBlock Text="{Binding Previa}" Foreground="{StaticResource Acento}" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                            <TextBlock Text="Sacos de segurança" Margin="0,16,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="1º" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos1, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Sacos do 1º lugar" />
+                                <TextBlock Text="2º" VerticalAlignment="Center" Margin="20,0,8,0" FontWeight="SemiBold" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos2, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Sacos do 2º lugar" />
+                                <TextBlock Text="3º" VerticalAlignment="Center" Margin="20,0,8,0" FontWeight="SemiBold" />
+                                <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos3, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Sacos do 3º lugar" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Cartao}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="COMPUTADOR" Style="{StaticResource Rotulo}" />
+                            <CheckBox Style="{StaticResource Caixa}" Content="Abrir o Remessa VIP quando o Windows ligar"
+                                      IsChecked="{Binding IniciarComWindows}" />
+                            <TextBlock Text="Pasta dos dados" Margin="0,12,0,6" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Abrir pasta"
+                                        Margin="10,0,0,0" Command="{Binding AbrirPastaCommand}" />
+                                <TextBlock Text="{Binding PastaDados}" Foreground="{StaticResource TextoSuave}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding PastaDados}" />
+                            </DockPanel>
+                            <TextBlock Foreground="{StaticResource TextoSuave}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       FontSize="{StaticResource TamanhoRotulo}"
+                                       Text="Copiar esta pasta para um pendrive guarda tudo. Há cópias automáticas dos últimos 60 dias em &quot;backup&quot;." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

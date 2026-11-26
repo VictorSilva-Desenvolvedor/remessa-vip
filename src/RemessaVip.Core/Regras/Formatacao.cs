@@ -12,6 +12,13 @@ public static class Formatacao
     /// <summary>"5.178" (RN-50).</summary>
     public static string Numero(int numero) => numero.ToString("N0", Cultura);
 
+    /// <summary>"Outubro de 2026" (listas do Balcão).</summary>
+    public static string Mes(Competencia competencia)
+    {
+        var nome = competencia.NomeDoMes;
+        return $"{nome[0]}{nome[1..].ToLower(Cultura)} de {competencia.Ano}";
+    }
+
     /// <summary>"4º".</summary>
     public static string Posicao(int posicao) => $"{posicao}º";
 

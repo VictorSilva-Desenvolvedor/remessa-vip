@@ -1,0 +1,135 @@
+<UserControl x:Class="RemessaVip.App.Balcao.MesesAnterioresView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Balcao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:MesesAnterioresViewModel}">
+    <Border Style="{StaticResource Cartao}">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="MÊS" Style="{StaticResource Rotulo}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrincipal}" Margin="10,0,0,0"
+                            Content="Exportar para Excel (CSV)" Command="{Binding ExportarCommand}"
+                            IsEnabled="{Binding TemMeses}" />
+                    <ComboBox ItemsSource="{Binding Meses}" SelectedItem="{Binding Mes}" DisplayMemberPath="Texto"
+                              MinHeight="40" MaxWidth="320" HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                              FontSize="{StaticResource TamanhoTexto}" IsEnabled="{Binding TemMeses}"
+                              AutomationProperties.Name="Mês encerrado" />
+                </DockPanel>
+
+                <TextBlock Text="{Binding Resumo}" FontSize="{StaticResource TamanhoDestaque}" FontWeight="SemiBold"
+                           Margin="0,16,0,0" TextWrapping="Wrap" />
+
+                <DockPanel Margin="0,8,0,12" LastChildFill="False"
+                           Visibility="{Binding TemMensagem, Converter={StaticResource SeVerdadeiro}}">
+                    <TextBlock Text="{Binding Mensagem}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Erro}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Content="Abrir planilha" Margin="12,0,0,0"
+                            Command="{Binding AbrirPlanilhaCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Botao}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding UltimoArquivo}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </DockPanel>
+            </StackPanel>
+
+            <ListView ItemsSource="{Binding Premiados}" BorderThickness="0" AutomationProperties.Name="Premiados do mês">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding TemPremio}" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="60">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Pos." HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Posicao}" FontWeight="Bold" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Cliente" Width="240" DisplayMemberBinding="{Binding Nome}" />
+                        <GridViewColumn Width="100">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Pacotes}" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="100">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Etiquetas" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Etiquetas}" FontWeight="SemiBold" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="90">
+                            <GridViewColumn.Header>
+                                <TextBlock Text="Sacos" HorizontalAlignment="Right" />
+                            </GridViewColumn.Header>
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Sacos}" FontWeight="SemiBold" Style="{StaticResource Numero}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Situação" Width="150" DisplayMemberBinding="{Binding Situacao}" />
+                        <GridViewColumn Header="" Width="170">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Botao}" Content="{Binding TextoDoBotao}" Padding="12,4"
+                                            Command="{Binding DataContext.AlternarEntregaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding TemPremio, Converter={StaticResource SeVerdadeiro}}">
+                                        <AutomationProperties.Name>
+                                            <MultiBinding StringFormat="{}{0}: {1}">
+                                                <Binding Path="TextoDoBotao" />
+                                                <Binding Path="Nome" />
+                                            </MultiBinding>
+                                        </AutomationProperties.Name>
+                                    </Button>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+    </Border>
+</UserControl>
