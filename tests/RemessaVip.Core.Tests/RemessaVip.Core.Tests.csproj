@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Dados de aceitação da Fase 1 (docs/exemplos/README.md). -->
+    <None Include="..\..\docs\exemplos\**\*.json" LinkBase="exemplos" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

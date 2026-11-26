@@ -417,6 +417,24 @@ public sealed class ServicoDeRankingTests : IDisposable
     }
 
     [Fact]
+    public void RN32_premio_do_painel_e_parcial_e_o_definitivo_e_o_congelado()
+    {
+        var servico = Iniciar();
+        var loja = servico.CadastrarCliente("Loja");
+        servico.Lancar(loja.Id, 248);
+        Assert.Equal((200, 1000), (servico.Painel.Ranking[0].Etiquetas, servico.Painel.Ranking[0].Sacos));
+
+        servico.Lancar(loja.Id, 60);
+        Assert.Equal(300, servico.Painel.Ranking[0].Etiquetas);
+
+        _relogio.SetUtcNow(Em(2026, 12, 1, 0, 0, 30).ToUniversalTime());
+        servico.VerificarVirada();
+
+        var definitivo = Assert.Single(servico.ResultadoDe(Novembro).ResultadoFinal!.Premiados);
+        Assert.Equal((308, 300, 1000), (definitivo.Pacotes, definitivo.Etiquetas, definitivo.Sacos));
+    }
+
+    [Fact]
     public void RN26_campeoes_do_mes_anterior_aparecem_nos_primeiros_dias()
     {
         var servico = Iniciar();

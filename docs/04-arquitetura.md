@@ -44,7 +44,7 @@ Servicos/
   ServicoDeRanking       único ponto de escrita: Lancar, Cancelar, DesfazerUltimo,
                          CadastrarCliente, Renomear…; grava via repositório e só
                          então recalcula e dispara RankingAtualizado(snapshot)
-  RelogioDeCompetencia   checa virada de mês (RN-02)
+  (virada de mês)        ServicoDeRanking.VerificarVirada(): App chama a cada minuto (RN-02)
 
 Persistencia/
   IRepositorio           interface usada pelo serviço (testes usam pasta temporária)
@@ -59,7 +59,7 @@ Balcão (ViewModel)
    │ Lancar(clienteId, 200)
    ▼
 ServicoDeRanking ──valida (RN-10/11)──▶ erro? → volta mensagem ao Balcão
-   │ grava mês via RepositorioJson (temp + File.Replace)   INV-06
+   │ grava mês via RepositorioJson (temp + File.Move)      INV-06
    │ falhou? → exceção tratada → Balcão mostra faixa vermelha, ranking NÃO muda
    ▼
 recalcula CalculadoraDeRanking → snapshot imutável

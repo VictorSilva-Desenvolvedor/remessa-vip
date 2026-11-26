@@ -25,7 +25,7 @@ registra só o que é específico ou exceção.
   rápido e à prova de erro de digitação.
 - **Entidade central:** **Lançamento** (cliente + quantidade de pacotes + data/hora).
   O ranking é sempre derivado dos lançamentos do mês.
-- **Fase atual:** *bootstrap* — só documentação e estrutura; nenhum código ainda.
+- **Fase atual:** núcleo pronto (Fase 1: regras, dados e serviço testados); telas ainda não.
   Isso proíbe: banco de dados servidor, nuvem, login, serviço pago, instalador
   complexo, qualquer dependência que exija internet para funcionar.
 - **Idioma:** Português (pt-BR) em documentação, interface, mensagens e commits.

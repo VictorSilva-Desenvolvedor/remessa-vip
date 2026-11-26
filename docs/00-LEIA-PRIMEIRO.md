@@ -16,8 +16,8 @@ Este é o mapa do projeto **Remessa VIP**. Quem chega (pessoa ou agente) lê nes
 | Fase | Situação |
 |---|---|
 | Fase 0 — Preparação | ✅ concluída (2026-11-26) |
-| Fase 1 — Núcleo (regras + dados) | ⏳ próxima |
-| Fase 2 — Balcão (lançar) | pendente |
+| Fase 1 — Núcleo (regras + dados) | ✅ concluída (2026-11-26) — 127 testes |
+| Fase 2 — Balcão (lançar) | ⏳ próxima |
 | Fase 3 — Telão | pendente |
 | Fase 4 — Operação na loja | pendente |
 | Fase 5 — Melhorias | pendente |

@@ -21,7 +21,7 @@ pendrive e abre no Bloco de Notas se precisar. O caminho real é resolvido com
 ## Regras de arquivo
 
 - UTF-8, indentado, nomes de propriedade em camelCase pt-BR sem acento.
-- Gravação atômica: escreve `arquivo.tmp` e troca com `File.Replace` (`INV-06`).
+- Gravação atômica: escreve `arquivo.tmp` e troca com `File.Move(..., overwrite: true)` (`INV-06`).
 - Todo arquivo tem `"versao": 1` para permitir migração futura.
 - **Editar à mão só com o app fechado.** Ao abrir, o app valida tudo; se algo estiver
   inválido, diz o arquivo e o problema em português e oferece restaurar o backup.

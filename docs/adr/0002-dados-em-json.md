@@ -21,7 +21,7 @@ especial. Segurança forte não é requisito (exceção no CLAUDE.md).
 ## Decisão
 
 `clientes.json` + `config.json` + um `meses/AAAA-MM.json` por competência, com
-gravação atômica (`.tmp` + `File.Replace`) e backup diário. Totais nunca gravados —
+gravação atômica (`.tmp` + `File.Move` com sobrescrita) e backup diário. Totais nunca gravados —
 sempre calculados (`INV-01`). Formatos em [../05-dados.md](../05-dados.md).
 
 ## Consequências

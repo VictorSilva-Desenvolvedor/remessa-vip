@@ -41,20 +41,21 @@ foi atualizada.
 
 TDD puro em `RemessaVip.Core`. Nenhuma tela ainda.
 
-- [ ] `Dominio/`: `Cliente`, `Lancamento`, `Competencia`, `PosicaoNoRanking`, `ConfiguracaoPremios`.
-- [ ] `Regras/CalculadoraDeRanking` — RN-20 a RN-24 (incluindo desempate e inativos).
-- [ ] `Regras/CalculadoraDePremios` — RN-30 (modos `centena`/`exato` por faixa; a tabela
+- [x] `Dominio/`: `Cliente`, `Lancamento`, `Competencia`, `PosicaoNoRanking`, `ConfiguracaoPremios`.
+- [x] `Regras/CalculadoraDeRanking` — RN-20 a RN-24 (incluindo desempate e inativos).
+- [x] `Regras/CalculadoraDePremios` — RN-30 (modos `centena`/`exato` por faixa; a tabela
       do doc 02 vira teste), RN-31.
-- [ ] `Regras/LinhaDeCorte` — RN-25.
-- [ ] `Regras/Encerramento` — congelar resultado do Top 10 com a configuração vigente
+- [x] `Regras/LinhaDeCorte` — RN-25.
+- [x] `Regras/Encerramento` — congelar resultado do Top 10 com a configuração vigente
       (RN-33, `INV-08`); marcar/desmarcar entrega (RN-34); mês encerrado recusa todo o resto (`INV-03`).
-- [ ] `Regras/CampeoesDoMesAnterior` — mostrar ou não, conforme dia do mês e configuração (RN-26).
-- [ ] `Regras/Validacoes` — RN-10, RN-11, RN-42.
-- [ ] `Persistencia/RepositorioJson` + `Backup` — formatos do doc 05, gravação atômica,
+- [x] `Regras/CampeoesDoMesAnterior` — mostrar ou não, conforme dia do mês e configuração (RN-26).
+- [x] `Regras/Validacoes` — RN-10, RN-11, RN-42.
+- [x] `Persistencia/RepositorioJson` + `Backup` — formatos do doc 05, gravação atômica,
       arquivo inválido → erro legível.
-- [ ] `Servicos/ServicoDeRanking` — Lancar, Cancelar, DesfazerUltimo, clientes; evento
+- [x] `Servicos/ServicoDeRanking` — Lancar, Cancelar, DesfazerUltimo, clientes; evento
       `RankingAtualizado`; falha de gravação não altera o ranking (`INV-06`).
-- [ ] `Servicos/RelogioDeCompetencia` — virada de mês com `FakeTimeProvider` (RN-02).
+- [x] Virada de mês em `ServicoDeRanking.VerificarVirada()` com `FakeTimeProvider` (RN-02) —
+      sem classe `RelogioDeCompetencia` separada (ver [plano](planos/2026-11-26-fase-1.md)).
 
 **Pronto quando:** todas as RN de 01 a 43 têm teste (inclusive "mudar a configuração não
 altera mês encerrado") com o código da regra no nome; os
