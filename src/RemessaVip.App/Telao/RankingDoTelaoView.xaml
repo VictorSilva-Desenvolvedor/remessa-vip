@@ -11,36 +11,48 @@
         <ResourceDictionary Source="ModelosTelao.xaml" />
     </UserControl.Resources>
 
-    <!-- Superfície de referência 1080×1920 (docs/03-telas.md). Orçamento vertical:
-         cabeçalho 376 · pódio 3×228 · lista 7×92 · corte 64 · rodapé ~120 · margens 40 -->
-    <Grid Margin="40,28,40,32">
+    <!-- Superfície de referência 1080×1920 (docs/03-telas.md). O orçamento vertical, linha a linha,
+         está no cabeçalho de TemaTelao.xaml; as alturas abaixo são os tokens dele. A última linha
+         (rodapé) pega o que sobrar e comporta a frase em até 2 linhas. -->
+    <Grid Margin="{StaticResource TMargemPagina}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="376" />
+            <RowDefinition Height="{StaticResource TAlturaCabecalho}" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="12" />
+            <RowDefinition Height="{StaticResource TAlturaLegendaLista}" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="64" />
+            <RowDefinition Height="{StaticResource TAlturaCorte}" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Cabeçalho -->
         <StackPanel Grid.Row="0" HorizontalAlignment="Center">
             <Path Data="{StaticResource TCoroa}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
-                  Width="96" Height="66" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding Titulo}" FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoTitulo}"
-                       Foreground="{StaticResource TTexto}" HorizontalAlignment="Center"
-                       LineHeight="84" LineStackingStrategy="BlockLineHeight" Margin="0,6,0,0" />
-            <TextBlock Text="{Binding Mes}" FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoMes}"
-                       Foreground="{StaticResource TOuroGradiente}" HorizontalAlignment="Center"
-                       LineHeight="134" LineStackingStrategy="BlockLineHeight" />
-            <Border Style="{StaticResource TFaixaSubtitulo}" Margin="0,4,0,0">
-                <TextBlock Text="{Binding Subtitulo}" FontFamily="{StaticResource TFonteTexto}"
-                           FontSize="{StaticResource TTamanhoSubtitulo}" Foreground="{StaticResource TTexto}" />
+                  Width="{StaticResource TLarguraCoroa}" Height="{StaticResource TAlturaCoroa}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Titulo}" Style="{StaticResource TTitulo}" Margin="{StaticResource TMargemTitulo}" />
+            <TextBlock Text="{Binding Mes}" Style="{StaticResource TMes}" />
+            <Border Style="{StaticResource TFaixaSubtitulo}">
+                <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource TTextoDaFaixa}" />
             </Border>
         </StackPanel>
 
         <!-- 1º ao 3º -->
         <ItemsControl Grid.Row="1" ItemsSource="{Binding Podio}" ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False" />
+
+        <!-- Legenda das colunas da lista: uma vez só, nas mesmas larguras das linhas -->
+        <Grid Grid.Row="2" Margin="{StaticResource TMargemLegendaLista}" VerticalAlignment="Bottom">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource TLarguraColunaPosicao}" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="{StaticResource TLarguraColunaPacotes}" />
+                <ColumnDefinition Width="{StaticResource TLarguraColunaEtiquetas}" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="2" Text="PACOTES" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
+                       FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
+                       Foreground="{StaticResource TTextoSuave}" />
+            <TextBlock Grid.Column="3" Text="ETIQUETAS" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
+                       FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
+                       Foreground="{StaticResource TTextoSuave}" />
+        </Grid>
 
         <!-- 4º ao 10º -->
         <ItemsControl Grid.Row="3" ItemsSource="{Binding Lista}" ItemTemplate="{StaticResource TLinhaDaLista}" Focusable="False" />
@@ -64,15 +76,18 @@
             <Run Text=" pacotes" />
         </TextBlock>
 
-        <!-- Rodapé -->
+        <!-- Rodapé (RN-52). A frase é configurável e sem limite: até 2 linhas, o resto vira reticências. -->
         <Grid Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Path Data="{StaticResource TTrofeu}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
-                  Width="84" Height="70" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding Rodape}" Margin="28,0,0,0" MaxWidth="780" TextWrapping="Wrap"
+                  Width="{StaticResource TLarguraTrofeuRodape}" Height="{StaticResource TAlturaTrofeuRodape}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Rodape}" Margin="{StaticResource TEspacoDoTrofeuRodape}"
+                       MaxWidth="{StaticResource TLarguraMaxRodape}" MaxHeight="{StaticResource TAlturaMaxRodape}"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       LineHeight="{StaticResource TAlturaLinhaRodape}" LineStackingStrategy="BlockLineHeight"
                        FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoRodape}"
                        Foreground="{StaticResource TTexto}" VerticalAlignment="Center" />
         </Grid>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:local="clr-namespace:RemessaVip.App.Telao"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:TelaoViewModel}"
@@ -11,28 +12,29 @@
         <ResourceDictionary Source="ModelosTelao.xaml" />
     </UserControl.Resources>
 
-    <!-- RN-26: nos primeiros dias do mês, alterna com o ranking novo -->
-    <StackPanel Margin="40,0" VerticalAlignment="Center">
+    <!-- RN-26: nos primeiros dias do mês, alterna com o ranking novo. Mesmos tokens de cabeçalho
+         e mesmos cartões do ranking; o conjunto fica centrado na altura (sobra ~270 px em cima e embaixo). -->
+    <StackPanel Margin="{StaticResource TMargemPaginaCampeoes}" VerticalAlignment="Center">
         <StackPanel HorizontalAlignment="Center">
             <Path Data="{StaticResource TTrofeu}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
-                  Width="200" Height="168" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding TituloDosCampeoes}" FontFamily="{StaticResource TFonteDisplay}"
-                       FontSize="{StaticResource TTamanhoTitulo}" Foreground="{StaticResource TTexto}"
-                       HorizontalAlignment="Center" LineHeight="84" LineStackingStrategy="BlockLineHeight" Margin="0,36,0,0" />
-            <TextBlock Text="{Binding MesDosCampeoes}" FontFamily="{StaticResource TFonteDisplay}"
-                       FontSize="{StaticResource TTamanhoMes}" Foreground="{StaticResource TOuroGradiente}"
-                       HorizontalAlignment="Center" LineHeight="134" LineStackingStrategy="BlockLineHeight" />
-            <Border Style="{StaticResource TFaixaSubtitulo}" Margin="0,4,0,0">
-                <TextBlock Text="PRÊMIOS DO MÊS QUE PASSOU" FontFamily="{StaticResource TFonteTexto}"
-                           FontSize="{StaticResource TTamanhoSubtitulo}" Foreground="{StaticResource TTexto}" />
+                  Width="{StaticResource TLarguraTrofeuCampeoes}" Height="{StaticResource TAlturaTrofeuCampeoes}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding TituloDosCampeoes}" Style="{StaticResource TTitulo}" Margin="{StaticResource TEspacoTituloCampeoes}" />
+            <TextBlock Text="{Binding MesDosCampeoes}" Style="{StaticResource TMes}" />
+            <Border Style="{StaticResource TFaixaSubtitulo}">
+                <TextBlock Text="PRÊMIOS DO MÊS QUE PASSOU" Style="{StaticResource TTextoDaFaixa}" />
             </Border>
         </StackPanel>
 
-        <ItemsControl Margin="0,80,0,0" ItemsSource="{Binding PodioDosCampeoes}"
-                      ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False" />
+        <!-- Aqui "posição livre" não convida ninguém: o mês já fechou -->
+        <ItemsControl Margin="{StaticResource TEspacoPodioCampeoes}" ItemsSource="{Binding PodioDosCampeoes}"
+                      ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False">
+            <ItemsControl.Resources>
+                <sys:String x:Key="TTextoVaga">Sem premiado neste mês</sys:String>
+            </ItemsControl.Resources>
+        </ItemsControl>
 
-        <TextBlock Margin="0,64,0,0" Text="{Binding MesAtualNoConvite}" TextWrapping="Wrap"
-                   TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="860"
+        <TextBlock Margin="{StaticResource TEspacoConviteCampeoes}" Text="{Binding MesAtualNoConvite}" TextWrapping="Wrap"
+                   TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="{StaticResource TLarguraMaxConvite}"
                    FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoRodape}"
                    Foreground="{StaticResource TOuro}" />
     </StackPanel>

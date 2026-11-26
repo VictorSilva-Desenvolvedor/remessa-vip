@@ -1,4 +1,4 @@
-<!-- Modelos de linha do Telão: cartão do pódio (1º–3º) e linha da lista (4º–10º). -->
+<!-- Modelos de linha do Telão: cartão do pódio (1º–3º) e linha da lista (4º–10º). Só referencia tokens de TemaTelao.xaml. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:RemessaVip.App.Telao">
@@ -9,112 +9,142 @@
 
     <BooleanToVisibilityConverter x:Key="TSeVerdadeiro" />
 
-    <!-- Pódio -->
+    <!-- Pódio. Regra de cor: branco = nome e pacotes, dourado = prêmio; o líder ganha moldura e fundo dourados. -->
     <DataTemplate x:Key="TCartaoDoPodio" DataType="{x:Type local:PosicaoDoTelao}">
-        <Border x:Name="Cartao" Height="212" Margin="0,0,0,16" Padding="28,0" BorderThickness="3"
+        <Border x:Name="Cartao" Height="{StaticResource TAlturaCartao}" Margin="{StaticResource TMargemCartao}"
+                Padding="{StaticResource TPreenchimentoCartao}" BorderThickness="{StaticResource TBordaDoCartao}"
                 CornerRadius="{StaticResource TRaioCartao}" Background="{StaticResource TFundoCartao}"
-                BorderBrush="{StaticResource TBordaOuro}" RenderTransformOrigin="0.5,0.5">
+                BorderBrush="{StaticResource TBordaCartao}" RenderTransformOrigin="0.5,0.5">
             <Border.RenderTransform>
                 <TranslateTransform x:Name="Desliza" />
             </Border.RenderTransform>
             <Grid>
-                <Border x:Name="Brilho" CornerRadius="{StaticResource TRaioCartao}" Margin="-28,0"
+                <Border x:Name="Brilho" CornerRadius="{StaticResource TRaioCartao}" Margin="{StaticResource TMargemBrilho}"
                         Background="{StaticResource TOuro}" Opacity="0" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="152" />
-                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Grid Width="148" Height="148" VerticalAlignment="Center">
-                        <Ellipse x:Name="Medalha" Fill="{StaticResource TMedalhaOuro}" />
-                        <Ellipse Margin="10" Stroke="#40FFFFFF" StrokeThickness="2" />
-                        <TextBlock Text="{Binding Posicao}" FontFamily="{StaticResource TFonteDisplay}"
+                    <Grid Width="{StaticResource TDiscoMedalha}" Height="{StaticResource TDiscoMedalha}" VerticalAlignment="Center">
+                        <Ellipse x:Name="Medalha" Fill="{StaticResource TMedalhaOuro}"
+                                 Stroke="{StaticResource TVaga}" StrokeThickness="0" />
+                        <Ellipse x:Name="Anel" Margin="{StaticResource TMargemAnelMedalha}" Stroke="{StaticResource TAnelMedalha}"
+                                 StrokeThickness="{StaticResource TEspessuraAnelMedalha}" />
+                        <TextBlock x:Name="NumeroDaMedalha" Text="{Binding Posicao}" FontFamily="{StaticResource TFonteDisplay}"
                                    FontSize="{StaticResource TTamanhoMedalha}" Foreground="{StaticResource TTextoMedalha}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
 
                     <!-- Posição ocupada -->
-                    <Grid x:Name="Ocupada" Grid.Column="2" VerticalAlignment="Center">
+                    <Grid x:Name="Ocupada" Grid.Column="1" VerticalAlignment="Center" Margin="{StaticResource TEspacoAoLadoDaMedalha}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
+                        <TextBlock x:Name="Nome" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
                                    FontSize="{StaticResource TTamanhoNomePodio}" Foreground="{StaticResource TTexto}"
                                    TextTrimming="CharacterEllipsis" />
-                        <Grid Grid.Row="1" Margin="0,2,0,0">
+                        <Grid Grid.Row="1">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-                                <TextBlock Text="{Binding Pacotes}" Style="{StaticResource TNumero}"
-                                           FontSize="{StaticResource TTamanhoNumeroPodio}" Foreground="{StaticResource TOuro}"
-                                           RenderTransformOrigin="0,0.5">
-                                    <TextBlock.RenderTransform>
-                                        <ScaleTransform x:Name="Escala" />
-                                    </TextBlock.RenderTransform>
+
+                            <!-- Número + "PACOTES" na mesma linha de texto: a base das duas fontes alinha sozinha -->
+                            <TextBlock x:Name="Pacotes" Style="{StaticResource TNumero}" VerticalAlignment="Bottom"
+                                       FontSize="{StaticResource TTamanhoNumeroPodio}" Foreground="{StaticResource TTexto}"
+                                       RenderTransformOrigin="0,0.5">
+                                <TextBlock.RenderTransform>
+                                    <ScaleTransform x:Name="Escala" />
+                                </TextBlock.RenderTransform>
+                                <Run Text="{Binding Pacotes, Mode=OneWay}" /><Run Text=" PACOTES" FontFamily="{StaticResource TFonteTexto}"
+                                     FontSize="{StaticResource TTamanhoLegenda}" Foreground="{StaticResource TTextoSuave}" />
+                            </TextBlock>
+
+                            <!-- Prêmio: números dourados alinhados à direita, legendas alinhadas à esquerda -->
+                            <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="{StaticResource TMargemPremio}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="{Binding Sacos, Mode=OneWay}" Style="{StaticResource TNumero}" HorizontalAlignment="Right"
+                                           FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}"
+                                           LineHeight="{StaticResource TAlturaLinhaPremio}" LineStackingStrategy="BlockLineHeight"
+                                           Visibility="{Binding TemSacos, Converter={StaticResource TSeVerdadeiro}}" />
+                                <TextBlock Grid.Column="1" Text="sacos de segurança" Style="{StaticResource TLegenda}"
+                                           VerticalAlignment="Bottom" Margin="{StaticResource TMargemLegendaPremio}"
+                                           Visibility="{Binding TemSacos, Converter={StaticResource TSeVerdadeiro}}" />
+
+                                <TextBlock Grid.Row="1" HorizontalAlignment="Right" Style="{StaticResource TNumero}"
+                                           FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}"
+                                           LineHeight="{StaticResource TAlturaLinhaPremio}" LineStackingStrategy="BlockLineHeight"
+                                           Visibility="{Binding TemEtiquetas, Converter={StaticResource TSeVerdadeiro}}">
+                                    <Run Text="+ " /><Run Text="{Binding Etiquetas, Mode=OneWay}" />
                                 </TextBlock>
-                                <TextBlock Text="PACOTES" FontFamily="{StaticResource TFonteTexto}"
-                                           FontSize="{StaticResource TTamanhoLegenda}" Foreground="{StaticResource TTextoSuave}"
-                                           VerticalAlignment="Bottom" Margin="12,0,0,18" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,10">
-                                <TextBlock HorizontalAlignment="Right" Visibility="{Binding TemSacos, Converter={StaticResource TSeVerdadeiro}}">
-                                    <Run Text="{Binding Sacos, Mode=OneWay}" FontFamily="{StaticResource TFonteDisplay}"
-                                         FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TTexto}" />
-                                    <Run Text=" sacos de segurança" FontFamily="{StaticResource TFonteTexto}"
-                                         FontSize="{StaticResource TTamanhoLegenda}" Foreground="{StaticResource TTextoSuave}" />
-                                </TextBlock>
-                                <TextBlock HorizontalAlignment="Right" Visibility="{Binding TemEtiquetas, Converter={StaticResource TSeVerdadeiro}}">
-                                    <Run Text="+ " FontFamily="{StaticResource TFonteDisplay}"
-                                         FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}" />
-                                    <Run Text="{Binding Etiquetas, Mode=OneWay}" FontFamily="{StaticResource TFonteDisplay}"
-                                         FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TOuro}" />
-                                    <Run Text=" etiquetas" FontFamily="{StaticResource TFonteTexto}"
-                                         FontSize="{StaticResource TTamanhoLegenda}" Foreground="{StaticResource TTextoSuave}" />
-                                </TextBlock>
-                            </StackPanel>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="etiquetas" Style="{StaticResource TLegenda}"
+                                           VerticalAlignment="Bottom" Margin="{StaticResource TMargemLegendaPremio}"
+                                           Visibility="{Binding TemEtiquetas, Converter={StaticResource TSeVerdadeiro}}" />
+                            </Grid>
                         </Grid>
                     </Grid>
 
                     <!-- Posição livre: o espaço vazio também convida a entrar -->
-                    <TextBlock x:Name="Livre" Grid.Column="2" VerticalAlignment="Center" Visibility="Collapsed"
-                               Text="Posição livre · pode ser você" FontFamily="{StaticResource TFonteTexto}"
-                               FontSize="{StaticResource TTamanhoPremio}" Foreground="{StaticResource TTextoSuave}" />
+                    <TextBlock x:Name="Livre" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed"
+                               Margin="{StaticResource TEspacoAoLadoDaMedalha}"
+                               Text="{DynamicResource TTextoVaga}" FontFamily="{StaticResource TFonteTexto}"
+                               FontSize="{StaticResource TTamanhoConvite}" Foreground="{StaticResource TTextoSuave}" />
                 </Grid>
             </Grid>
         </Border>
 
         <DataTemplate.Triggers>
+            <!-- 1º lugar: o único cartão com moldura e fundo dourados, e o único com o total em dourado -->
+            <DataTrigger Binding="{Binding Numero}" Value="1">
+                <Setter TargetName="Cartao" Property="Height" Value="{StaticResource TAlturaCartaoLider}" />
+                <Setter TargetName="Cartao" Property="BorderThickness" Value="{StaticResource TBordaDoCartaoLider}" />
+                <Setter TargetName="Cartao" Property="BorderBrush" Value="{StaticResource TBordaOuro}" />
+                <Setter TargetName="Cartao" Property="Background" Value="{StaticResource TFundoCartaoLider}" />
+                <Setter TargetName="Nome" Property="FontSize" Value="{StaticResource TTamanhoNomePodioLider}" />
+                <Setter TargetName="Pacotes" Property="FontSize" Value="{StaticResource TTamanhoNumeroPodioLider}" />
+                <Setter TargetName="Pacotes" Property="Foreground" Value="{StaticResource TOuro}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Numero}" Value="2">
                 <Setter TargetName="Medalha" Property="Fill" Value="{StaticResource TMedalhaPrata}" />
-                <Setter TargetName="Cartao" Property="BorderBrush" Value="{StaticResource TBordaPrata}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Numero}" Value="3">
                 <Setter TargetName="Medalha" Property="Fill" Value="{StaticResource TMedalhaBronze}" />
-                <Setter TargetName="Cartao" Property="BorderBrush" Value="{StaticResource TBordaBronze}" />
             </DataTrigger>
+            <!-- Vaga: medalha vira um aro vazado (o número continua legível, 7,5:1) e o cartão perde a moldura de destaque -->
             <DataTrigger Binding="{Binding Vaga}" Value="True">
                 <Setter TargetName="Ocupada" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="Livre" Property="Visibility" Value="Visible" />
-                <Setter TargetName="Medalha" Property="Opacity" Value="0.35" />
+                <Setter TargetName="Medalha" Property="Fill" Value="{StaticResource TFundoCartao}" />
+                <Setter TargetName="Medalha" Property="StrokeThickness" Value="{StaticResource TEspessuraAroVaga}" />
+                <Setter TargetName="Anel" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="NumeroDaMedalha" Property="Foreground" Value="{StaticResource TTextoSuave}" />
+                <Setter TargetName="Cartao" Property="Background" Value="{StaticResource TFundoCartao}" />
                 <Setter TargetName="Cartao" Property="BorderBrush" Value="{StaticResource TVaga}" />
+                <Setter TargetName="Cartao" Property="BorderThickness" Value="{StaticResource TBordaDoCartao}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Subiu}" Value="True">
                 <DataTrigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Desliza" Storyboard.TargetProperty="Y"
-                                             From="70" To="0" Duration="{StaticResource TDuracaoSubida}">
+                                             From="{StaticResource TSubidaCartao}" To="0" Duration="{StaticResource TDuracaoSubida}">
                                 <DoubleAnimation.EasingFunction>
                                     <CubicEase EasingMode="EaseOut" />
                                 </DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="Cartao" Storyboard.TargetProperty="Opacity"
-                                             From="0.3" To="1" Duration="{StaticResource TDuracaoSubida}" />
+                                             From="{StaticResource TOpacidadeSubida}" To="1" Duration="{StaticResource TDuracaoSubida}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </DataTrigger.EnterActions>
@@ -124,11 +154,11 @@
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Escala" Storyboard.TargetProperty="ScaleX"
-                                             From="1.2" To="1" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TEscalaDestaque}" To="1" Duration="{StaticResource TDuracaoDestaque}" />
                             <DoubleAnimation Storyboard.TargetName="Escala" Storyboard.TargetProperty="ScaleY"
-                                             From="1.2" To="1" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TEscalaDestaque}" To="1" Duration="{StaticResource TDuracaoDestaque}" />
                             <DoubleAnimation Storyboard.TargetName="Brilho" Storyboard.TargetProperty="Opacity"
-                                             From="0.22" To="0" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TOpacidadeDestaque}" To="0" Duration="{StaticResource TDuracaoDestaque}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </DataTrigger.EnterActions>
@@ -136,23 +166,25 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- Lista 4º–10º -->
+    <!-- Lista 4º–10º: uma linha de texto só; "PACOTES" e "ETIQUETAS" vão na legenda da lista (uma vez),
+         não repetidos em letra miúda em cada linha. -->
     <DataTemplate x:Key="TLinhaDaLista" DataType="{x:Type local:PosicaoDoTelao}">
-        <Border x:Name="Linha" Height="84" Margin="0,0,0,8" Padding="28,0" BorderThickness="1"
+        <Border x:Name="Linha" Height="{StaticResource TAlturaLinha}" Margin="{StaticResource TMargemLinha}"
+                Padding="{StaticResource TPreenchimentoLinha}" BorderThickness="{StaticResource TBordaDaLinha}"
                 CornerRadius="{StaticResource TRaioLinha}" Background="{StaticResource TFundoLinha}"
                 BorderBrush="{StaticResource TVaga}">
             <Border.RenderTransform>
                 <TranslateTransform x:Name="Desliza" />
             </Border.RenderTransform>
             <Grid>
-                <Border x:Name="Brilho" CornerRadius="{StaticResource TRaioLinha}" Margin="-28,0"
+                <Border x:Name="Brilho" CornerRadius="{StaticResource TRaioLinha}" Margin="{StaticResource TMargemBrilho}"
                         Background="{StaticResource TOuro}" Opacity="0" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="{StaticResource TLarguraColunaPosicao}" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="{StaticResource TLarguraColunaPacotes}" />
+                        <ColumnDefinition Width="{StaticResource TLarguraColunaEtiquetas}" />
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="{Binding Posicao}" FontFamily="{StaticResource TFonteDisplay}"
@@ -160,33 +192,26 @@
                                VerticalAlignment="Center" />
                     <TextBlock x:Name="Nome" Grid.Column="1" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
                                FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
-                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,16,0" />
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="{StaticResource TMargemNomeNaLinha}" />
                     <TextBlock x:Name="Traco" Grid.Column="1" Text="—" Visibility="Collapsed"
                                FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoLinha}"
                                Foreground="{StaticResource TTextoSuave}" VerticalAlignment="Center" />
 
-                    <StackPanel x:Name="ColunaPacotes" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding Pacotes}" Style="{StaticResource TNumero}" HorizontalAlignment="Right"
-                                   FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
-                                   LineHeight="48" LineStackingStrategy="BlockLineHeight" RenderTransformOrigin="1,0.5">
-                            <TextBlock.RenderTransform>
-                                <ScaleTransform x:Name="Escala" />
-                            </TextBlock.RenderTransform>
-                        </TextBlock>
-                        <TextBlock Text="PACOTES" HorizontalAlignment="Right" FontFamily="{StaticResource TFonteTexto}"
-                                   FontSize="{StaticResource TTamanhoLegendaLinha}" Foreground="{StaticResource TTextoSuave}" />
-                    </StackPanel>
+                    <TextBlock x:Name="ColunaPacotes" Grid.Column="2" Text="{Binding Pacotes}" Style="{StaticResource TNumero}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
+                               RenderTransformOrigin="1,0.5">
+                        <TextBlock.RenderTransform>
+                            <ScaleTransform x:Name="Escala" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
 
-                    <StackPanel x:Name="ColunaEtiquetas" Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                Visibility="{Binding TemEtiquetas, Converter={StaticResource TSeVerdadeiro}}">
-                        <TextBlock HorizontalAlignment="Right" Style="{StaticResource TNumero}"
-                                   FontSize="{StaticResource TTamanhoEtiquetaLinha}" Foreground="{StaticResource TOuro}"
-                                   LineHeight="44" LineStackingStrategy="BlockLineHeight">
-                            <Run Text="+ " /><Run Text="{Binding Etiquetas, Mode=OneWay}" />
-                        </TextBlock>
-                        <TextBlock Text="ETIQUETAS" HorizontalAlignment="Right" FontFamily="{StaticResource TFonteTexto}"
-                                   FontSize="{StaticResource TTamanhoLegendaLinha}" Foreground="{StaticResource TTextoSuave}" />
-                    </StackPanel>
+                    <TextBlock x:Name="ColunaEtiquetas" Grid.Column="3" Style="{StaticResource TNumero}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TOuro}"
+                               Visibility="{Binding TemEtiquetas, Converter={StaticResource TSeVerdadeiro}}">
+                        <Run Text="+ " /><Run Text="{Binding Etiquetas, Mode=OneWay}" />
+                    </TextBlock>
                 </Grid>
             </Grid>
         </Border>
@@ -196,20 +221,20 @@
                 <Setter TargetName="Nome" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="Traco" Property="Visibility" Value="Visible" />
                 <Setter TargetName="ColunaPacotes" Property="Visibility" Value="Collapsed" />
-                <Setter TargetName="Linha" Property="Opacity" Value="0.7" />
+                <Setter TargetName="Linha" Property="Opacity" Value="{StaticResource TOpacidadeVaga}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Subiu}" Value="True">
                 <DataTrigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Desliza" Storyboard.TargetProperty="Y"
-                                             From="50" To="0" Duration="{StaticResource TDuracaoSubida}">
+                                             From="{StaticResource TSubidaLinha}" To="0" Duration="{StaticResource TDuracaoSubida}">
                                 <DoubleAnimation.EasingFunction>
                                     <CubicEase EasingMode="EaseOut" />
                                 </DoubleAnimation.EasingFunction>
                             </DoubleAnimation>
                             <DoubleAnimation Storyboard.TargetName="Linha" Storyboard.TargetProperty="Opacity"
-                                             From="0.3" To="1" Duration="{StaticResource TDuracaoSubida}" />
+                                             From="{StaticResource TOpacidadeSubida}" To="1" Duration="{StaticResource TDuracaoSubida}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </DataTrigger.EnterActions>
@@ -219,24 +244,15 @@
                     <BeginStoryboard>
                         <Storyboard>
                             <DoubleAnimation Storyboard.TargetName="Escala" Storyboard.TargetProperty="ScaleX"
-                                             From="1.2" To="1" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TEscalaDestaque}" To="1" Duration="{StaticResource TDuracaoDestaque}" />
                             <DoubleAnimation Storyboard.TargetName="Escala" Storyboard.TargetProperty="ScaleY"
-                                             From="1.2" To="1" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TEscalaDestaque}" To="1" Duration="{StaticResource TDuracaoDestaque}" />
                             <DoubleAnimation Storyboard.TargetName="Brilho" Storyboard.TargetProperty="Opacity"
-                                             From="0.22" To="0" Duration="{StaticResource TDuracaoDestaque}" />
+                                             From="{StaticResource TOpacidadeDestaque}" To="0" Duration="{StaticResource TDuracaoDestaque}" />
                         </Storyboard>
                     </BeginStoryboard>
                 </DataTrigger.EnterActions>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
-
-    <!-- Cabeçalho: coroa, título em duas linhas e faixa -->
-    <Style x:Key="TFaixaSubtitulo" TargetType="Border">
-        <Setter Property="BorderBrush" Value="{StaticResource TOuro}" />
-        <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="CornerRadius" Value="40" />
-        <Setter Property="Padding" Value="48,8" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
 </ResourceDictionary>
