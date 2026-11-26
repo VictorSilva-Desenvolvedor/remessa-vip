@@ -403,6 +403,13 @@ public sealed partial class LancarViewModel : ObservableObject
     private string NomeDe(Guid clienteId) =>
         _servico.Clientes.FirstOrDefault(c => c.Id == clienteId)?.NomeExibicao ?? "(cliente removido)";
 
+    /// <summary>Só para as imagens do <c>--renderizar</c>: mostra uma mensagem de sucesso sem lançar nada.</summary>
+    internal void MostrarParaRenderizar(string texto)
+    {
+        MensagemDeDesfeito = false;
+        Mensagem = texto;
+    }
+
     private void Avisar(string texto, bool desfeito)
     {
         MensagemDeDesfeito = desfeito;

@@ -10,9 +10,9 @@
              DataContextChanged="AoTrocarContexto">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="5*" MinWidth="460" />
+            <ColumnDefinition Width="*" MinWidth="400" />
             <ColumnDefinition Width="{StaticResource EspacoColunas}" />
-            <ColumnDefinition Width="4*" MinWidth="530" />
+            <ColumnDefinition Width="*" MinWidth="460" />
         </Grid.ColumnDefinitions>
 
         <!-- Formulário: cliente → Enter → pacotes → Enter -->
@@ -170,7 +170,7 @@
                     <!-- Lista só de consulta + botão Cancelar por linha. Lista e linhas não são paradas do Tab e a
                          navegação é "Continue": assim o Tab chega em cada Cancelar (por padrão o ListView
                          "engole" o Tab e os botões das linhas ficam inalcançáveis pelo teclado). -->
-                    <ListView ItemsSource="{Binding LancamentosDeHoje}" BorderThickness="0"
+                    <ListView ItemsSource="{Binding LancamentosDeHoje}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               Focusable="False" KeyboardNavigation.TabNavigation="Continue"
                               AutomationProperties.Name="Lançamentos de hoje">
                         <ListView.ItemContainerStyle>
@@ -195,7 +195,7 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Cliente" Width="176" DisplayMemberBinding="{Binding Cliente}" />
+                                <GridViewColumn Header="Cliente" Width="140" DisplayMemberBinding="{Binding Cliente}" />
                                 <GridViewColumn Width="74">
                                     <GridViewColumn.Header>
                                         <TextBlock Text="Pacotes" HorizontalAlignment="Right" />

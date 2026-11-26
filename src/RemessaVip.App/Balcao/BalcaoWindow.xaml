@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:BalcaoViewModel}"
         Title="Remessa VIP — Balcão"
-        Width="1280" Height="800" MinWidth="1100" MinHeight="640"
+        Width="1280" Height="800" MinWidth="1200" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Fundo}"
         Foreground="{StaticResource Texto}"
@@ -15,64 +15,210 @@
         FontSize="{StaticResource TamanhoTexto}"
         PreviewKeyDown="AoTeclar"
         Closing="AoFechar">
-    <Grid Margin="{StaticResource EspacoTela}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <Window.Resources>
+        <!-- Item da barra lateral: ícone (Tag) + nome; o atual leva barra e ícone dourados. -->
+        <!-- Foreground do TabItem é herdado pelo conteúdo da aba (árvore lógica): tem que ser o Texto. -->
+        <Style x:Key="ItemDeNavegacao" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource Texto}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Caixa" Height="46" Margin="0,2" CornerRadius="{StaticResource RaioPequeno}"
+                                Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                            <Grid>
+                                <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" Margin="0,11" CornerRadius="2"
+                                        Background="Transparent" />
+                                <StackPanel Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Icone" Text="{TemplateBinding Tag}" FontFamily="{StaticResource FonteIcones}"
+                                               FontSize="{StaticResource TamanhoIcone}" Width="22" VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextoSuave}" />
+                                    <ContentPresenter x:Name="Cabecalho" ContentSource="Header" Margin="12,0,0,0"
+                                                      VerticalAlignment="Center" RecognizesAccessKey="True"
+                                                      TextElement.Foreground="{StaticResource TextoSuave}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Superficie}" />
+                                <Setter TargetName="Cabecalho" Property="TextElement.Foreground" Value="{StaticResource Texto}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Selecao}" />
+                                <Setter TargetName="Barra" Property="Background" Value="{StaticResource Acento}" />
+                                <Setter TargetName="Icone" Property="Foreground" Value="{StaticResource Acento}" />
+                                <Setter TargetName="Cabecalho" Property="TextElement.Foreground" Value="{StaticResource Texto}" />
+                                <Setter TargetName="Cabecalho" Property="TextElement.FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Acento}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <!-- Cabeçalho -->
-        <DockPanel Grid.Row="0" Margin="0,0,0,16" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Left">
-                <TextBlock Text="REMESSA VIP · BALCÃO" Style="{StaticResource Rotulo}" Foreground="{StaticResource Acento}" />
-                <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" />
-            </StackPanel>
-            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding SituacaoDoTelao}" Foreground="{StaticResource TextoSuave}"
-                               VerticalAlignment="Center" Margin="0,0,12,0" />
-                    <Button Style="{StaticResource Botao}" Content="{Binding TextoBotaoTelao}" Focusable="False"
-                            Command="{Binding AlternarTelaoCommand}"
-                            AutomationProperties.Name="{Binding TextoBotaoTelao}" />
-                </StackPanel>
-                <TextBlock Foreground="{StaticResource TextoSuave}" HorizontalAlignment="Right" Margin="0,8,0,0"
-                           Text="Ctrl+Z desfaz o último lançamento" />
-            </StackPanel>
-        </DockPanel>
+        <!-- Número rápido do cabeçalho -->
+        <Style x:Key="Resumo" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Superficie}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Borda}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource Raio}" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="MinWidth" Value="132" />
+        </Style>
 
-        <!-- INV-06: falha ao gravar fica visível até a próxima operação dar certo -->
-        <Border Grid.Row="1" Style="{StaticResource Faixa}" Margin="0,0,0,12"
-                Background="{StaticResource ErroFundo}" BorderBrush="{StaticResource Erro}"
-                Visibility="{Binding TemErroDeGravacao, Converter={StaticResource SeVerdadeiro}}">
-            <TextBlock Text="{Binding ErroDeGravacao}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
-                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
-        </Border>
+        <!-- A janela inteira é a navegação: barra lateral à esquerda, aba atual à direita. -->
+        <Style x:Key="Navegacao" TargetType="TabControl">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ItemDeNavegacao}" />
+            <Setter Property="Foreground" Value="{StaticResource Texto}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource LarguraLateral}" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-        <!-- RN-34: prêmios do mês anterior ainda não entregues -->
-        <Border Grid.Row="2" Style="{StaticResource Faixa}" Margin="0,0,0,12"
-                Background="{StaticResource AvisoFundo}" BorderBrush="{StaticResource Aviso}"
-                Visibility="{Binding TemAvisoDePremios, Converter={StaticResource SeVerdadeiro}}">
-            <TextBlock Text="{Binding AvisoDePremios}" Foreground="{StaticResource Aviso}" TextWrapping="Wrap" />
-        </Border>
+                            <!-- Barra lateral -->
+                            <Border Background="{StaticResource Lateral}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,1,0">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Top" Margin="24,30,20,30">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Coroa}" Fill="{StaticResource OuroGradiente}" Stretch="Uniform"
+                                                  Width="30" Height="21" VerticalAlignment="Center" />
+                                            <TextBlock Text="REMESSA VIP" FontFamily="{StaticResource FonteDisplay}" FontSize="25"
+                                                       Margin="10,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="Balcão do atendente" Foreground="{StaticResource TextoSuave}"
+                                                   FontSize="{StaticResource TamanhoRotulo}" Margin="40,2,0,0" />
+                                    </StackPanel>
 
-        <TabControl Grid.Row="3" x:Name="Abas" Background="{StaticResource Fundo}" BorderThickness="0" Padding="0,16,0,0">
-            <TabItem Header="Lançar">
-                <local:LancarView DataContext="{Binding Lancar}" x:Name="AbaLancar" />
-            </TabItem>
-            <TabItem Header="Ranking">
-                <local:RankingView DataContext="{Binding Ranking}" />
-            </TabItem>
-            <TabItem Header="Clientes">
-                <local:ClientesView DataContext="{Binding Clientes}" />
-            </TabItem>
-            <TabItem Header="Meses anteriores">
-                <local:MesesAnterioresView DataContext="{Binding MesesAnteriores}" />
-            </TabItem>
-            <TabItem Header="Configurações">
-                <local:ConfiguracoesView DataContext="{Binding Configuracoes}" />
-            </TabItem>
-        </TabControl>
-    </Grid>
+                                    <StackPanel DockPanel.Dock="Bottom" Margin="14,0,14,22">
+                                        <Border Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borda}" BorderThickness="1"
+                                                CornerRadius="{StaticResource Raio}" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="TELÃO" Style="{StaticResource Rotulo}" Margin="0,0,0,6" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Fill" Value="{StaticResource BordaForte}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding TelaoAberto}" Value="True">
+                                                                        <Setter Property="Fill" Value="{StaticResource Sucesso}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding SituacaoDoTelao}" Foreground="{StaticResource TextoSuave}"
+                                                               FontSize="{StaticResource TamanhoRotulo}" TextWrapping="Wrap" MaxWidth="160" />
+                                                </StackPanel>
+                                                <Button Style="{StaticResource Botao}" Content="{Binding TextoBotaoTelao}" Margin="0,10,0,0"
+                                                        Focusable="False" Command="{Binding AlternarTelaoCommand}"
+                                                        AutomationProperties.Name="{Binding TextoBotaoTelao}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock Margin="4,14,0,0" Foreground="{StaticResource TextoSuave}" FontSize="{StaticResource TamanhoRotulo}"
+                                                   TextWrapping="Wrap">
+                                            <Run Text="Ctrl+Z" FontWeight="SemiBold" Foreground="{StaticResource Texto}" />
+                                            <Run Text=" desfaz o último lançamento" />
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <StackPanel IsItemsHost="True" Margin="12,0" KeyboardNavigation.TabNavigation="Once" />
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Área da aba -->
+                            <Grid Grid.Column="1" Margin="32,26,32,26">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Grid Margin="0,0,0,20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DataDeHoje}" Style="{StaticResource Rotulo}" Margin="0,0,0,2" />
+                                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" Foreground="{StaticResource OuroGradiente}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Style="{StaticResource Resumo}">
+                                            <StackPanel>
+                                                <TextBlock Text="NO RANKING" Style="{StaticResource Rotulo}" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding ResumoClientes}" FontFamily="{StaticResource FonteDisplay}"
+                                                           FontSize="{StaticResource TamanhoNumeroResumo}" Typography.NumeralAlignment="Tabular" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Resumo}">
+                                            <StackPanel>
+                                                <TextBlock Text="PACOTES NO MÊS" Style="{StaticResource Rotulo}" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding ResumoPacotes}" FontFamily="{StaticResource FonteDisplay}"
+                                                           FontSize="{StaticResource TamanhoNumeroResumo}" Typography.NumeralAlignment="Tabular" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Resumo}" MaxWidth="240">
+                                            <StackPanel>
+                                                <TextBlock Text="LÍDER" Style="{StaticResource Rotulo}" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding ResumoLider}" FontFamily="{StaticResource FonteDisplay}"
+                                                           FontSize="{StaticResource TamanhoNumeroResumo}" Foreground="{StaticResource Acento}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- INV-06: falha ao gravar fica visível até a próxima operação dar certo -->
+                                <Border Grid.Row="1" Style="{StaticResource Faixa}" Margin="0,0,0,12"
+                                        Background="{StaticResource ErroFundo}" BorderBrush="{StaticResource Erro}"
+                                        Visibility="{Binding TemErroDeGravacao, Converter={StaticResource SeVerdadeiro}}">
+                                    <TextBlock Text="{Binding ErroDeGravacao}" Foreground="{StaticResource Erro}" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                                </Border>
+
+                                <!-- RN-34: prêmios do mês anterior ainda não entregues -->
+                                <Border Grid.Row="2" Style="{StaticResource Faixa}" Margin="0,0,0,12"
+                                        Background="{StaticResource AvisoFundo}" BorderBrush="{StaticResource Aviso}"
+                                        Visibility="{Binding TemAvisoDePremios, Converter={StaticResource SeVerdadeiro}}">
+                                    <TextBlock Text="{Binding AvisoDePremios}" Foreground="{StaticResource Aviso}" TextWrapping="Wrap" />
+                                </Border>
+
+                                <ContentPresenter Grid.Row="3" ContentSource="SelectedContent" Margin="0,8,0,0" />
+                            </Grid>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <TabControl x:Name="Abas" Style="{StaticResource Navegacao}">
+        <TabItem Header="Lançar" Tag="&#xE710;">
+            <local:LancarView DataContext="{Binding Lancar}" x:Name="AbaLancar" />
+        </TabItem>
+        <TabItem Header="Ranking" Tag="&#xE8FD;">
+            <local:RankingView DataContext="{Binding Ranking}" />
+        </TabItem>
+        <TabItem Header="Clientes" Tag="&#xE716;">
+            <local:ClientesView DataContext="{Binding Clientes}" />
+        </TabItem>
+        <TabItem Header="Meses anteriores" Tag="&#xE787;">
+            <local:MesesAnterioresView DataContext="{Binding MesesAnteriores}" />
+        </TabItem>
+        <TabItem Header="Configurações" Tag="&#xE713;">
+            <local:ConfiguracoesView DataContext="{Binding Configuracoes}" />
+        </TabItem>
+    </TabControl>
 </Window>

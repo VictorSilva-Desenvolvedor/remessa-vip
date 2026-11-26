@@ -9,13 +9,13 @@
     <UserControl.Resources>
         <!-- MinHeight 40: alvo de toque/clique mínimo do projeto (o estilo Campo sozinho dá ~34 px) -->
         <Style x:Key="CampoNumero" TargetType="TextBox" BasedOn="{StaticResource Campo}">
-            <Setter Property="Width" Value="110" />
+            <Setter Property="Width" Value="88" />
             <Setter Property="MinHeight" Value="40" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="MaxLength" Value="5" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
         </Style>
-        <Style x:Key="Lista" TargetType="ComboBox">
+        <Style x:Key="Lista" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="MinHeight" Value="40" />
             <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -127,10 +127,10 @@
                                 <TextBlock Text="1º" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
                                 <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos1, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Sacos do 1º lugar" />
-                                <TextBlock Text="2º" VerticalAlignment="Center" Margin="20,0,8,0" FontWeight="SemiBold" />
+                                <TextBlock Text="2º" VerticalAlignment="Center" Margin="14,0,8,0" FontWeight="SemiBold" />
                                 <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos2, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Sacos do 2º lugar" />
-                                <TextBlock Text="3º" VerticalAlignment="Center" Margin="20,0,8,0" FontWeight="SemiBold" />
+                                <TextBlock Text="3º" VerticalAlignment="Center" Margin="14,0,8,0" FontWeight="SemiBold" />
                                 <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos3, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Sacos do 3º lugar" />
                             </WrapPanel>

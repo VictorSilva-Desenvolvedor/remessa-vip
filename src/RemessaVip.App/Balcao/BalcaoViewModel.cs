@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using RemessaVip.App.Infra;
 using RemessaVip.App.Telao;
 using RemessaVip.Core;
+using RemessaVip.Core.Regras;
 using RemessaVip.Core.Servicos;
 
 namespace RemessaVip.App.Balcao;
@@ -36,6 +37,24 @@ public sealed partial class BalcaoViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(TemAvisoDePremios))]
     private string? _avisoDePremios;
 
+    private readonly TimeProvider _relogio;
+
+    /// <summary>Cabeçalho do Balcão: números rápidos do mês (o atendente responde "quanto tá?" de relance).</summary>
+    [ObservableProperty]
+    private string _resumoClientes = "0";
+
+    [ObservableProperty]
+    private string _resumoPacotes = "0";
+
+    [ObservableProperty]
+    private string _resumoLider = "—";
+
+    [ObservableProperty]
+    private string _dataDeHoje = "";
+
+    [ObservableProperty]
+    private bool _telaoAberto;
+
     [ObservableProperty]
     private string _situacaoDoTelao = "";
 
@@ -45,6 +64,7 @@ public sealed partial class BalcaoViewModel : ObservableObject
     public BalcaoViewModel(ServicoDeRanking servico, TimeProvider relogio, string pastaDados, ControleDoTelao telao)
     {
         _servico = servico;
+        _relogio = relogio;
         PastaDados = pastaDados;
         Telao = telao;
         Lancar = new LancarViewModel(servico, relogio, this);
@@ -80,6 +100,7 @@ public sealed partial class BalcaoViewModel : ObservableObject
     private void AtualizarTelao()
     {
         SituacaoDoTelao = $"Telão {Telao.Situacao}";
+        TelaoAberto = Telao.Aberto;
         TextoBotaoTelao = Telao.Aberto ? "Fechar Telão" : "Abrir Telão";
     }
 
@@ -141,6 +162,7 @@ public sealed partial class BalcaoViewModel : ObservableObject
     {
         Executar(() => _servico.VerificarVirada(), _ => { }, deSegundoPlano: true);
         Lancar.AtualizarSeOutroDia();
+        AtualizarData();
     }
 
     [RelayCommand]
@@ -149,6 +171,10 @@ public sealed partial class BalcaoViewModel : ObservableObject
     private void Atualizar(PainelDoRanking painel)
     {
         Titulo = painel.Titulo;
+        ResumoClientes = Formatacao.Numero(painel.Ranking.Count);
+        ResumoPacotes = Formatacao.Numero(painel.Ranking.Sum(p => p.TotalPacotes));
+        ResumoLider = painel.Ranking.Count > 0 ? painel.Ranking[0].Cliente.NomeExibicao : "—";
+        AtualizarData();
         AvisoDePremios = painel.PremiosNaoEntreguesDoMesAnterior > 0
             ? $"Há {painel.PremiosNaoEntreguesDoMesAnterior} prêmio(s) de {painel.Competencia.Anterior.NomeDoMes.ToLowerInvariant()} ainda não entregue(s)."
             : null;
@@ -156,6 +182,12 @@ public sealed partial class BalcaoViewModel : ObservableObject
         Lancar.AtualizarLancamentosDeHoje();
         Clientes.Atualizar();
         MesesAnteriores.Atualizar();
+    }
+
+    private void AtualizarData()
+    {
+        var texto = _relogio.GetLocalNow().ToString("dddd, d 'de' MMMM", Formatacao.Cultura);
+        DataDeHoje = char.ToUpper(texto[0], Formatacao.Cultura) + texto[1..];
     }
 
     private static void NaTela(Action acao)
