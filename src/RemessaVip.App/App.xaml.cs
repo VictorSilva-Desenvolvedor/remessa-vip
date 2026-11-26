@@ -175,13 +175,13 @@ public partial class App : Application
     private static string PerguntaDaCopia(DadosInvalidosException erro, DateOnly dia, DateOnly hoje)
     {
         var oQueSePerde = dia >= hoje
-            ? "O que foi lançado hoje precisa ser lançado de novo."
-            : $"Tudo o que foi lançado de {dia:dd/MM/yyyy} até hoje precisa ser lançado de novo.";
+            ? "O que estava nesse arquivo e foi lançado hoje precisa ser lançado de novo."
+            : $"O que estava nesse arquivo e foi lançado de {dia:dd/MM/yyyy} até hoje precisa ser lançado de novo.";
 
         return "Um arquivo de dados está com problema e o programa não consegue abrir.\n\n"
             + $"{erro.Message}\n\n"
             + $"Posso voltar para a cópia de segurança de {dia:dd/MM/yyyy}? Ela guarda os dados como estavam no começo desse dia.\n\n"
-            + $"•  Sim: os dados voltam para a cópia. {oQueSePerde}\n"
+            + $"•  Sim: só o arquivo com problema volta para a cópia; os outros ficam como estão. {oQueSePerde}\n"
             + "•  Não: o programa fecha e nada é mexido.\n\n"
             + "Os arquivos com problema ficam guardados na subpasta \"backup\" (nome começando com \"quebrado\"); nada é apagado de vez.";
     }
