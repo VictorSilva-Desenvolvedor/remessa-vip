@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RemessaVip.App.Infra;
@@ -12,7 +15,7 @@ using RemessaVip.Core.Servicos;
 namespace RemessaVip.App.Balcao;
 
 /// <summary>Um monitor na lista. <see cref="Nome"/> nulo = "Automático".</summary>
-public sealed record OpcaoDeMonitor(string? Nome, string Texto);
+public sealed record OpcaoDeMonitor(string? Nome, string Texto, bool Principal = false);
 
 public sealed record OpcaoDeEtiquetas(ModoEtiquetas Modo, string Texto);
 
@@ -22,11 +25,31 @@ public sealed record OpcaoDeEtiquetas(ModoEtiquetas Modo, string Texto);
 /// </summary>
 public sealed partial class ConfiguracoesViewModel : ObservableObject
 {
+    // Um mês tem no máximo 31 dias: mais que isso seria "o mês inteiro", que não é o que se quer dizer.
+    private const int MaximoDeDias = 31;
+
+    /// <summary>Campos que o dono edita: mexer em qualquer um apaga o aviso anterior e recalcula "há mudanças".</summary>
+    private static readonly HashSet<string> CamposEditaveis =
+    [
+        nameof(Monitor), nameof(AbrirTelaoAoIniciar), nameof(EtiquetasTop3), nameof(EtiquetasDemais),
+        nameof(Sacos1), nameof(Sacos2), nameof(Sacos3), nameof(Frase), nameof(MostrarLinhaDeCorte),
+        nameof(DiasCampeoes), nameof(IniciarComWindows),
+    ];
+
     private readonly ServicoDeRanking _servico;
     private readonly BalcaoViewModel _balcao;
     private readonly ControleDoTelao _telao;
 
+    /// <summary>Verdadeiro enquanto é o código (e não o dono) que mexe nos campos: não conta como edição.</summary>
+    private bool _porCodigo;
+
+    /// <summary>Estado do "iniciar com o Windows" na última leitura/gravação (fica no registro, não no config.json).</summary>
+    private bool _iniciarSalvo;
+
+    private int _monitoresLigados;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AvisoDoMonitor))]
     private OpcaoDeMonitor? _monitor;
 
     [ObservableProperty]
@@ -41,29 +64,33 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     private OpcaoDeEtiquetas? _etiquetasDemais;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
     private string _sacos1 = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
     private string _sacos2 = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErroDosSacos), nameof(AvisoDosSacos))]
     private string _sacos3 = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ContadorDaFrase))]
+    [NotifyPropertyChangedFor(nameof(ContadorDaFrase), nameof(ErroDaFrase))]
     private string _frase = "";
 
     [ObservableProperty]
     private bool _mostrarLinhaDeCorte;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErroDosDias))]
     private string _diasCampeoes = "";
 
     [ObservableProperty]
     private bool _iniciarComWindows;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TemMensagem))]
+    [NotifyPropertyChangedFor(nameof(TemMensagem), nameof(MostrarAvisoDeMudancas))]
     private string? _mensagem;
 
     [ObservableProperty]
@@ -90,6 +117,73 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
     public string ContadorDaFrase => $"{Frase.Trim().Length}/{Validacoes.TamanhoMaximoDaFrase}";
     public bool TemMensagem => Mensagem is not null;
 
+    /// <summary>Algum campo está diferente do que está salvo (o que o dono digitou e ainda não gravou).</summary>
+    public bool TemMudancas
+    {
+        get
+        {
+            var c = _servico.Configuracao;
+            return Monitor?.Nome != c.Telao.Monitor
+                || AbrirTelaoAoIniciar != c.Telao.AbrirAoIniciar
+                || EtiquetasTop3?.Modo != c.Premios.Etiquetas.Top3
+                || EtiquetasDemais?.Modo != c.Premios.Etiquetas.Demais
+                || Sacos1.Trim() != Sacos(c, 0)
+                || Sacos2.Trim() != Sacos(c, 1)
+                || Sacos3.Trim() != Sacos(c, 2)
+                || Frase.Trim() != c.FraseRodape
+                || MostrarLinhaDeCorte != c.MostrarLinhaDeCorte
+                || DiasCampeoes.Trim() != c.DiasCampeoesMesAnterior.ToString(Formatacao.Cultura)
+                || IniciarComWindows != _iniciarSalvo;
+        }
+    }
+
+    /// <summary>"Você mudou algo e não salvou": só aparece se não há outra mensagem na barra.</summary>
+    public bool MostrarAvisoDeMudancas => TemMudancas && !TemMensagem;
+
+    /// <summary>Erros mostrados junto de cada campo (<c>null</c> = está certo). Salvar só segue sem nenhum deles.</summary>
+    public string? ErroDosSacos =>
+        ErroDoNumero(Sacos1, "Sacos do 1º lugar") ?? ErroDoNumero(Sacos2, "Sacos do 2º lugar") ?? ErroDoNumero(Sacos3, "Sacos do 3º lugar");
+
+    public string? ErroDosDias =>
+        LerNumero(DiasCampeoes, out var dias) && dias <= MaximoDeDias
+            ? null
+            : $"Dias dos campeões: digite um número de 0 a {MaximoDeDias} (0 desliga).";
+
+    public string? ErroDaFrase => Validacoes.FraseDoRodape(Frase);
+
+    /// <summary>Pista, não bloqueio: quase sempre é erro de digitação (ex.: 2º com mais sacos que o 1º).</summary>
+    public string? AvisoDosSacos
+    {
+        get
+        {
+            if (!LerNumero(Sacos1, out var primeiro) || !LerNumero(Sacos2, out var segundo) || !LerNumero(Sacos3, out var terceiro))
+            {
+                return null;
+            }
+
+            return segundo > primeiro ? "Confira: o 2º lugar está com mais sacos que o 1º."
+                : terceiro > segundo ? "Confira: o 3º lugar está com mais sacos que o 2º."
+                : null;
+        }
+    }
+
+    /// <summary>O que acontece com o monitor escolhido, antes de o dono salvar e ver o Balcão sumir.</summary>
+    public string? AvisoDoMonitor
+    {
+        get
+        {
+            if (Monitor is { Principal: true })
+            {
+                return "Este é o monitor principal do Windows, onde o Balcão costuma ficar. "
+                    + "Se o Balcão estiver nele, o Telão em tela cheia vai cobri-lo.";
+            }
+
+            return _monitoresLigados <= 1 && Monitor?.Nome is null
+                ? "Só há um monitor ligado: o Telão abre numa janela de prévia. Ligue o monitor vertical e abra o Telão de novo."
+                : null;
+        }
+    }
+
     /// <summary>"2.360 pacotes → 2.300 etiquetas no Top 3 · 2.300 do 4º ao 10º".</summary>
     public string Previa
     {
@@ -104,45 +198,46 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
         }
     }
 
-    /// <summary>Volta os campos para o que está salvo (botão Descartar e ao abrir a aba).</summary>
-    [RelayCommand]
+    /// <summary>Volta os campos para o que está salvo (construtor e "Descartar mudanças").</summary>
     public void Recarregar()
     {
         var c = _servico.Configuracao;
-
-        Monitores.Clear();
-        Monitores.Add(new OpcaoDeMonitor(null, "Automático (o monitor que não é o principal, de preferência o vertical)"));
-        foreach (var (m, i) in Infra.Monitores.Listar().Select((m, i) => (m, i)))
+        SemContarComoEdicao(() =>
         {
-            var tipo = m.Dados.Principal ? "principal" : m.Dados.Vertical ? "vertical" : "horizontal";
-            Monitores.Add(new OpcaoDeMonitor(m.Dados.Nome, $"Monitor {i + 1} — {m.Dados.Largura}×{m.Dados.Altura} ({tipo})"));
-        }
+            MontarMonitores(c.Telao.Monitor);
+            AbrirTelaoAoIniciar = c.Telao.AbrirAoIniciar;
+            EtiquetasTop3 = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Top3);
+            EtiquetasDemais = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Demais);
+            Sacos1 = Sacos(c, 0);
+            Sacos2 = Sacos(c, 1);
+            Sacos3 = Sacos(c, 2);
+            Frase = c.FraseRodape;
+            MostrarLinhaDeCorte = c.MostrarLinhaDeCorte;
+            DiasCampeoes = c.DiasCampeoesMesAnterior.ToString(Formatacao.Cultura);
+            _iniciarSalvo = InicioComWindows.Ligado();
+            IniciarComWindows = _iniciarSalvo;
+            Mensagem = null;
+        });
+        NotificarMudancas();
+    }
 
-        if (c.Telao.Monitor is { } salvo && Monitores.All(m => m.Nome != salvo))
-        {
-            Monitores.Add(new OpcaoDeMonitor(salvo, $"{salvo.Replace(@"\\.\", "")} (desligado agora)"));
-        }
-
-        Monitor = Monitores.First(m => m.Nome == c.Telao.Monitor);
-        AbrirTelaoAoIniciar = c.Telao.AbrirAoIniciar;
-        EtiquetasTop3 = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Top3);
-        EtiquetasDemais = ModosDeEtiquetas.First(o => o.Modo == c.Premios.Etiquetas.Demais);
-        Sacos1 = Sacos(c, 0);
-        Sacos2 = Sacos(c, 1);
-        Sacos3 = Sacos(c, 2);
-        Frase = c.FraseRodape;
-        MostrarLinhaDeCorte = c.MostrarLinhaDeCorte;
-        DiasCampeoes = c.DiasCampeoesMesAnterior.ToString(Formatacao.Cultura);
-        IniciarComWindows = InicioComWindows.Ligado();
-        Mensagem = null;
+    /// <summary>Descartar é pedido do dono: confirma na barra o que aconteceu (Recarregar sozinho fica mudo).</summary>
+    [RelayCommand]
+    private void Descartar()
+    {
+        Recarregar();
+        Ok("Voltei ao que estava salvo.");
     }
 
     [RelayCommand]
     private void Salvar()
     {
-        if (!Numero(Sacos1, "sacos do 1º", out var s1) || !Numero(Sacos2, "sacos do 2º", out var s2)
-            || !Numero(Sacos3, "sacos do 3º", out var s3) || !Numero(DiasCampeoes, "dias de campeões", out var dias))
+        // Os erros já estão escritos junto de cada campo; aqui só se recusa seguir com eles.
+        if (ErroDosSacos is not null || ErroDosDias is not null || ErroDaFrase is not null
+            || !LerNumero(Sacos1, out var s1) || !LerNumero(Sacos2, out var s2)
+            || !LerNumero(Sacos3, out var s3) || !LerNumero(DiasCampeoes, out var dias))
         {
+            Erro("Falta acertar o que está em vermelho. Depois clique em Salvar de novo.");
             return;
         }
 
@@ -159,54 +254,170 @@ public sealed partial class ConfiguracoesViewModel : ObservableObject
             IniciarComWindows = IniciarComWindows,
         };
 
-        if (!_balcao.Executar(() => _servico.AtualizarConfiguracao(nova), Erro))
+        // Falha de disco vai para a faixa vermelha do topo (Executar); sem esta linha a aba ficaria muda.
+        var recusada = false;
+        if (!_balcao.Executar(() => _servico.AtualizarConfiguracao(nova), texto =>
+            {
+                recusada = true;
+                Erro(texto);
+            }))
         {
+            if (!recusada)
+            {
+                Erro("Não consegui salvar as configurações. Nada foi alterado: veja o aviso vermelho no topo da janela.");
+            }
+
             return;
         }
 
-        try
-        {
-            InicioComWindows.Aplicar(IniciarComWindows);
-        }
-        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
-        {
-            RegistroDeErros.Anotar(PastaDados, e);
-            Erro("Salvei, mas o Windows não deixou ligar/desligar o início automático.");
-            return;
-        }
-
-        if (anterior.Telao.Monitor != nova.Telao.Monitor)
+        // O monitor vem antes do registro do Windows: se o Windows recusar o início automático, o Telão
+        // já foi para o monitor certo (antes, esse erro deixava o Telão no monitor antigo).
+        var reabriu = anterior.Telao.Monitor != nova.Telao.Monitor && _telao.Aberto;
+        if (reabriu)
         {
             _telao.Reabrir();
+
+            // O Telão novo nasce sem foco, mas pode cobrir o Balcão se estiverem no mesmo monitor.
+            Application.Current?.MainWindow?.Activate();
         }
 
-        Frase = _servico.Configuracao.FraseRodape;
-        Ok("Configurações salvas. O Telão já está mostrando.");
+        var falhaDoWindows = AplicarInicioComWindows();
+
+        SemContarComoEdicao(() =>
+        {
+            Frase = _servico.Configuracao.FraseRodape;
+        });
+        NotificarMudancas();
+
+        if (falhaDoWindows is not null)
+        {
+            Erro(falhaDoWindows);
+            return;
+        }
+
+        Ok(!_telao.Aberto
+            ? "Configurações salvas. O Telão está fechado: elas valem quando você abri-lo."
+            : reabriu
+                ? "Configurações salvas. O Telão foi para o monitor escolhido."
+                : "Configurações salvas. O Telão já está mostrando.");
     }
 
     [RelayCommand]
-    private void IdentificarMonitores() => Infra.IdentificarMonitores.Mostrar(Infra.Monitores.Listar());
+    private void IdentificarMonitores()
+    {
+        // Atualiza a lista antes: o número que aparece em cada tela tem que bater com o "Monitor N" da lista
+        // (um monitor ligado depois de o programa abrir ainda não estava nela).
+        var selecionado = Monitor?.Nome;
+        var ligados = SemContarComoEdicao(() => MontarMonitores(selecionado));
+        Infra.IdentificarMonitores.Mostrar(ligados);
+    }
 
     [RelayCommand]
     private void AbrirPasta()
     {
-        Directory.CreateDirectory(PastaDados);
-        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{PastaDados}\"") { UseShellExecute = true });
+        try
+        {
+            Directory.CreateDirectory(PastaDados);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{PastaDados}\"") { UseShellExecute = true });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
+        {
+            RegistroDeErros.Anotar(PastaDados, e);
+            Erro($"Não consegui abrir a pasta. Ela fica em: {PastaDados}");
+        }
+    }
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (_porCodigo || e.PropertyName is null || !CamposEditaveis.Contains(e.PropertyName))
+        {
+            return;
+        }
+
+        // "Configurações salvas" (ou um erro antigo) deixa de valer assim que o dono mexe de novo.
+        Mensagem = null;
+        NotificarMudancas();
+    }
+
+    private void NotificarMudancas()
+    {
+        OnPropertyChanged(nameof(TemMudancas));
+        OnPropertyChanged(nameof(MostrarAvisoDeMudancas));
+    }
+
+    private void SemContarComoEdicao(Action acao) => SemContarComoEdicao(() =>
+    {
+        acao();
+        return 0;
+    });
+
+    private T SemContarComoEdicao<T>(Func<T> acao)
+    {
+        var antes = _porCodigo;
+        _porCodigo = true;
+        try
+        {
+            return acao();
+        }
+        finally
+        {
+            _porCodigo = antes;
+        }
+    }
+
+    /// <summary>Remonta a lista com os monitores de agora e mantém <paramref name="selecionado"/> escolhido.</summary>
+    private IReadOnlyList<Infra.Monitores.Monitor> MontarMonitores(string? selecionado)
+    {
+        var ligados = Infra.Monitores.Listar();
+        _monitoresLigados = ligados.Count;
+
+        Monitores.Clear();
+        // Curto de propósito: a caixa mostra o texto escolhido cortado quando não cabe (janela estreita).
+        Monitores.Add(new OpcaoDeMonitor(null, "Automático (o outro monitor)"));
+        for (var i = 0; i < ligados.Count; i++)
+        {
+            var dados = ligados[i].Dados;
+            var tipo = dados.Principal ? "principal" : dados.Vertical ? "vertical" : "horizontal";
+            Monitores.Add(new OpcaoDeMonitor(dados.Nome, $"Monitor {i + 1} — {dados.Largura}×{dados.Altura} ({tipo})", dados.Principal));
+        }
+
+        if (selecionado is not null && Monitores.All(m => m.Nome != selecionado))
+        {
+            Monitores.Add(new OpcaoDeMonitor(selecionado, $"{selecionado.Replace(@"\\.\", "")} (desligado agora)"));
+        }
+
+        Monitor = Monitores.First(m => m.Nome == selecionado);
+        OnPropertyChanged(nameof(AvisoDoMonitor));
+        return ligados;
+    }
+
+    /// <summary>Liga/desliga o início com o Windows. Devolve a mensagem de erro, ou <c>null</c> se deu certo.</summary>
+    private string? AplicarInicioComWindows()
+    {
+        try
+        {
+            InicioComWindows.Aplicar(IniciarComWindows);
+            _iniciarSalvo = IniciarComWindows;
+            return null;
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            RegistroDeErros.Anotar(PastaDados, e);
+            return "Salvei as configurações, mas o Windows não deixou ligar/desligar o início automático. "
+                + "Tente de novo ou chame quem cuida do computador.";
+        }
     }
 
     private static string Sacos(ConfiguracaoApp c, int indice) =>
         (indice < c.Premios.SacosPorPosicao.Count ? c.Premios.SacosPorPosicao[indice] : 0).ToString(Formatacao.Cultura);
 
-    private bool Numero(string texto, string campo, out int valor)
-    {
-        if (int.TryParse(texto.Trim(), out valor) && valor >= 0)
-        {
-            return true;
-        }
+    /// <summary>Só dígitos: sem sinal, sem ponto de milhar, sem espaço (o campo já barra a digitação, mas colar passa).</summary>
+    private static bool LerNumero(string texto, out int valor) =>
+        int.TryParse(texto.Trim(), NumberStyles.None, Formatacao.Cultura, out valor);
 
-        Erro($"Confira {campo}: use um número inteiro (0 ou mais).");
-        return false;
-    }
+    private static string? ErroDoNumero(string texto, string campo) =>
+        LerNumero(texto, out _) ? null : $"{campo}: digite só números (0 se não houver).";
 
     private void Ok(string texto)
     {

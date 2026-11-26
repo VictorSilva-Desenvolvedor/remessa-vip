@@ -7,8 +7,11 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:ConfiguracoesViewModel}">
     <UserControl.Resources>
+        <!-- MinHeight 40: alvo de toque/clique mínimo do projeto (o estilo Campo sozinho dá ~34 px) -->
         <Style x:Key="CampoNumero" TargetType="TextBox" BasedOn="{StaticResource Campo}">
             <Setter Property="Width" Value="110" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="MaxLength" Value="5" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
         </Style>
@@ -21,34 +24,33 @@
         <Style x:Key="Caixa" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
             <Setter Property="MinHeight" Value="40" />
         </Style>
+
+        <!-- Erro e aviso escritos junto do campo; sem texto, a linha some (não deixa buraco) -->
+        <Style x:Key="LinhaDeErro" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Erro}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LinhaDeAviso" TargetType="TextBlock" BasedOn="{StaticResource LinhaDeErro}">
+            <Setter Property="Foreground" Value="{StaticResource Aviso}" />
+        </Style>
     </UserControl.Resources>
 
-    <DockPanel>
-        <!-- Salvar fica sempre visível, fora da rolagem -->
-        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Style="{StaticResource Cartao}" Padding="16,12">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Style="{StaticResource Botao}" Content="Descartar mudanças" Command="{Binding RecarregarCommand}" />
-                    <Button Style="{StaticResource BotaoPrincipal}" Content="Salvar" Margin="10,0,0,0" MinWidth="120"
-                            Command="{Binding SalvarCommand}" />
-                </StackPanel>
-                <TextBlock Text="{Binding Mensagem}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
-                           AutomationProperties.LiveSetting="Assertive">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource Erro}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </DockPanel>
-        </Border>
+    <!-- Rolagem primeiro, barra do Salvar depois: a ordem do Tab segue a da tela (campos, depois os botões) -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -62,32 +64,45 @@
                         <StackPanel>
                             <TextBlock Text="TELÃO" Style="{StaticResource Rotulo}" />
                             <TextBlock Text="Monitor" Margin="0,4,0,6" />
+                            <!-- O botão vem antes no XAML só para o DockPanel dar o resto da largura à lista; o TabIndex
+                                 põe a lista primeiro na ordem do Tab. -->
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Identificar"
                                         Margin="10,0,0,0" Command="{Binding IdentificarMonitoresCommand}"
-                                        ToolTip="Mostra o número de cada monitor por 3 segundos" />
+                                        KeyboardNavigation.TabIndex="2"
+                                        ToolTip="Mostra o número de cada monitor por 3 segundos"
+                                        AutomationProperties.Name="Identificar monitores"
+                                        AutomationProperties.HelpText="Mostra o número de cada monitor por 3 segundos" />
                                 <ComboBox Style="{StaticResource Lista}" HorizontalAlignment="Stretch"
                                           ItemsSource="{Binding Monitores}" SelectedItem="{Binding Monitor}" DisplayMemberPath="Texto"
+                                          KeyboardNavigation.TabIndex="1"
                                           AutomationProperties.Name="Monitor do Telão" />
                             </DockPanel>
+                            <TextBlock Style="{StaticResource LinhaDeAviso}" Text="{Binding AvisoDoMonitor}" />
                             <CheckBox Style="{StaticResource Caixa}" Margin="0,8,0,0" Content="Abrir o Telão quando o programa abrir"
                                       IsChecked="{Binding AbrirTelaoAoIniciar}" />
                             <CheckBox Style="{StaticResource Caixa}" Content="Mostrar &quot;Para entrar no TOP 10&quot;"
                                       IsChecked="{Binding MostrarLinhaDeCorte}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <!-- WrapPanel: na janela estreita a frase não passa por cima do cartão ao lado -->
+                            <WrapPanel Margin="0,8,0,0">
                                 <TextBlock Text="Mostrar os campeões do mês anterior nos primeiros" VerticalAlignment="Center" />
-                                <TextBox Style="{StaticResource CampoNumero}" Width="60" MaxLength="2" Margin="8,0"
+                                <TextBox Style="{StaticResource CampoNumero}" Width="60" MaxLength="2" Margin="8,0" VerticalAlignment="Center"
                                          Text="{Binding DiasCampeoes, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Dias mostrando os campeões" />
                                 <TextBlock Text="dias (0 desliga)" VerticalAlignment="Center" />
-                            </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource LinhaDeErro}" Text="{Binding ErroDosDias}" />
 
                             <TextBlock Text="Frase do rodapé" Margin="0,16,0,6" />
-                            <TextBox Style="{StaticResource Campo}" MaxLength="{Binding TamanhoMaximoDaFrase, Mode=OneWay}"
+                            <TextBox Style="{StaticResource Campo}" MinHeight="40" VerticalContentAlignment="Center"
+                                     MaxLength="{Binding TamanhoMaximoDaFrase, Mode=OneWay}"
                                      Text="{Binding Frase, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="Frase do rodapé do Telão" />
-                            <TextBlock Text="{Binding ContadorDaFrase}" Foreground="{StaticResource TextoSuave}"
-                                       HorizontalAlignment="Right" Margin="0,4,0,0" FontSize="{StaticResource TamanhoRotulo}" />
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ContadorDaFrase}" Foreground="{StaticResource TextoSuave}"
+                                           Margin="12,4,0,0" FontSize="{StaticResource TamanhoRotulo}" />
+                                <TextBlock Style="{StaticResource LinhaDeErro}" Text="{Binding ErroDaFrase}" Margin="0,4,0,0" />
+                            </DockPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -108,7 +123,7 @@
                             <TextBlock Text="{Binding Previa}" Foreground="{StaticResource Acento}" Margin="0,8,0,0" TextWrapping="Wrap" />
 
                             <TextBlock Text="Sacos de segurança" Margin="0,16,0,6" />
-                            <StackPanel Orientation="Horizontal">
+                            <WrapPanel>
                                 <TextBlock Text="1º" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
                                 <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos1, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Sacos do 1º lugar" />
@@ -118,7 +133,9 @@
                                 <TextBlock Text="3º" VerticalAlignment="Center" Margin="20,0,8,0" FontWeight="SemiBold" />
                                 <TextBox Style="{StaticResource CampoNumero}" Text="{Binding Sacos3, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Sacos do 3º lugar" />
-                            </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource LinhaDeErro}" Text="{Binding ErroDosSacos}" />
+                            <TextBlock Style="{StaticResource LinhaDeAviso}" Text="{Binding AvisoDosSacos}" />
                         </StackPanel>
                     </Border>
 
@@ -130,7 +147,8 @@
                             <TextBlock Text="Pasta dos dados" Margin="0,12,0,6" />
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Abrir pasta"
-                                        Margin="10,0,0,0" Command="{Binding AbrirPastaCommand}" />
+                                        Margin="10,0,0,0" Command="{Binding AbrirPastaCommand}"
+                                        AutomationProperties.Name="Abrir a pasta dos dados" />
                                 <TextBlock Text="{Binding PastaDados}" Foreground="{StaticResource TextoSuave}"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding PastaDados}" />
@@ -143,5 +161,40 @@
                 </StackPanel>
             </Grid>
         </ScrollViewer>
-    </DockPanel>
+
+        <!-- Salvar fica sempre visível, fora da rolagem -->
+        <Border Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource Cartao}" Padding="16,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                    <Button Style="{StaticResource Botao}" Content="Descartar mudanças" Command="{Binding DescartarCommand}"
+                            AutomationProperties.HelpText="Volta todos os campos para o que está salvo" />
+                    <Button Style="{StaticResource BotaoPrincipal}" Content="Salvar" Margin="10,0,0,0" MinWidth="120"
+                            Command="{Binding SalvarCommand}" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Mensagem}" FontWeight="SemiBold" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Sucesso}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MensagemDeErro}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Erro}" />
+                                    </DataTrigger>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <!-- Rede de segurança: o que foi digitado só vale depois de Salvar -->
+                    <TextBlock Text="Você mudou algo e ainda não salvou. Clique em Salvar para valer no Telão."
+                               FontWeight="SemiBold" Foreground="{StaticResource Aviso}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite"
+                               Visibility="{Binding MostrarAvisoDeMudancas, Converter={StaticResource SeVerdadeiro}}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
 </UserControl>

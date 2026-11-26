@@ -19,8 +19,8 @@ Este é o mapa do projeto **Remessa VIP**. Quem chega (pessoa ou agente) lê nes
 | Fase 1 — Núcleo (regras + dados) | ✅ concluída (2026-11-26) — 127 testes |
 | Fase 2 — Balcão (lançar) | ✅ concluída (2026-11-26) — falta cronometrar no PC da loja |
 | Fase 3 — Telão | ✅ concluída (2026-11-26) — falta conferir no monitor vertical real |
-| Fase 4 — Operação na loja | ⏳ próxima |
-| Fase 5 — Melhorias | pendente |
+| Fase 4 — Operação na loja | ✅ código pronto (2026-11-26) — falta o dia de uso na loja |
+| Fase 5 — Melhorias | depois de ~2 semanas de uso |
 
 > Quem concluir uma fase atualiza esta tabela no mesmo commit.
 

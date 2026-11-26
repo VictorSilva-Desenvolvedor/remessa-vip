@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using RemessaVip.App.Infra;
 using RemessaVip.Core.Regras;
 using RemessaVip.Core.Servicos;
@@ -8,6 +9,7 @@ namespace RemessaVip.App.Telao;
 public sealed class ControleDoTelao(ServicoDeRanking servico, TelaoViewModel viewModel)
 {
     private TelaoWindow? _janela;
+    private bool _assinado;
 
     /// <summary>Disparado quando o Telão abre ou fecha.</summary>
     public event Action? Mudou;
@@ -33,6 +35,7 @@ public sealed class ControleDoTelao(ServicoDeRanking servico, TelaoViewModel vie
         var escolhido = MonitorDoTelao.Escolher(monitores.Select(m => m.Dados).ToList(), servico.Configuracao.Telao.Monitor);
         var monitor = monitores.FirstOrDefault(m => m.Dados == escolhido);
 
+        AssinarMudancaDeMonitores();
         _janela = new TelaoWindow(viewModel, monitor);
         _janela.Closed += (_, _) =>
         {
@@ -44,6 +47,22 @@ public sealed class ControleDoTelao(ServicoDeRanking servico, TelaoViewModel vie
     }
 
     public void Fechar() => _janela?.Close();
+
+    /// <summary>
+    /// Monitor ligado, desligado ou com resolução trocada: o Windows empurraria a janela fixa do Telão
+    /// para outro lugar (talvez em cima do Balcão). Reabre no monitor certo para isso não acontecer.
+    /// </summary>
+    private void AssinarMudancaDeMonitores()
+    {
+        if (_assinado)
+        {
+            return;
+        }
+
+        _assinado = true;
+        SystemEvents.DisplaySettingsChanged += (_, _) =>
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(Reabrir);
+    }
 
     /// <summary>Depois de trocar o monitor nas configurações: fecha e abre no novo, se estava aberto.</summary>
     public void Reabrir()

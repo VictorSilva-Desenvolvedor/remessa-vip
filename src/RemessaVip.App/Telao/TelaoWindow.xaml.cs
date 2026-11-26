@@ -65,6 +65,14 @@ public partial class TelaoWindow : Window
     /// <summary>ESC fecha o Telão. Qualquer outra tecla devolve o teclado ao Balcão.</summary>
     private void AoTeclar(object sender, KeyEventArgs e)
     {
+        // Alt+tecla (Key.System) e Ctrl/Shift/Windows sozinhos não são "digitar": ficam com o Windows. Marcar o
+        // Alt+F4 como tratado o impedia de fechar o Telão, e o Alt sozinho já devolvia o teclado ao Balcão, onde o
+        // F4 seguinte pediria para fechar o programa inteiro.
+        if (e.Key is Key.System or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin)
+        {
+            return;
+        }
+
         e.Handled = true;
         if (e.Key == Key.Escape)
         {

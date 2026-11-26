@@ -43,7 +43,7 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
   "Abrir/Fechar Telão" no topo do Balcão. Monitor: o configurado; se não houver, o primeiro que
   não é o principal, preferindo um na vertical. Só com o monitor principal, abre como janela de
   prévia redimensionável.
-- **Imagem sem janela:** `RemessaVip.App.exe --dados <pasta> --renderizar <saída>` gera
+- **Imagem sem janela:** `RemessaVip.exe --dados <pasta> --renderizar <saída>` gera
   `telao-ranking.png` e `telao-campeoes.png` (1080×1920) sem abrir nada — para revisão e manual.
 
 ### Layout (de cima para baixo) — referência: mockup
@@ -124,7 +124,8 @@ mostra um aviso discreto "Há prêmios de Outubro não entregues".
 
 ### Aba "Configurações"
 
-Toda mudança aqui vale na hora para o mês aberto e aparece no Telão; meses encerrados
+As mudanças só valem ao clicar em **Salvar** (há aviso de "mudanças não salvas" e botão
+**Descartar**); aí valem na hora para o mês aberto e aparecem no Telão. Meses encerrados
 não mudam (`INV-08`).
 
 - Monitor do Telão (lista os monitores; botão "Identificar" mostra o número em cada um).

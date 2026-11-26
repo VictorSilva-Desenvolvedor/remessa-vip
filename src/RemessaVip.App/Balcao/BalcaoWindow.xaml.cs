@@ -47,9 +47,12 @@ public partial class BalcaoWindow : Window
 
     private void AoFechar(object? sender, CancelEventArgs e)
     {
+        var pendente = ViewModel.Configuracoes.TemMudancas
+            ? "\n\nAtenção: há mudanças na aba Configurações que NÃO foram salvas e serão perdidas."
+            : "";
         var resposta = MessageBox.Show(
             this,
-            "Fechar o Remessa VIP?\n\nO ranking para de atualizar até abrir de novo.",
+            $"Fechar o Remessa VIP?\n\nO ranking para de atualizar até abrir de novo.{pendente}",
             "Remessa VIP",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question,

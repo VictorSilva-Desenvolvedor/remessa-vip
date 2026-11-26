@@ -10,13 +10,17 @@
         <DockPanel>
             <StackPanel DockPanel.Dock="Top">
                 <TextBlock Text="MÊS" Style="{StaticResource Rotulo}" />
+                <!-- O botão vem antes no XAML só para o DockPanel dar o resto da largura à lista; o TabIndex
+                     põe a escolha do mês primeiro na ordem do Tab (escolhe o mês, depois exporta). -->
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrincipal}" Margin="10,0,0,0"
                             Content="Exportar para Excel (CSV)" Command="{Binding ExportarCommand}"
-                            IsEnabled="{Binding TemMeses}" />
+                            IsEnabled="{Binding TemMeses}" KeyboardNavigation.TabIndex="2"
+                            AutomationProperties.HelpText="Grava uma planilha com o resultado do mês escolhido" />
                     <ComboBox ItemsSource="{Binding Meses}" SelectedItem="{Binding Mes}" DisplayMemberPath="Texto"
                               MinHeight="40" MaxWidth="320" HorizontalAlignment="Left" VerticalContentAlignment="Center"
                               FontSize="{StaticResource TamanhoTexto}" IsEnabled="{Binding TemMeses}"
+                              KeyboardNavigation.TabIndex="1"
                               AutomationProperties.Name="Mês encerrado" />
                 </DockPanel>
 
@@ -39,7 +43,8 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <Button Content="Abrir planilha" Margin="12,0,0,0"
-                            Command="{Binding AbrirPlanilhaCommand}">
+                            Command="{Binding AbrirPlanilhaCommand}"
+                            AutomationProperties.Name="Abrir a planilha exportada no Excel">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource Botao}">
                                 <Style.Triggers>
@@ -56,9 +61,14 @@
                 </DockPanel>
             </StackPanel>
 
-            <ListView ItemsSource="{Binding Premiados}" BorderThickness="0" AutomationProperties.Name="Premiados do mês">
+            <!-- Lista só de consulta + botão Marcar entregue por linha. Lista e linhas não são paradas do Tab e a
+                 navegação é "Continue": assim o Tab chega em cada botão (por padrão o ListView "engole" o Tab e os
+                 botões das linhas ficam inalcançáveis pelo teclado) — mesmo arranjo da lista da aba Lançar. -->
+            <ListView ItemsSource="{Binding Premiados}" BorderThickness="0" AutomationProperties.Name="Premiados do mês"
+                      Focusable="False" KeyboardNavigation.TabNavigation="Continue">
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
+                        <Setter Property="Focusable" Value="False" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding TemPremio}" Value="False">
                                 <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />

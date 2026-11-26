@@ -106,14 +106,16 @@ e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para le
 
 ## Fase 4 — Operação na loja
 
-- [ ] Aba **Configurações** (monitor + "Identificar", regra de etiquetas com prévia,
+- [x] Aba **Configurações** (monitor + "Identificar", regra de etiquetas com prévia,
       sacos, frase, linha de corte, dias de campeões, iniciar com Windows).
-- [ ] Limitar a frase do rodapé a ~60 caracteres no Balcão (no Telão ela cabe em 2 linhas e o resto vira "…").
-- [ ] Aba **Meses anteriores** + marcar entregue + exportar CSV (RN-33, RN-34).
+- [x] Limitar a frase do rodapé a ~60 caracteres no Balcão (no Telão ela cabe em 2 linhas e o resto vira "…").
+- [x] Aba **Meses anteriores** + marcar entregue + exportar CSV (RN-33, RN-34).
 - [ ] Conferir o Telão no monitor real do dono e ajustar tamanhos (P-08).
-- [ ] Backup diário com retenção de 60 dias; restauração ao detectar arquivo inválido.
-- [ ] `dotnet publish` single-file; testar num Windows sem .NET instalado.
-- [ ] `docs/manual-do-dono.md`: uma página, com prints, "como lançar / como corrigir /
+- [x] Backup diário com retenção de 60 dias; restauração ao detectar arquivo inválido.
+- [x] ESC fecha o Telão (clicar nele dá o foco; outra tecla devolve ao Balcão).
+- [x] `dotnet publish` single-file → `publicar/RemessaVip.exe` (134 MB), testado com `--renderizar`.
+- [ ] Testar o `.exe` num Windows sem .NET instalado (no PC da loja).
+- [x] `docs/manual-do-dono.md`: uma página, com prints, "como lançar / como corrigir /
       como trocar o monitor / onde estão os dados / o que fazer no dia 1º".
 
 **Pronto quando:** o dono usa um dia inteiro na loja sem precisar de ajuda.

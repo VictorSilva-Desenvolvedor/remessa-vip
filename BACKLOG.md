@@ -31,6 +31,30 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 - **Sugestão:** botão Cancelar no histórico do cliente, ou lista "recentes" em vez de "de hoje".
 - **Por que não agora:** decisão de produto.
 
+## 2026-11-26 — UX-04 Restaurar backup troca todos os arquivos
+
+- **Arquivo:** `src/RemessaVip.Core/Persistencia/Backup.cs` (`Restaurar`).
+- **Sintoma:** se só um arquivo estragou, a restauração volta também os que estavam bons (perde
+  lançamentos do dia além do necessário). Os arquivos atuais ficam guardados em `backup/quebrado-*`.
+- **Sugestão:** restaurar só o(s) arquivo(s) que não abrem.
+- **Por que não agora:** decisão de produto; caso raro.
+
+## 2026-11-26 — UX-05 Pontos não verificados em execução
+
+- **ESC do Telão em tela cheia:** depende de `Activate()` vencer o `WS_EX_NOACTIVATE`; conferir no
+  monitor real. Se falhar, o botão "Fechar Telão" do Balcão resolve.
+- **Tab nos botões "Marcar entregue"/"Cancelar"** dentro das listas; **Telão reabrindo** ao
+  ligar/desligar monitor (`SystemEvents.DisplaySettingsChanged`).
+- **Por que não agora:** o dono recusou controle da tela; validar no uso real (Fase 4).
+
+## 2026-11-26 — UX-06 Detalhes visuais menores
+
+- Aviso de prêmios só olha o mês anterior (meses mais antigos com prêmio pendente não avisam).
+- "a entregar" com o mesmo peso de "entregue em dd/MM" na aba Meses anteriores.
+- Campos `Campo` do Tema com ~34 px (alvo 40 px); botão desabilitado com opacidade 0,45 (< 4,5:1).
+- Telão em prévia abre centralizado e pode cobrir o Balcão.
+- **Por que não agora:** baixa severidade; juntar numa passada de polimento.
+
 ## 2026-11-26 — B-02 Indicador de subida
 
 - **Sugestão:** seta ↑ discreta ao lado de quem subiu de posição hoje.

@@ -9,5 +9,8 @@ Ranking mensal de clientes para o balcão de uma agência de envio de pacotes.
 
 C# / .NET 10 / WPF. Dados em JSON em `Documentos\RemessaVip\`.
 
-**Situação:** Fases 0–3 concluídas (núcleo com 154 testes, Balcão e Telão); próxima é a Fase 4 (operação na loja).
+**Situação:** Fases 0–4 com o código pronto (171 testes); falta usar um dia na loja.
+
+- **Para usar:** [docs/manual-do-dono.md](docs/manual-do-dono.md).
+- **Gerar o programa:** `dotnet publish src/RemessaVip.App -c Release -o publicar/` → `publicar/RemessaVip.exe`.
 Comece por [docs/00-LEIA-PRIMEIRO.md](docs/00-LEIA-PRIMEIRO.md).

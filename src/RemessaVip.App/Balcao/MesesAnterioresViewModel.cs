@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RemessaVip.App.Infra;
+using RemessaVip.Core;
 using RemessaVip.Core.Dominio;
 using RemessaVip.Core.Regras;
 using RemessaVip.Core.Servicos;
@@ -28,8 +31,14 @@ public sealed record LinhaDePremiado(
 /// <summary>Aba "Meses anteriores": resultado congelado (RN-33), entrega dos prêmios (RN-34) e CSV.</summary>
 public sealed partial class MesesAnterioresViewModel : ObservableObject
 {
+    // Duplo clique em "Marcar entregue": o 1º clique troca o botão por "Desmarcar" no mesmo lugar e o 2º
+    // desfaria na hora. Dentro deste tempo, um segundo pedido para o mesmo cliente é tratado como o mesmo clique.
+    private static readonly TimeSpan IntervaloMinimoDaEntrega = TimeSpan.FromMilliseconds(800);
+
     private readonly ServicoDeRanking _servico;
     private readonly BalcaoViewModel _balcao;
+    private Guid _ultimaEntregaDe;
+    private long _ultimaEntregaEm;
 
     [ObservableProperty]
     private OpcaoDeMes? _mes;
@@ -62,22 +71,33 @@ public sealed partial class MesesAnterioresViewModel : ObservableObject
 
     partial void OnMesChanged(OpcaoDeMes? value)
     {
+        // Mensagem e "Abrir planilha" eram do mês anterior: não podem ficar parados embaixo de outro mês.
         Mensagem = null;
+        UltimoArquivo = null;
         Mostrar();
     }
 
-    /// <summary>Relê a lista de meses (na virada aparece um novo) mantendo o escolhido.</summary>
+    /// <summary>
+    /// Relê a lista de meses (na virada aparece um novo) mantendo o escolhido. Só mexe na lista quando ela
+    /// mudou: a cada lançamento o Balcão chama isto, e refazer a lista fecharia a caixa de mês aberta e
+    /// apagaria a mensagem da tela.
+    /// </summary>
     public void Atualizar()
     {
-        var escolhido = Mes?.Competencia;
-        Meses.Clear();
-        foreach (var competencia in _servico.MesesEncerrados())
+        var encerrados = _servico.MesesEncerrados();
+        if (!encerrados.SequenceEqual(Meses.Select(m => m.Competencia)))
         {
-            Meses.Add(new OpcaoDeMes(competencia, Formatacao.Mes(competencia)));
+            var escolhido = Mes?.Competencia;
+            Meses.Clear();
+            foreach (var competencia in encerrados)
+            {
+                Meses.Add(new OpcaoDeMes(competencia, Formatacao.Mes(competencia)));
+            }
+
+            OnPropertyChanged(nameof(TemMeses));
+            Mes = Meses.FirstOrDefault(m => m.Competencia == escolhido) ?? Meses.FirstOrDefault();
         }
 
-        OnPropertyChanged(nameof(TemMeses));
-        Mes = Meses.FirstOrDefault(m => m.Competencia == escolhido) ?? Meses.FirstOrDefault();
         Mostrar();
     }
 
@@ -89,10 +109,22 @@ public sealed partial class MesesAnterioresViewModel : ObservableObject
             return;
         }
 
+        if (linha.ClienteId == _ultimaEntregaDe && Stopwatch.GetElapsedTime(_ultimaEntregaEm) < IntervaloMinimoDaEntrega)
+        {
+            return;
+        }
+
         if (_balcao.Executar(() => _servico.MarcarEntrega(mes.Competencia, linha.ClienteId, !linha.Entregue), Erro))
         {
+            _ultimaEntregaDe = linha.ClienteId;
+            _ultimaEntregaEm = Stopwatch.GetTimestamp();
+
+            // A planilha já exportada não tem esta entrega: o botão "Abrir planilha" levaria a uma versão velha.
+            UltimoArquivo = null;
             Mostrar();
-            Ok(linha.Entregue ? $"{linha.Nome}: entrega desmarcada." : $"{linha.Nome}: prêmio marcado como entregue.");
+            Ok(linha.Entregue
+                ? $"{linha.Nome}: entrega desmarcada. O prêmio voltou para \"a entregar\"."
+                : $"{linha.Nome}: prêmio marcado como entregue. Foi sem querer? Clique em Desmarcar na linha dele.");
         }
     }
 
@@ -104,20 +136,58 @@ public sealed partial class MesesAnterioresViewModel : ObservableObject
             return;
         }
 
-        string? caminho = null;
-        if (_balcao.Executar(() => caminho = _servico.ExportarCsv(mes.Competencia), Erro) && caminho is not null)
+        // Fora do Executar de propósito: ele manda toda falha de gravação para a faixa vermelha do topo
+        // ("o lançamento NÃO entrou no ranking"), e aqui o motivo útil é "feche a planilha no Excel".
+        try
         {
+            var caminho = _servico.ExportarCsv(mes.Competencia);
             UltimoArquivo = caminho;
-            Ok($"Planilha salva: {Path.GetFileName(caminho)} (pasta \"exportacoes\"). Abre no Excel.");
+            Ok($"Planilha salva: {Path.GetFileName(caminho)} (pasta \"exportacoes\", dentro da pasta dos dados). "
+                + "Clique em Abrir planilha para ver no Excel.");
+        }
+        catch (FalhaAoGravarException e)
+        {
+            // A mensagem já vem em português simples e cita o Excel: "se ele estiver aberto, feche e tente de novo".
+            RegistroDeErros.Anotar(_balcao.PastaDados, e);
+            UltimoArquivo = null;
+            Erro(e.Message);
+        }
+        catch (DadosInvalidosException e)
+        {
+            RegistroDeErros.Anotar(_balcao.PastaDados, e);
+            UltimoArquivo = null;
+            Erro($"Não consegui ler o resultado deste mês. {e.Message}");
+        }
+        catch (OperacaoInvalidaException e)
+        {
+            UltimoArquivo = null;
+            Erro(e.Message);
         }
     }
 
     [RelayCommand]
     private void AbrirPlanilha()
     {
-        if (UltimoArquivo is { } arquivo && File.Exists(arquivo))
+        if (UltimoArquivo is not { } arquivo)
+        {
+            return;
+        }
+
+        if (!File.Exists(arquivo))
+        {
+            Erro("A planilha não está mais na pasta. Clique em Exportar de novo.");
+            return;
+        }
+
+        try
         {
             Process.Start(new ProcessStartInfo(arquivo) { UseShellExecute = true });
+        }
+        catch (Exception e) when (e is Win32Exception or IOException or InvalidOperationException)
+        {
+            // Sem programa associado a .csv o Windows recusa; o arquivo existe e o dono pode abri-lo à mão.
+            RegistroDeErros.Anotar(_balcao.PastaDados, e);
+            Erro($"Não consegui abrir a planilha. Ela está em: {arquivo}");
         }
     }
 
@@ -130,7 +200,19 @@ public sealed partial class MesesAnterioresViewModel : ObservableObject
             return;
         }
 
-        var resultado = _servico.ResultadoDe(mes.Competencia).ResultadoFinal;
+        ResultadoFinal? resultado;
+        try
+        {
+            resultado = _servico.ResultadoDe(mes.Competencia).ResultadoFinal;
+        }
+        catch (DadosInvalidosException e)
+        {
+            // Arquivo do mês editado à mão com o programa aberto: avisa na aba em vez de estourar na atualização do ranking.
+            RegistroDeErros.Anotar(_balcao.PastaDados, e);
+            Resumo = "Não consegui ler o resultado deste mês. O arquivo dele está com problema (detalhes em erros.log).";
+            return;
+        }
+
         if (resultado is null)
         {
             Resumo = "Este mês não tem resultado guardado.";

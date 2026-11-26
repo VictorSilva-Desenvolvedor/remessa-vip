@@ -48,7 +48,13 @@ Aba **Ranking**: mostra todo mundo (inclusive do 11º para baixo) e quanto falta
 
 - **Fechar:** clique no Telão e aperte **ESC**. Ou use o botão **Fechar Telão** no topo do Balcão.
 - **Abrir de novo:** botão **Abrir Telão** no topo do Balcão.
-- **Sem o monitor vertical ligado**, o Telão abre como uma janela de prévia no seu monitor.
+- **Clicou no Telão sem querer?** Ele fica com o teclado até você apertar uma tecla: **ESC** fecha o Telão; qualquer
+  outra tecla devolve o teclado ao Balcão (essa primeira tecla não é digitada, então aperte de novo).
+- **Sem um segundo monitor ligado**, o Telão abre como uma janela de prévia no seu monitor.
+- **Trocar o monitor do Telão:** aba **Configurações** → **Monitor** → **Salvar**. Se o Telão estiver aberto, ele muda
+  de monitor sozinho. Escolher o monitor em que o Balcão está faz o Telão cobrir o Balcão.
+- **Vai desligar ou trocar o monitor do Telão de lugar?** Feche o Telão antes (botão **Fechar Telão**) e abra de novo
+  depois que o monitor estiver ligado.
 
 ## Virada do mês (dia 1º)
 
@@ -63,19 +69,27 @@ Não precisa fazer nada. À meia-noite do dia 1º o programa:
 ## Entregar os prêmios
 
 1. Aba **Meses anteriores** → escolha o mês.
-2. Ao entregar o prêmio a alguém, clique em **Marcar entregue** na linha dele.
-3. Enquanto faltar entregar, o Balcão mostra um aviso amarelo no topo.
-4. **Exportar para Excel (CSV)** gera uma planilha com a lista, na pasta `exportacoes`.
+2. Ao entregar o prêmio a alguém, clique **uma vez** em **Marcar entregue** na linha dele. Clicou sem querer?
+   Clique em **Desmarcar** na mesma linha.
+3. Enquanto faltar entregar, o Balcão mostra um aviso amarelo no topo. O aviso é só do mês que acabou de fechar;
+   os meses mais antigos você confere nesta aba.
+4. **Exportar para Excel (CSV)** gera uma planilha com a lista, na pasta `exportacoes` (dentro de
+   `Documentos\RemessaVip`). O botão **Abrir planilha** abre no Excel. Se o Excel já estiver com essa planilha
+   aberta, feche-o antes de exportar de novo; o programa avisa na própria aba.
 
 ## Mudar prêmios e textos
 
 Aba **Configurações** → **Salvar**. Vale na hora para o mês atual; meses fechados não mudam.
 
+Nada vale antes de clicar em **Salvar**: enquanto houver mudança sem salvar, aparece um aviso amarelo embaixo.
+**Descartar mudanças** volta tudo para o que estava salvo. Número errado (ou frase em branco) aparece em
+vermelho junto do campo e o **Salvar** só segue depois de acertar.
+
 - **Etiquetas:** "arredondar para baixo na centena" (2.360 → 2.300) ou "igual aos pacotes".
 - **Sacos de segurança** do 1º, 2º e 3º.
 - **Frase do rodapé** (até 60 letras).
 - **"Para entrar no TOP 10"** ligado ou desligado.
-- **Dias mostrando os campeões** (0 desliga).
+- **Dias mostrando os campeões** (0 desliga; no máximo 31).
 
 ## Onde estão os dados
 
@@ -84,7 +98,11 @@ Na pasta **Documentos\RemessaVip** (botão **Abrir pasta** em Configurações).
 - Copiar essa pasta para um pendrive guarda tudo.
 - Há cópias automáticas dos últimos 60 dias na subpasta `backup`.
 - Se algum arquivo estragar, ao abrir o programa ele pergunta se pode voltar para a última cópia
-  boa. Responda **Sim**: o que foi lançado depois da cópia precisa ser lançado de novo.
+  boa. A cópia de um dia guarda os dados como estavam no **começo** desse dia. Responda **Sim**: tudo o que foi
+  lançado daquele dia até agora precisa ser lançado de novo. Responda **Não**: o programa fecha e nada é mexido.
+  Os arquivos com problema ficam guardados na subpasta `backup` (nome começando com `quebrado`).
+- Se o aviso disser que o arquivo "pode estar aberto em outro programa", ele **não** está estragado: feche o que
+  estiver usando a pasta e abra o Remessa VIP de novo.
 
 ## Se der problema
 
