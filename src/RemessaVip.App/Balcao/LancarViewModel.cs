@@ -21,9 +21,10 @@ public sealed record SugestaoDeCliente(Cliente? Cliente, string Texto, string De
     public bool EhCadastro => Cliente is null;
 }
 
-public sealed record LinhaDeLancamento(Guid Id, string Hora, string Cliente, string Pacotes, bool Cancelado)
+public sealed record LinhaDeLancamento(Guid Id, string Hora, string Cliente, string Pacotes, bool Cancelado, bool Confirmando = false)
 {
-    public bool PodeCancelar => !Cancelado;
+    /// <summary>Botão "Cancelar" visível (ainda não pediu confirmação).</summary>
+    public bool PodeCancelar => !Cancelado && !Confirmando;
     public string Situacao => Cancelado ? "cancelado" : "";
 
     /// <summary>Nome do botão para leitor de tela: sem isso todos os "Cancelar" da lista soam iguais.</summary>
@@ -47,6 +48,9 @@ public sealed partial class LancarViewModel : ObservableObject
     private readonly BalcaoViewModel _balcao;
     private readonly DispatcherTimer _apagarMensagem;
     private DateTime _diaDaLista;
+
+    /// <summary>UX-01: linha que está mostrando "Cancelar? Sim / Não".</summary>
+    private Guid? _confirmandoCancelamento;
 
     [ObservableProperty]
     private string _busca = "";
@@ -103,6 +107,9 @@ public sealed partial class LancarViewModel : ObservableObject
     public ObservableCollection<LinhaDeLancamento> LancamentosDeHoje { get; } = [];
 
     public bool TemClienteEscolhido => ClienteEscolhido is not null;
+
+    /// <summary>UX-02: nome escolhido em "Cadastrar"; o cliente só é criado ao lançar.</summary>
+    public bool ClienteNovoPendente => ClienteEscolhido?.Id == Guid.Empty;
     public bool TemMensagem => Mensagem is not null;
 
     public DateTime PrimeiroDiaDoMes => new(Hoje.Year, Hoje.Month, 1);
@@ -152,22 +159,21 @@ public sealed partial class LancarViewModel : ObservableObject
             return;
         }
 
-        var cliente = escolha.Cliente;
-        var cadastradoAgora = cliente is null;
-        if (cliente is null
-            && !_balcao.Executar(() => cliente = _servico.CadastrarCliente(Busca), erro => ErroCliente = erro))
+        if (escolha.Cliente is { } existente)
         {
+            Escolher(existente);
             return;
         }
 
-        if (cadastradoAgora)
+        // UX-02: só confere o nome agora; o cadastro acontece junto com o lançamento. Desistir (Esc) não
+        // deixa cliente fantasma.
+        if (Validacoes.NomeDeCliente(Busca, _servico.Clientes, ignorarId: null) is { } erroDoNome)
         {
-            // O cadastro não dispara RankingAtualizado: sem isto, a aba Clientes não mostraria o novo
-            // (e o atendente, vendo um nome errado, não acharia onde corrigir).
-            _balcao.Clientes.Atualizar();
+            ErroCliente = erroDoNome;
+            return;
         }
 
-        Escolher(cliente!, cadastradoAgora);
+        Escolher(new Cliente(Guid.Empty, Busca.Trim(), Ativo: true, Observacao: ""), clienteNovo: true);
     }
 
     /// <summary>Clique numa sugestão.</summary>
@@ -208,7 +214,9 @@ public sealed partial class LancarViewModel : ObservableObject
         var data = DataEscolhida();
         ResultadoDoLancamento? resultado = null;
         var ok = _balcao.Executar(
-            () => resultado = _servico.Lancar(cliente.Id, pacotes, data),
+            () => resultado = cliente.Id == Guid.Empty
+                ? _servico.CadastrarELancar(cliente.NomeExibicao, pacotes, data)
+                : _servico.Lancar(cliente.Id, pacotes, data),
             erro => ErroPacotes = erro);
         if (!ok || resultado is null)
         {
@@ -242,6 +250,7 @@ public sealed partial class LancarViewModel : ObservableObject
     {
         Busca = "";
         ClienteEscolhido = null;
+        OnPropertyChanged(nameof(ClienteNovoPendente));
         ResumoDoEscolhido = "";
         Pacotes = "";
         OutroDia = false;
@@ -250,9 +259,26 @@ public sealed partial class LancarViewModel : ObservableObject
         PedirFoco?.Invoke(CampoDoLancamento.Cliente);
     }
 
+    /// <summary>UX-01: primeiro clique em "Cancelar" só pergunta, na própria linha.</summary>
+    [RelayCommand]
+    private void PedirCancelamento(LinhaDeLancamento linha)
+    {
+        _confirmandoCancelamento = linha.Id;
+        AtualizarLancamentosDeHoje();
+    }
+
+    [RelayCommand]
+    private void DesistirDoCancelamento()
+    {
+        _confirmandoCancelamento = null;
+        AtualizarLancamentosDeHoje();
+        PedirFoco?.Invoke(CampoDoLancamento.Cliente);
+    }
+
     [RelayCommand]
     private void Cancelar(LinhaDeLancamento linha)
     {
+        _confirmandoCancelamento = null;
         Lancamento? cancelado = null;
         if (_balcao.Executar(() => cancelado = _servico.Cancelar(linha.Id), erro => Avisar(erro, desfeito: true)) && cancelado is not null)
         {
@@ -299,7 +325,8 @@ public sealed partial class LancarViewModel : ObservableObject
         foreach (var l in _servico.LancamentosDoDia(DateOnly.FromDateTime(Hoje)))
         {
             LancamentosDeHoje.Add(new LinhaDeLancamento(
-                l.Id, l.DataHora.ToString("HH:mm"), NomeDe(l.ClienteId), $"+{Formatacao.Numero(l.Pacotes)}", l.Cancelado));
+                l.Id, l.DataHora.ToString("HH:mm"), NomeDe(l.ClienteId), $"+{Formatacao.Numero(l.Pacotes)}", l.Cancelado,
+                Confirmando: l.Id == _confirmandoCancelamento));
         }
 
         if (ClienteEscolhido is not null)
@@ -308,12 +335,13 @@ public sealed partial class LancarViewModel : ObservableObject
         }
     }
 
-    private void Escolher(Cliente cliente, bool cadastradoAgora = false)
+    private void Escolher(Cliente cliente, bool clienteNovo = false)
     {
         ClienteEscolhido = cliente;
+        OnPropertyChanged(nameof(ClienteNovoPendente));
         Busca = cliente.NomeExibicao;
-        ResumoDoEscolhido = cadastradoAgora
-            ? "Cliente novo, cadastrado agora. Nome errado? Corrija na aba Clientes."
+        ResumoDoEscolhido = clienteNovo
+            ? "Cliente novo: será cadastrado quando você lançar. Nome errado? Aperte Esc e digite de novo."
             : Resumo(cliente);
         Sugestoes.Clear();
         PedirFoco?.Invoke(CampoDoLancamento.Pacotes);

@@ -38,6 +38,10 @@ public sealed partial class PosicaoDoTelao : ObservableObject
     [ObservableProperty]
     private bool _totalMudou;
 
+    /// <summary>B-02: subiu de posição desde o começo do dia (seta dourada).</summary>
+    [ObservableProperty]
+    private bool _subiuHoje;
+
     public PosicaoDoTelao(int numero)
     {
         Numero = numero;
@@ -60,6 +64,7 @@ public sealed partial class PosicaoDoTelao : ObservableObject
         Pacotes = linha.Pacotes;
         Etiquetas = linha.Etiquetas;
         Sacos = linha.Sacos;
+        SubiuHoje = linha.SubiuHoje;
     }
 }
 

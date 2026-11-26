@@ -43,9 +43,16 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="Nome" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
+                        <DockPanel>
+                            <!-- B-02: subiu de posição hoje -->
+                            <Path DockPanel.Dock="Left" Data="{StaticResource TSetaSubida}" Fill="{StaticResource TOuro}"
+                                  Stretch="Uniform" Width="{StaticResource TLarguraSeta}" Height="{StaticResource TLarguraSeta}"
+                                  VerticalAlignment="Center" Margin="{StaticResource TMargemSeta}"
+                                  Visibility="{Binding SubiuHoje, Converter={StaticResource TSeVerdadeiro}}" />
+                            <TextBlock x:Name="Nome" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
                                    FontSize="{StaticResource TTamanhoNomePodio}" Foreground="{StaticResource TTexto}"
                                    TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                         <Grid Grid.Row="1">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -190,9 +197,16 @@
                     <TextBlock Text="{Binding Posicao}" FontFamily="{StaticResource TFonteDisplay}"
                                FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
                                VerticalAlignment="Center" />
-                    <TextBlock x:Name="Nome" Grid.Column="1" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
-                               FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
-                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="{StaticResource TMargemNomeNaLinha}" />
+                    <DockPanel Grid.Column="1" Margin="{StaticResource TMargemNomeNaLinha}">
+                        <!-- B-02: subiu de posição hoje -->
+                        <Path DockPanel.Dock="Left" Data="{StaticResource TSetaSubida}" Fill="{StaticResource TOuro}"
+                              Stretch="Uniform" Width="{StaticResource TLarguraSetaLinha}" Height="{StaticResource TLarguraSetaLinha}"
+                              VerticalAlignment="Center" Margin="{StaticResource TMargemSeta}"
+                              Visibility="{Binding SubiuHoje, Converter={StaticResource TSeVerdadeiro}}" />
+                        <TextBlock x:Name="Nome" Text="{Binding Nome}" FontFamily="{StaticResource TFonteDisplay}"
+                                   FontSize="{StaticResource TTamanhoLinha}" Foreground="{StaticResource TTexto}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
                     <TextBlock x:Name="Traco" Grid.Column="1" Text="—" Visibility="Collapsed"
                                FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoLinha}"
                                Foreground="{StaticResource TTextoSuave}" VerticalAlignment="Center" />

@@ -136,11 +136,13 @@ public partial class App : Application
 
             try
             {
-                Backup.Restaurar(_pastaDados, dia, relogio);
+                // UX-04: só os arquivos estragados voltam; os bons ficam como estão.
+                var restaurados = Backup.Restaurar(_pastaDados, dia, relogio);
                 servico.Iniciar();
                 MessageBox.Show(
-                    $"Pronto: os dados voltaram para o começo do dia {dia:dd/MM/yyyy}.\n\n"
-                    + "Confira o ranking e os lançamentos de hoje: o que foi lançado depois dessa cópia precisa ser lançado de novo.",
+                    $"Pronto: voltei só o que estava com problema ({string.Join(", ", restaurados)}) "
+                    + $"para a cópia do começo do dia {dia:dd/MM/yyyy}. O resto ficou como estava.\n\n"
+                    + "Confira o ranking: o que estava nesse arquivo e foi lançado depois da cópia precisa ser lançado de novo.",
                     "Remessa VIP", MessageBoxButton.OK, MessageBoxImage.Information);
                 return true;
             }

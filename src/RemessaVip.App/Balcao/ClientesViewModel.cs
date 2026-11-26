@@ -12,9 +12,14 @@ public sealed record LinhaDeCliente(Cliente Cliente, string Nome, string Situaca
     public bool Inativo => !Cliente.Ativo;
 }
 
-public sealed record LinhaDeHistorico(string Quando, string Pacotes, bool Cancelado)
+public sealed record LinhaDeHistorico(Guid Id, string Quando, string Pacotes, bool Cancelado, bool Confirmando = false)
 {
     public string Situacao => Cancelado ? "cancelado" : "";
+
+    /// <summary>UX-03: dá para cancelar qualquer lançamento do mês aberto, não só os de hoje.</summary>
+    public bool PodeCancelar => !Cancelado && !Confirmando;
+
+    public string DescricaoDoCancelamento => $"Cancelar o lançamento de {Quando}: {Pacotes} pacotes";
 }
 
 /// <summary>Aba "Clientes": cadastrar, renomear (RN-43), observação, inativar/reativar (RN-40).</summary>
@@ -86,16 +91,53 @@ public sealed partial class ClientesViewModel : ObservableObject
     {
         NomeEditado = value?.Cliente.NomeExibicao ?? "";
         ObservacaoEditada = value?.Cliente.Observacao ?? "";
+        _confirmandoCancelamento = null;
+        RecarregarHistorico();
+    }
+
+    private Guid? _confirmandoCancelamento;
+
+    private void RecarregarHistorico()
+    {
         Historico.Clear();
-        if (value is null)
+        if (Selecionado is not { } linha)
         {
             return;
         }
 
-        foreach (var l in _servico.LancamentosDoCliente(value.Cliente.Id))
+        foreach (var l in _servico.LancamentosDoCliente(linha.Cliente.Id))
         {
-            Historico.Add(new LinhaDeHistorico(l.DataHora.ToString("dd/MM HH:mm"), $"+{Formatacao.Numero(l.Pacotes)}", l.Cancelado));
+            Historico.Add(new LinhaDeHistorico(l.Id, l.DataHora.ToString("dd/MM HH:mm"), $"+{Formatacao.Numero(l.Pacotes)}",
+                l.Cancelado, Confirmando: l.Id == _confirmandoCancelamento));
         }
+    }
+
+    /// <summary>UX-01/UX-03: primeiro clique só pergunta, na própria linha.</summary>
+    [RelayCommand]
+    private void PedirCancelamento(LinhaDeHistorico linha)
+    {
+        _confirmandoCancelamento = linha.Id;
+        RecarregarHistorico();
+    }
+
+    [RelayCommand]
+    private void DesistirDoCancelamento()
+    {
+        _confirmandoCancelamento = null;
+        RecarregarHistorico();
+    }
+
+    [RelayCommand]
+    private void CancelarLancamento(LinhaDeHistorico linha)
+    {
+        _confirmandoCancelamento = null;
+        RemessaVip.Core.Dominio.Lancamento? cancelado = null;
+        if (_balcao.Executar(() => cancelado = _servico.Cancelar(linha.Id), Erro) && cancelado is not null)
+        {
+            Ok($"Lançamento de {linha.Quando} ({linha.Pacotes}) cancelado. Lançou errado? Lance de novo o valor certo na aba Lançar.");
+        }
+
+        RecarregarHistorico();
     }
 
     public void Atualizar()

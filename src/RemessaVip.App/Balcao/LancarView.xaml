@@ -12,7 +12,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="5*" MinWidth="460" />
             <ColumnDefinition Width="{StaticResource EspacoColunas}" />
-            <ColumnDefinition Width="4*" MinWidth="475" />
+            <ColumnDefinition Width="4*" MinWidth="530" />
         </Grid.ColumnDefinitions>
 
         <!-- Formulário: cliente → Enter → pacotes → Enter -->
@@ -195,7 +195,7 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Cliente" Width="190" DisplayMemberBinding="{Binding Cliente}" />
+                                <GridViewColumn Header="Cliente" Width="176" DisplayMemberBinding="{Binding Cliente}" />
                                 <GridViewColumn Width="74">
                                     <GridViewColumn.Header>
                                         <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
@@ -206,17 +206,32 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="" Width="96">
+                                <GridViewColumn Header="" Width="176">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <!-- MinHeight = altura do botão (40, o alvo mínimo do projeto): linha cancelada (sem botão) não fica mais baixa -->
                                             <Grid MinHeight="40">
                                                 <Button Content="Cancelar" Style="{StaticResource Botao}" Padding="10,2" MinHeight="40"
-                                                        FontSize="{StaticResource TamanhoRotulo}"
-                                                        Command="{Binding DataContext.CancelarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        FontSize="{StaticResource TamanhoRotulo}" HorizontalAlignment="Left"
+                                                        Command="{Binding DataContext.PedirCancelamentoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         AutomationProperties.Name="{Binding DescricaoDoCancelamento}"
                                                         Visibility="{Binding PodeCancelar, Converter={StaticResource SeVerdadeiro}}" />
+                                                <!-- UX-01: confirmação na própria linha, sem janela -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                            Visibility="{Binding Confirmando, Converter={StaticResource SeVerdadeiro}}">
+                                                    <TextBlock Text="Cancelar?" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource Erro}" Margin="0,0,8,0" />
+                                                    <Button Content="Sim" Style="{StaticResource Botao}" Padding="10,2" MinHeight="40"
+                                                            FontSize="{StaticResource TamanhoRotulo}"
+                                                            Command="{Binding DataContext.CancelarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="Sim, cancelar este lançamento" />
+                                                    <Button Content="Não" Style="{StaticResource Botao}" Padding="10,2" MinHeight="40" Margin="6,0,0,0"
+                                                            FontSize="{StaticResource TamanhoRotulo}"
+                                                            Command="{Binding DataContext.DesistirDoCancelamentoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            AutomationProperties.Name="Não cancelar" />
+                                                </StackPanel>
                                                 <TextBlock Text="{Binding Situacao}" FontStyle="Italic" VerticalAlignment="Center" />
                                             </Grid>
                                         </DataTemplate>

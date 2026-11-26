@@ -247,4 +247,10 @@
     <!-- Coroa e troféu desenhados em vetor (sem imagem) -->
     <Geometry x:Key="TCoroa">M 0,62 L 8,12 L 34,38 L 60,0 L 86,38 L 112,12 L 120,62 Z M 4,70 L 116,70 L 116,82 L 4,82 Z</Geometry>
     <Geometry x:Key="TTrofeu">M 20,0 L 100,0 L 100,10 L 118,10 C 118,40 104,52 88,54 C 82,66 72,72 66,74 L 66,90 L 84,90 L 84,100 L 36,100 L 36,90 L 54,90 L 54,74 C 48,72 38,66 32,54 C 16,52 2,40 2,10 L 20,10 Z M 12,18 C 13,34 20,42 28,44 C 24,36 21,27 20,18 Z M 108,18 L 100,18 C 99,27 96,36 92,44 C 100,42 107,34 108,18 Z</Geometry>
+
+    <!-- B-02: seta de "subiu hoje" -->
+    <Geometry x:Key="TSetaSubida">M 0,10 L 6,0 L 12,10 Z</Geometry>
+    <sys:Double x:Key="TLarguraSeta">30</sys:Double>
+    <sys:Double x:Key="TLarguraSetaLinha">26</sys:Double>
+    <Thickness x:Key="TMargemSeta">0,0,14,0</Thickness>
 </ResourceDictionary>
