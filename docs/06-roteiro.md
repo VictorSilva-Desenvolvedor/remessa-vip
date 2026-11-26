@@ -68,12 +68,14 @@ não acha lógica de risco sem cobertura.
 
 ## Fase 2 — Balcão (lançar)
 
-- [ ] Host + DI no `App.xaml.cs`; instância única (mutex).
-- [ ] Aba **Lançar** com o fluxo de 5 passos do doc 03 — só teclado.
-- [ ] Lançamentos de hoje + Cancelar + `Ctrl+Z`.
-- [ ] Aba **Ranking** completa (com 11º+ e "faltam X").
-- [ ] Aba **Clientes** (com Inativar/Reativar).
-- [ ] Faixa de erro de gravação.
+- [x] Composição no `App.xaml.cs` (sem contêiner de DI); instância única (mutex + sinal que traz o Balcão para frente).
+- [x] Aba **Lançar** com o fluxo de 5 passos do doc 03 — só teclado.
+- [x] Lançamentos de hoje + Cancelar + `Ctrl+Z`.
+- [x] Aba **Ranking** completa (com 11º+ e "faltam X").
+- [x] Aba **Clientes** (com Inativar/Reativar).
+- [x] Faixa de erro de gravação.
+- [x] Publicar no GitHub: repositório público `remessa-vip`, commits direto na `main`, sem co-autoria.
+- [ ] Cronometrar o fluxo no PC (≤ 5 s cliente existente; ≤ 10 s cliente novo) — teste manual do dono.
 
 **Pronto quando:** cronometrado, um lançamento de cliente existente leva ≤ 5 s só com
 teclado; cliente novo ≤ 10 s; `ux-reviewer` passou.

@@ -8,6 +8,29 @@ Propostas de produto (B-xx) só entram no roteiro com aprovação do dono — ve
 
 ---
 
+## 2026-11-26 — UX-01 Cancelar da lista não pede confirmação
+
+- **Arquivo:** `src/RemessaVip.App/Balcao/LancarView.xaml` (botão Cancelar), `LancarViewModel.Cancelar`.
+- **Sintoma:** um clique cancela na hora; a única volta é lançar de novo, o que muda a hora do
+  lançamento e pode mudar o desempate (RN-23).
+- **Sugestão:** confirmação inline ("Cancelar? Sim / Não") ou `Restaurar` no Core.
+- **Por que não agora:** decisão de produto (achado do ux-reviewer na Fase 2).
+
+## 2026-11-26 — UX-02 Cliente cadastrado com nome digitado errado
+
+- **Arquivo:** `LancarViewModel.EscolherSugestao`.
+- **Sintoma:** Enter em "Cadastrar" grava o cliente antes do lançamento; nome com erro de digitação
+  vira cliente fantasma (corrige-se renomeando ou inativando na aba Clientes; há aviso na tela).
+- **Sugestão:** só criar o cliente quando o lançamento for confirmado.
+- **Por que não agora:** muda o fluxo; decidir com uso real.
+
+## 2026-11-26 — UX-03 Lançamento em outro dia não aparece em "Lançamentos de hoje"
+
+- **Sintoma:** só dá para desfazer com Ctrl+Z (se for o último da sessão); o histórico da aba
+  Clientes não tem Cancelar.
+- **Sugestão:** botão Cancelar no histórico do cliente, ou lista "recentes" em vez de "de hoje".
+- **Por que não agora:** decisão de produto.
+
 ## 2026-11-26 — B-02 Indicador de subida
 
 - **Sugestão:** seta ↑ discreta ao lado de quem subiu de posição hoje.

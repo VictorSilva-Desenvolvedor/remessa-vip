@@ -80,12 +80,14 @@ Fluxo principal:
 2. `Enter` escolhe a primeira sugestão (setas trocam). Nome que não existe → opção
    **"Cadastrar *Fulano*"** (RN-41).
 3. Foco pula para **Pacotes**. Digita `200` → `Enter`.
-4. Lançado. Mensagem verde grande por ~4 s:
+4. Lançado. Mensagem verde grande por ~6 s (avisos de desfeito/erro: ~8 s):
    `✓ +200 para Loja da Moda — total 3.200 — agora em 4º (subiu 2)`.
 5. Campos limpam e o foco volta para **Cliente**.
 
 Abaixo: **Lançamentos de hoje** (hora, cliente, pacotes, botão *Cancelar*).
-`Ctrl+Z` desfaz o último (RN-13), com mensagem mostrando o que foi desfeito.
+`Ctrl+Z` desfaz o último (RN-13), com mensagem mostrando o que foi desfeito. Vale em qualquer
+campo da aba Lançar; nas caixas de texto das outras abas, Ctrl+Z desfaz a digitação. Segurar a
+tecla não repete. `Tab` no campo Cliente aceita a sugestão marcada, como o `Enter`.
 
 Validações com mensagem em português simples, no próprio campo (nada de janela
 modal no fluxo principal): "Digite um número de 1 a 9.999", "Escolha um cliente".

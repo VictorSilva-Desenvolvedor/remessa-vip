@@ -16,7 +16,7 @@ por mês. Nada de servidor, banco ou rede.
 | Projeto | Alvo | Responsabilidade | Depende de |
 |---|---|---|---|
 | `src/RemessaVip.Core` | `net10.0` | Domínio, regras, serviço, persistência JSON | nada além do BCL |
-| `src/RemessaVip.App` | `net10.0-windows` (WPF) | Janelas Telão e Balcão, tema, monitores, DI | `RemessaVip.Core`, `CommunityToolkit.Mvvm`, `Microsoft.Extensions.Hosting` |
+| `src/RemessaVip.App` | `net10.0-windows` (WPF) | Janelas Telão e Balcão, tema, monitores, composição | `RemessaVip.Core`, `CommunityToolkit.Mvvm` |
 | `tests/RemessaVip.Core.Tests` | `net10.0` | Testes de `RemessaVip.Core` | `RemessaVip.Core`, xUnit v3, `Microsoft.Extensions.TimeProvider.Testing` |
 
 Pacotes extras só com motivo registrado (regra "abstração depois do terceiro caso").
@@ -74,7 +74,8 @@ recalcular tudo a cada lançamento é barato e mais simples que atualização in
 ## RemessaVip.App por dentro
 
 ```
-App.xaml(.cs)         Host genérico + DI; abre Balcão e (se configurado) Telão
+App.xaml(.cs)         Composição à mão (poucas peças, sem contêiner de DI); instância única;
+                      timer de 1 min para a virada; `--dados <pasta>` para teste/demonstração
 Infra/Monitores       lista monitores (Win32 EnumDisplayMonitors ou
                       System.Windows.Forms.Screen), posiciona o Telão em tela cheia
 Infra/InicioComWindows atalho na pasta Inicializar do usuário
