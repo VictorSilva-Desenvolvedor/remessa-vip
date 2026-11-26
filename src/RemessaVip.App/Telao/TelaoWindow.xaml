@@ -1,0 +1,29 @@
+<Window x:Class="RemessaVip.App.Telao.TelaoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RemessaVip.App.Telao"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=local:TelaoViewModel}"
+        Title="Remessa VIP — Telão"
+        ShowActivated="False" Focusable="False"
+        Background="{DynamicResource TFundoJanela}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="TemaTelao.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="TFundoJanela" Color="{StaticResource TCorFundo}" />
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Desenhado em 1080×1920 e escalado para o monitor real; sobra vira faixa preta (P-08) -->
+    <Viewbox Stretch="Uniform">
+        <Grid Width="1080" Height="1920" Background="{StaticResource TFundo}" ClipToBounds="True">
+            <local:RankingDoTelaoView x:Name="Ranking" />
+            <local:CampeoesDoTelaoView x:Name="Campeoes" Opacity="0" />
+        </Grid>
+    </Viewbox>
+
+</Window>

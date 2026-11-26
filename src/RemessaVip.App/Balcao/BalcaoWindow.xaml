@@ -29,8 +29,17 @@
                 <TextBlock Text="REMESSA VIP · BALCÃO" Style="{StaticResource Rotulo}" Foreground="{StaticResource Acento}" />
                 <TextBlock Text="{Binding Titulo}" Style="{StaticResource Titulo}" />
             </StackPanel>
-            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Bottom" Foreground="{StaticResource TextoSuave}"
-                       Text="Ctrl+Z desfaz o último lançamento" />
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding SituacaoDoTelao}" Foreground="{StaticResource TextoSuave}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Style="{StaticResource Botao}" Content="{Binding TextoBotaoTelao}" Focusable="False"
+                            Command="{Binding AlternarTelaoCommand}"
+                            AutomationProperties.Name="{Binding TextoBotaoTelao}" />
+                </StackPanel>
+                <TextBlock Foreground="{StaticResource TextoSuave}" HorizontalAlignment="Right" Margin="0,8,0,0"
+                           Text="Ctrl+Z desfaz o último lançamento" />
+            </StackPanel>
         </DockPanel>
 
         <!-- INV-06: falha ao gravar fica visível até a próxima operação dar certo -->

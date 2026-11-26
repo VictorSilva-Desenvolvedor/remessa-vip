@@ -1,0 +1,61 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
+using RemessaVip.App.Infra;
+
+namespace RemessaVip.App.Telao;
+
+/// <summary>
+/// Janela do cliente. Com um monitor extra, ocupa-o inteiro, sem borda, sem cursor e sem nunca
+/// receber foco (regra de fronteira 5). Só com o monitor principal, abre como janela de prévia.
+/// </summary>
+public partial class TelaoWindow : Window
+{
+    private readonly Monitores.Monitor? _monitor;
+
+    internal TelaoWindow(TelaoViewModel viewModel, Monitores.Monitor? monitor)
+    {
+        InitializeComponent();
+        DataContext = viewModel;
+        _monitor = monitor;
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TelaoViewModel.MostrandoCampeoes))
+            {
+                TrocarTela(viewModel.MostrandoCampeoes);
+            }
+        };
+
+        if (monitor is null)
+        {
+            Title = "Remessa VIP — Telão (prévia: ligue o monitor vertical para tela cheia)";
+            Width = 540;
+            Height = 990;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            return;
+        }
+
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        Cursor = Cursors.None;
+        SourceInitialized += (_, _) =>
+        {
+            var janela = new WindowInteropHelper(this).Handle;
+            Monitores.NuncaAtivar(janela);
+            Monitores.OcuparMonitor(janela, monitor);
+        };
+    }
+
+    /// <summary>RN-26: troca suave (~400 ms) entre o ranking e os campeões do mês anterior.</summary>
+    private void TrocarTela(bool campeoes)
+    {
+        var duracao = (Duration)FindResource("TDuracaoTroca");
+        Ranking.BeginAnimation(OpacityProperty, new DoubleAnimation(campeoes ? 0 : 1, duracao));
+        Campeoes.BeginAnimation(OpacityProperty, new DoubleAnimation(campeoes ? 1 : 0, duracao));
+    }
+
+    /// <summary>Nome do monitor em uso, para o Balcão mostrar; <c>null</c> na prévia.</summary>
+    internal string? NomeDoMonitor => _monitor?.Dados.Nome;
+}

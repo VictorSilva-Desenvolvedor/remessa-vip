@@ -1,0 +1,39 @@
+<UserControl x:Class="RemessaVip.App.Telao.CampeoesDoTelaoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:RemessaVip.App.Telao"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:TelaoViewModel}"
+             Width="1080" Height="1920">
+    <UserControl.Resources>
+        <ResourceDictionary Source="ModelosTelao.xaml" />
+    </UserControl.Resources>
+
+    <!-- RN-26: nos primeiros dias do mês, alterna com o ranking novo -->
+    <StackPanel Margin="40,0" VerticalAlignment="Center">
+        <StackPanel HorizontalAlignment="Center">
+            <Path Data="{StaticResource TTrofeu}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
+                  Width="200" Height="168" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding TituloDosCampeoes}" FontFamily="{StaticResource TFonteDisplay}"
+                       FontSize="{StaticResource TTamanhoTitulo}" Foreground="{StaticResource TTexto}"
+                       HorizontalAlignment="Center" LineHeight="84" LineStackingStrategy="BlockLineHeight" Margin="0,36,0,0" />
+            <TextBlock Text="{Binding MesDosCampeoes}" FontFamily="{StaticResource TFonteDisplay}"
+                       FontSize="{StaticResource TTamanhoMes}" Foreground="{StaticResource TOuroGradiente}"
+                       HorizontalAlignment="Center" LineHeight="134" LineStackingStrategy="BlockLineHeight" />
+            <Border Style="{StaticResource TFaixaSubtitulo}" Margin="0,4,0,0">
+                <TextBlock Text="PRÊMIOS DO MÊS QUE PASSOU" FontFamily="{StaticResource TFonteTexto}"
+                           FontSize="{StaticResource TTamanhoSubtitulo}" Foreground="{StaticResource TTexto}" />
+            </Border>
+        </StackPanel>
+
+        <ItemsControl Margin="0,80,0,0" ItemsSource="{Binding PodioDosCampeoes}"
+                      ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False" />
+
+        <TextBlock Margin="0,64,0,0" Text="{Binding MesAtualNoConvite}" TextWrapping="Wrap"
+                   TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="860"
+                   FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoRodape}"
+                   Foreground="{StaticResource TOuro}" />
+    </StackPanel>
+</UserControl>

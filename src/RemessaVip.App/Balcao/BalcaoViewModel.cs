@@ -2,6 +2,7 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RemessaVip.App.Infra;
+using RemessaVip.App.Telao;
 using RemessaVip.Core;
 using RemessaVip.Core.Servicos;
 
@@ -35,16 +36,47 @@ public sealed partial class BalcaoViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(TemAvisoDePremios))]
     private string? _avisoDePremios;
 
-    public BalcaoViewModel(ServicoDeRanking servico, TimeProvider relogio, string pastaDados)
+    [ObservableProperty]
+    private string _situacaoDoTelao = "";
+
+    [ObservableProperty]
+    private string _textoBotaoTelao = "";
+
+    public BalcaoViewModel(ServicoDeRanking servico, TimeProvider relogio, string pastaDados, ControleDoTelao telao)
     {
         _servico = servico;
         PastaDados = pastaDados;
+        Telao = telao;
         Lancar = new LancarViewModel(servico, relogio, this);
         Ranking = new RankingViewModel();
         Clientes = new ClientesViewModel(servico, this);
 
         servico.RankingAtualizado += painel => NaTela(() => Atualizar(painel));
+        telao.Mudou += AtualizarTelao;
         Atualizar(servico.Painel);
+        AtualizarTelao();
+    }
+
+    public ControleDoTelao Telao { get; }
+
+    /// <summary>Abre ou fecha o Telão (o monitor vem da configuração ou é escolhido sozinho).</summary>
+    [RelayCommand]
+    private void AlternarTelao()
+    {
+        if (Telao.Aberto)
+        {
+            Telao.Fechar();
+        }
+        else
+        {
+            Telao.Abrir();
+        }
+    }
+
+    private void AtualizarTelao()
+    {
+        SituacaoDoTelao = $"Telão {Telao.Situacao}";
+        TextoBotaoTelao = Telao.Aberto ? "Fechar Telão" : "Abrir Telão";
     }
 
     public LancarViewModel Lancar { get; }

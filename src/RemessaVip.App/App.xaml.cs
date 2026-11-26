@@ -4,6 +4,7 @@ using System.Windows.Markup;
 using System.Windows.Threading;
 using RemessaVip.App.Balcao;
 using RemessaVip.App.Infra;
+using RemessaVip.App.Telao;
 using RemessaVip.Core;
 using RemessaVip.Core.Persistencia;
 using RemessaVip.Core.Regras;
@@ -33,6 +34,15 @@ public partial class App : Application
             _pastaDados = e.Args[indice + 1];
         }
 
+        // Gera PNGs do Telão sem abrir janela nenhuma (revisão visual, prints do manual):
+        // RemessaVip.App.exe --dados <pasta> --renderizar <pasta-de-saída>
+        var render = Array.IndexOf(e.Args, "--renderizar");
+        if (render >= 0 && render + 1 < e.Args.Length)
+        {
+            Shutdown(RenderizacaoDoTelao.Gerar(_pastaDados, e.Args[render + 1]));
+            return;
+        }
+
         _instancia = InstanciaUnica.Tentar(() => Dispatcher.BeginInvoke(TrazerBalcaoParaFrente));
         if (_instancia is null)
         {
@@ -59,9 +69,15 @@ public partial class App : Application
             return;
         }
 
-        var balcao = new BalcaoWindow(new BalcaoViewModel(servico, relogio, _pastaDados));
+        var telao = new ControleDoTelao(servico, new TelaoViewModel(servico));
+        var balcao = new BalcaoWindow(new BalcaoViewModel(servico, relogio, _pastaDados, telao));
         MainWindow = balcao;
         balcao.Show();
+        if (servico.Configuracao.Telao.AbrirAoIniciar)
+        {
+            telao.Abrir();
+            balcao.Activate();
+        }
 
         // RN-02: o PC pode ficar ligado na virada do mês.
         _relogioDaVirada = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background,
