@@ -7,7 +7,7 @@
 ;   (Documentos\RemessaVip): ranking, clientes e backups continuam lá.
 ; - Mesma identidade do programa: assistente escuro, coroa dourada (imagens de gerar-imagens.py).
 
-#define Versao "1.0.0"
+#define Versao "1.1.0"
 #define Nome "Remessa VIP"
 #define Exe "RemessaVip.exe"
 

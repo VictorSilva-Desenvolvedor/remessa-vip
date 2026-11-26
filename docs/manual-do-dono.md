@@ -11,7 +11,7 @@ Uma página para quem usa no dia a dia. O programa tem duas janelas:
 
 ## Instalar (uma vez)
 
-1. Abra o arquivo **`RemessaVip-Setup-1.0.0.exe`** (mande por WhatsApp, pendrive ou e-mail).
+1. Abra o arquivo **`RemessaVip-Setup-1.1.0.exe`** (mande por WhatsApp, pendrive ou e-mail).
    - Como o arquivo não tem assinatura digital, o Windows pode mostrar "O Windows protegeu o
      computador". Clique em **Mais informações** → **Executar assim mesmo**.
 2. Siga o assistente: **Avançar** → marque se quer atalho na Área de Trabalho → **Instalar**.
