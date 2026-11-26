@@ -25,7 +25,8 @@ registra só o que é específico ou exceção.
   rápido e à prova de erro de digitação.
 - **Entidade central:** **Lançamento** (cliente + quantidade de pacotes + data/hora).
   O ranking é sempre derivado dos lançamentos do mês.
-- **Fase atual:** em uso — Fases 0–5 entregues (núcleo, Balcão, Telão, operação, 1ª rodada de melhorias).
+- **Fase atual:** em uso — Fases 0–6 entregues (núcleo, Balcão, Telão, operação, 1ª rodada de melhorias,
+  Telão animado com a marca Jasmine Dresses).
   Próximas mudanças vêm do uso real na loja.
   Isso proíbe: banco de dados servidor, nuvem, login, serviço pago, instalador
   complexo, qualquer dependência que exija internet para funcionar.
@@ -178,6 +179,8 @@ para "monitor vertical de resolução desconhecida (referência 1080×1920) a 3 
 
 ## 10. Pendências conhecidas
 
-- Resolução/tamanho real do monitor do Telão ainda desconhecidos (P-08): o layout é
-  proporcional e precisa ser conferido no monitor de verdade na Fase 4.
+- Monitor do Telão: 21" vertical (informado em 2026-11-26); resolução ainda a confirmar (P-08).
+  O layout é proporcional (1080×1920) e precisa ser conferido no monitor de verdade.
+- Logos (Jasmine Dresses, Loggi, J&T, Shopee, TikTok Shop) estão **redesenhadas em vetor**, não são
+  os arquivos oficiais; trocar se o dono mandar os originais.
 - Pasta do projeto ainda se chama `SemNome`; renomear para `RemessaVip` quando conveniente.

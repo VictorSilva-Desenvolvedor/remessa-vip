@@ -135,5 +135,19 @@ Escolhidas pelo dono em 2026-11-26 (o resto segue no [BACKLOG.md](../BACKLOG.md)
 - [x] B-02 — seta dourada no Telão para quem subiu de posição hoje (RN-27).
 - [x] Novo design do Balcão: escuro, "irmão do Telão", navegação lateral, números do mês no topo.
 
+## Fase 6 — Telão animado com a marca da loja (2026-11-26)
+
+Pedido do dono: monitor de 21" vertical; logo Jasmine Dresses só no Telão; transportadoras pequenas
+no canto; 4 fundos animados com etiquetas caindo; sacos viram envelopes de segurança; Top 15; troca
+de posição longa e fluida; prêmio desenhado, não só texto.
+
+- [x] Sacos de segurança → envelopes de segurança (código, telas, CSV, docs; chaves antigas no JSON).
+- [x] RN-24 — Telão mostra o Top 15; 11º–15º sem prêmio.
+- [x] RN-53 — fundo animado escolhido nas Configurações (3 escuros + 1 claro).
+- [x] Marca Jasmine, selo Ponto de Coleta, medalhas com louro, prêmio com ícones (tudo em vetor).
+- [x] Troca de posição animada, contagem do total, "+N", etiquetas estourando no pódio.
+- [ ] Conferir no monitor de 21" de verdade: legibilidade a 3 m e fluidez das animações no PC da loja.
+- [ ] Se o dono tiver os arquivos oficiais das logos, trocar os desenhos em vetor por eles.
+
 Próximas candidatas só depois de ~2 semanas de uso real. Mudança em regra de prêmio passa por
 `game-economy-balance` e `systems-thinker`.

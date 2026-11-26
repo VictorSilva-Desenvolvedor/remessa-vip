@@ -21,6 +21,7 @@ Este é o mapa do projeto **Remessa VIP**. Quem chega (pessoa ou agente) lê nes
 | Fase 3 — Telão | ✅ concluída (2026-11-26) — falta conferir no monitor vertical real |
 | Fase 4 — Operação na loja | ✅ código pronto (2026-11-26) — falta o dia de uso na loja |
 | Fase 5 — Melhorias | ✅ primeira rodada (2026-11-26): UX-01..04, seta de subida, Balcão escuro |
+| Fase 6 — Telão animado | ✅ (2026-11-26): marca Jasmine, Top 15, 4 fundos, envelopes, troca de posição animada — falta ver no monitor de 21" |
 
 > Quem concluir uma fase atualiza esta tabela no mesmo commit.
 

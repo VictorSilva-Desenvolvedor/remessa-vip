@@ -24,7 +24,8 @@ O app verifica a virada ao abrir e a cada minuto enquanto aberto (o PC pode fica
 ligado na virada).
 
 **RN-03 — Título.** `RANKING DE {NOME DO MÊS EM MAIÚSCULAS}` (ex.: `RANKING DE
-NOVEMBRO`), subtítulo `DESTAQUES DO MÊS`. Nome do mês em pt-BR, sem o ano.
+NOVEMBRO`). Nome do mês em pt-BR, sem o ano. (O subtítulo `DESTAQUES DO MÊS` saiu do Telão
+em 11/2026 para dar lugar à marca da loja e ao Top 15.)
 
 ## Lançamentos
 
@@ -134,3 +135,8 @@ quebra a linha nem diminui a fonte de uma linha só.
 
 **RN-52 — Rodapé.** Frase motivacional configurável. Padrão: *"Seu resultado
 constrói nossa parceria. Continue evoluindo!"*
+
+**RN-53 — Fundo animado do Telão ⚙️.** Quatro fundos, escolhidos nas Configurações: *Preto e
+dourado* (padrão), *Verde Jasmine*, *Rosa noturno* e *Claro (rosa e creme)*. Todos com etiquetas
+caindo. Trocar o fundo vale na hora, inclusive com o Telão aberto. Não muda nenhum número.
+(Decidido pelo dono em 26/11/2026.)

@@ -28,9 +28,17 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
 - Não reage a outro clique. Nunca mostra diálogo ou erro técnico (regra de
   fronteira 5 do CLAUDE.md). Se algo der errado, continua mostrando o último ranking válido.
 - Atualiza **no mesmo instante** do lançamento no Balcão.
-- Quando alguém muda de posição: animação curta (≤ 600 ms) da linha subindo e um
-  realce rápido no total que mudou. Sem animação contínua chamando atenção à toa.
-- **Resolução do monitor ainda desconhecida (P-08).** O layout é desenhado numa
+- **Tela toda animada (pedido do dono, 11/2026):** fundo com etiquetas caindo (RN-53), luzes
+  passeando, medalhas com reflexo, aura pulsando no 1º, ícones de prêmio flutuando, reflexo descendo
+  pela lista a cada ~11 s e entrada em cascata ao abrir. Enfeites a 30 quadros/s.
+- **Troca de posição (o foco):** as posições são fixas e cada conteúdo novo desliza do lugar antigo
+  ao novo. Quem **sobe** viaja por cima de todos em 1,3–2,2 s (mais longe = mais tempo), cresce um
+  pouco no meio, passa 10 px do lugar e assenta, com um clarão que acompanha a viagem. Quem é
+  **empurrado** desce em ~1 s, um instante depois. Quem **entra** no Telão vem de baixo da tela.
+  Chegar ao **pódio** solta etiquetas coloridas do cartão (mais para quem vira 1º). O total
+  "corre" do valor antigo ao novo (~1,4 s) e um "+400" sobe e some ao lado dele (cancelamento:
+  "−30"). Código em `Telao/RankingDoTelaoView.xaml.cs`.
+- **Monitor: 21" vertical (informado pelo dono em 11/2026); resolução ainda a confirmar (P-08).** O layout é desenhado numa
   superfície de referência **1080×1920** e escalado proporcionalmente para o monitor
   real (ex.: `Viewbox` com `Stretch=Uniform`, faixas laterais pretas se a proporção não
   for 9:16). Conferir em 1080×1920, 2160×3840 e 1200×1920, com escala do Windows de
@@ -44,16 +52,19 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
   não é o principal, preferindo um na vertical. Só com o monitor principal, abre como janela de
   prévia redimensionável.
 - **Imagem sem janela:** `RemessaVip.exe --dados <pasta> --renderizar <saída>` gera
-  `telao-ranking.png` e `telao-campeoes.png` (1080×1920) sem abrir nada — para revisão e manual.
+  `telao-ranking.png`, `telao-campeoes.png` e `telao-fundo-<fundo>.png` (os quatro fundos, RN-53)
+  em 1080×1920, sem abrir nada e com as animações paradas — para revisão e manual.
 
 ### Layout (de cima para baixo) — referência: mockup
 
 | Bloco | Conteúdo | Notas |
 |---|---|---|
-| Cabeçalho | Coroa, `RANKING DE` + `NOVEMBRO` (dourado), faixa `DESTAQUES DO MÊS` | RN-03 |
-| Cards 1º–3º | Medalha (ouro/prata/bronze) · pacotes (grande) + "PACOTES" · nome · prêmio: envelopes de segurança **+** etiquetas | RN-30, RN-31 |
-| Lista 4º–10º | `4º │ Nome │ 2.360 pacotes │ + 2.300 etiquetas` | Na imagem a coluna de pacotes está coberta — ela existe (fala do dono) |
-| Linha de corte | "Para entrar no TOP 10: mais de 1.250 pacotes" | RN-25 (liga/desliga) |
+| Marca | Logo **Jasmine Dresses** (cabide + vestido de pétalas + nome cursivo) à esquerda; selo pequeno "Ponto de Coleta" com Loggi, J&T Express, Shopee e TikTok Shop à direita | Só no Telão; redesenhados em vetor (não são os arquivos oficiais) |
+| Título | Coroa, `RANKING DE` + `NOVEMBRO` | RN-03 |
+| Cards 1º–3º | Medalha com louro e coroa (ouro/prata/bronze) · nome · pacotes (grande) · painel de prêmio **desenhado**: envelope + quantidade, etiqueta + quantidade | RN-30, RN-31 |
+| Lista 4º–10º | `4º │ Nome │ 2.360 │ [etiqueta] +2.300` | Legenda PACOTES / ETIQUETAS uma vez, acima |
+| Faixa do Top 10 | Entre o 10º e o 11º: "Para entrar no TOP 10: mais de 1.180 pacotes" (sem linha de corte: "O TOP 10 GANHA PRÊMIO") | RN-25 |
+| Lista 11º–15º | Igual, **sem prêmio**, um pouco mais apagada | RN-24 |
 | Rodapé | Troféu + frase | RN-52 |
 
 Posições vazias (mês começando, menos de 10 clientes): linha com `—` discreta, não
@@ -61,16 +72,17 @@ some — o espaço vazio também convida a entrar.
 
 ### Direção visual
 
-- Fundo preto, dourado como acento único, prata/bronze só nas medalhas do 2º/3º.
-  **Menos espalhafatoso que o mockup**: sem envelopes e etiquetas flutuando nos cantos,
-  sem brilhos exagerados. Dourado é para o que importa (mês, 1º lugar, prêmios).
+- Quatro paletas (RN-53) com as mesmas chaves em `Telao/Paletas/*.xaml`; um acento para o que se
+  ganha (dourado nas escuras, verde-oliva no claro); prata/bronze só nas medalhas do 2º/3º.
+- **Animado, mas o texto manda** (mudou em 11/2026, a pedido do dono: "o ranking estava fraco"):
+  etiquetas caindo e brilhos ficam **atrás** dos cartões, translúcidos; os cartões são quase opacos.
 - Tipografia de display pesada e condensada para números; números com algarismos
   tabulares (não "dançam" quando mudam).
 - Tamanhos mínimos na superfície de referência de 1080 px de largura: posição/total da lista ≥ 44 px; nomes da
   lista ≥ 40 px; números dos cards ≥ 72 px.
 - Contraste texto/fundo ≥ 7:1 (lido de longe, com reflexo da loja).
-- Tokens (cores, fontes, tamanhos, raios, durações) em `Telao/TemaTelao.xaml` (os do Balcão
-  ficam em `Tema/Tema.xaml`); nada de cor solta em XAML de tela. Use a skill `interface-taste` para fechar a direção antes
+- Tokens (fontes, tamanhos, raios, durações, formas, metais) em `Telao/TemaTelao.xaml`; cores que
+  mudam com o fundo em `Telao/Paletas/` (os do Balcão ficam em `Tema/Tema.xaml`); nada de cor solta em XAML de tela. Use a skill `interface-taste` para fechar a direção antes
   de construir.
 
 ---

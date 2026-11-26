@@ -104,6 +104,7 @@ vermelho junto do campo e o **Salvar** só segue depois de acertar.
 - **Envelopes de segurança** do 1º, 2º e 3º.
 - **Frase do rodapé** (até 60 letras).
 - **"Para entrar no TOP 10"** ligado ou desligado.
+- **Fundo animado** do Telão: Preto e dourado, Verde Jasmine, Rosa noturno ou Claro. Vale na hora.
 - **Dias mostrando os campeões** (0 desliga; no máximo 31).
 
 ## Onde estão os dados
