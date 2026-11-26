@@ -56,6 +56,7 @@ dotnet build RemessaVip.slnx -warnaserror
 dotnet test  RemessaVip.slnx
 dotnet run   --project src/RemessaVip.App                       # dados reais em Documentos\RemessaVip
 dotnet run   --project src/RemessaVip.App -- --dados C:\RemessaVipTeste   # pasta de dados de teste
+dotnet run   --project src/RemessaVip.App -- --dados C:\RemessaVipTeste --renderizar C:\saida   # PNGs do Telão, sem janela
 dotnet publish src/RemessaVip.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publicar/
 ```
 

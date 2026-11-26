@@ -37,6 +37,13 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
   com uma tela "CAMPEÕES DE OUTUBRO" (Top 3 congelado, mesmos cards do pódio). Transição
   em fade de ~400 ms; nunca alterna enquanto uma animação de troca de posição está rodando.
 
+- **Abrir/fechar:** abre sozinho ao iniciar (configuração `telao.abrirAoIniciar`) e pelo botão
+  "Abrir/Fechar Telão" no topo do Balcão. Monitor: o configurado; se não houver, o primeiro que
+  não é o principal, preferindo um na vertical. Só com o monitor principal, abre como janela de
+  prévia redimensionável.
+- **Imagem sem janela:** `RemessaVip.App.exe --dados <pasta> --renderizar <saída>` gera
+  `telao-ranking.png` e `telao-campeoes.png` (1080×1920) sem abrir nada — para revisão e manual.
+
 ### Layout (de cima para baixo) — referência: mockup
 
 | Bloco | Conteúdo | Notas |
@@ -60,8 +67,8 @@ some — o espaço vazio também convida a entrar.
 - Tamanhos mínimos na superfície de referência de 1080 px de largura: posição/total da lista ≥ 44 px; nomes da
   lista ≥ 40 px; números dos cards ≥ 72 px.
 - Contraste texto/fundo ≥ 7:1 (lido de longe, com reflexo da loja).
-- Tokens (cores, fontes, tamanhos, raios) num único `Tema/Tema.xaml`; nada de cor
-  solta em XAML de tela. Use a skill `interface-taste` para fechar a direção antes
+- Tokens (cores, fontes, tamanhos, raios, durações) em `Telao/TemaTelao.xaml` (os do Balcão
+  ficam em `Tema/Tema.xaml`); nada de cor solta em XAML de tela. Use a skill `interface-taste` para fechar a direção antes
   de construir.
 
 ---

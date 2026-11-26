@@ -86,13 +86,15 @@ teclado; cliente novo ≤ 10 s; `ux-reviewer` passou.
 
 ## Fase 3 — Telão
 
-- [ ] `Tema/Tema.xaml` com os tokens (decidir a direção com `interface-taste` antes).
-- [ ] `TelaoWindow` em tela cheia no monitor escolhido, sem foco nem cursor; layout em
+- [x] `Telao/TemaTelao.xaml` com os tokens próprios do Telão (contraste ≥ 7:1 medido no arquivo).
+- [x] `TelaoWindow` em tela cheia no monitor escolhido, sem foco nem cursor; layout em
       superfície de referência 1080×1920 escalada proporcionalmente (P-08).
-- [ ] Cards 1º–3º, lista 4º–10º, linha de corte, rodapé — doc 03.
-- [ ] Tela "CAMPEÕES DE {MÊS}" alternando nos primeiros dias (RN-26).
-- [ ] Atualização ao vivo pelo evento do serviço; animação de troca de posição ≤ 600 ms.
-- [ ] Estados: mês vazio, menos de 10, nome longo, número grande (99.999).
+- [x] Cards 1º–3º, lista 4º–10º, linha de corte, rodapé — doc 03.
+- [x] Tela "CAMPEÕES DE {MÊS}" alternando nos primeiros dias (RN-26).
+- [x] Atualização ao vivo pelo evento do serviço; animação de troca de posição ≤ 600 ms.
+- [x] Estados: mês vazio, menos de 10, nome longo, número grande — conferidos em PNG gerado por `--renderizar`.
+- [x] Botão Abrir/Fechar Telão no Balcão; com um monitor só, o Telão abre como janela de prévia.
+- [ ] Conferir no monitor vertical de verdade: tela cheia, escala, legível a 3 m (teste manual do dono).
 
 **Pronto quando:** testado em janela simulada 1080×1920, 2160×3840 e 1200×1920, a 100%
 e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para ler o 10º?);
@@ -106,6 +108,7 @@ e 150% de escala; legível a 3 m (teste real: foto do monitor a 3 m, dá para le
 
 - [ ] Aba **Configurações** (monitor + "Identificar", regra de etiquetas com prévia,
       sacos, frase, linha de corte, dias de campeões, iniciar com Windows).
+- [ ] Limitar a frase do rodapé a ~60 caracteres no Balcão (no Telão ela cabe em 2 linhas e o resto vira "…").
 - [ ] Aba **Meses anteriores** + marcar entregue + exportar CSV (RN-33, RN-34).
 - [ ] Conferir o Telão no monitor real do dono e ajustar tamanhos (P-08).
 - [ ] Backup diário com retenção de 60 dias; restauração ao detectar arquivo inválido.

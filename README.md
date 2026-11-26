@@ -9,5 +9,5 @@ Ranking mensal de clientes para o balcão de uma agência de envio de pacotes.
 
 C# / .NET 10 / WPF. Dados em JSON em `Documentos\RemessaVip\`.
 
-**Situação:** Fases 0–2 concluídas (núcleo com 140 testes e janela Balcão); próxima é a Fase 3 (Telão).
+**Situação:** Fases 0–3 concluídas (núcleo com 154 testes, Balcão e Telão); próxima é a Fase 4 (operação na loja).
 Comece por [docs/00-LEIA-PRIMEIRO.md](docs/00-LEIA-PRIMEIRO.md).
