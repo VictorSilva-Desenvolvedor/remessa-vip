@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
+using RemessaVip.Core.Regras;
 
 namespace RemessaVip.App.Infra;
 
@@ -40,15 +41,33 @@ internal static class IdentificarMonitores
             ShowInTaskbar = false,
             ShowActivated = false,
             Topmost = true,
-            Background = Brushes.Black,
-            Content = new TextBlock
+            Background = (Brush)Application.Current.FindResource("Lateral"),
+            BorderBrush = (Brush)Application.Current.FindResource("Acento"),
+            BorderThickness = new Thickness(4),
+            Content = new StackPanel
             {
-                Text = numero.ToString(),
-                FontSize = 180,
-                FontWeight = FontWeights.Bold,
-                Foreground = Brushes.White,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "MONITOR",
+                        FontFamily = (FontFamily)Application.Current.FindResource("Fonte"),
+                        FontSize = 22,
+                        Foreground = (Brush)Application.Current.FindResource("TextoSuave"),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                    },
+                    new TextBlock
+                    {
+                        Text = numero.ToString(Formatacao.Cultura),
+                        FontFamily = (FontFamily)Application.Current.FindResource("FonteDisplay"),
+                        FontSize = 150,
+                        Foreground = (Brush)Application.Current.FindResource("OuroGradiente"),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(0, -16, 0, 0),
+                    },
+                },
             },
         };
 

@@ -126,10 +126,10 @@ public partial class App : Application
             }
 
             var hoje = DateOnly.FromDateTime(relogio.GetLocalNow().DateTime);
-            var resposta = MessageBox.Show(
-                PerguntaDaCopia(erro, dia, hoje),
-                "Remessa VIP — arquivo com problema", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.Yes);
-            if (resposta != MessageBoxResult.Yes)
+            var restaurar = Dialogo.Perguntar(
+                null, "Arquivo com problema", PerguntaDaCopia(erro, dia, hoje),
+                sim: "Voltar a cópia", nao: "Fechar sem mexer", tipo: TipoDeDialogo.Aviso);
+            if (!restaurar)
             {
                 return false;
             }
@@ -139,11 +139,12 @@ public partial class App : Application
                 // UX-04: só os arquivos estragados voltam; os bons ficam como estão.
                 var restaurados = Backup.Restaurar(_pastaDados, dia, relogio);
                 servico.Iniciar();
-                MessageBox.Show(
+                Dialogo.Mostrar(
+                    null, "Cópia de segurança restaurada",
                     $"Pronto: voltei só o que estava com problema ({string.Join(", ", restaurados)}) "
                     + $"para a cópia do começo do dia {dia:dd/MM/yyyy}. O resto ficou como estava.\n\n"
                     + "Confira o ranking: o que estava nesse arquivo e foi lançado depois da cópia precisa ser lançado de novo.",
-                    "Remessa VIP", MessageBoxButton.OK, MessageBoxImage.Information);
+                    TipoDeDialogo.Informacao);
                 return true;
             }
             catch (Exception falha) when (falha is DadosInvalidosException or FalhaAoGravarException or IOException
@@ -193,7 +194,7 @@ public partial class App : Application
             : "O Windows não deixou mexer nos arquivos de dados (talvez estejam abertos em outro programa).";
 
     private static void Avisar(string texto) =>
-        MessageBox.Show(texto, "Remessa VIP não conseguiu abrir", MessageBoxButton.OK, MessageBoxImage.Error);
+        Dialogo.Mostrar(null, "O Remessa VIP não conseguiu abrir", texto, TipoDeDialogo.Erro);
 
 #if !DEBUG
     private void SincronizarInicioComWindows(bool ligar)
@@ -256,9 +257,10 @@ public partial class App : Application
             // Erro antes de a janela abrir: sem janela o programa ficaria invisível segurando a
             // instância única. Anota, avisa e fecha.
             RegistroDeErros.Anotar(_pastaDados, e.Exception);
-            MessageBox.Show(
-                $"O Remessa VIP não conseguiu abrir. Detalhes em:\n{Path.Combine(_pastaDados, "erros.log")}",
-                "Remessa VIP", MessageBoxButton.OK, MessageBoxImage.Error);
+            AvisarComReserva(
+                "O Remessa VIP não conseguiu abrir",
+                $"Aconteceu um erro ao abrir. Os detalhes para quem cuida do computador ficam em:\n{Path.Combine(_pastaDados, "erros.log")}",
+                TipoDeDialogo.Erro);
             e.Handled = true;
             Shutdown(1);
             return;
@@ -267,11 +269,31 @@ public partial class App : Application
         RegistroDeErros.Anotar(_pastaDados, e.Exception);
 
         // Sem e.Exception.Message: texto técnico em inglês não ajuda o atendente. Ele vai para o erros.log.
-        MessageBox.Show(
+        AvisarComReserva(
+            "Erro inesperado",
             "Aconteceu um erro inesperado, mas o programa continua aberto.\n\n"
             + "Confira se o último lançamento aparece na lista \"Lançamentos de hoje\" e, se não aparecer, lance de novo. "
-            + $"Se o erro voltar, avise quem cuida do computador: os detalhes ficam em\n{_pastaDados}\\erros.log",
-            "Remessa VIP", MessageBoxButton.OK, MessageBoxImage.Warning);
+            + $"Se o erro voltar, avise quem cuida do computador: os detalhes ficam em\n{Path.Combine(_pastaDados, "erros.log")}",
+            TipoDeDialogo.Aviso);
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// Avisa com a caixa do programa; se ela mesma falhar (o erro pode estar justamente na tela),
+    /// cai na caixa do Windows para o aviso nunca se perder nem virar um laço de erros.
+    /// </summary>
+    private void AvisarComReserva(string titulo, string mensagem, TipoDeDialogo tipo)
+    {
+        try
+        {
+            Dialogo.Mostrar(MainWindow, titulo, mensagem, tipo);
+        }
+        catch (Exception falha) when (falha is InvalidOperationException or System.Windows.Markup.XamlParseException
+                                          or ResourceReferenceKeyNotFoundException)
+        {
+            RegistroDeErros.Anotar(_pastaDados, falha);
+            MessageBox.Show(mensagem, $"Remessa VIP — {titulo}", MessageBoxButton.OK,
+                tipo == TipoDeDialogo.Erro ? MessageBoxImage.Error : MessageBoxImage.Warning);
+        }
     }
 }

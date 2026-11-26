@@ -18,6 +18,8 @@ internal static class RenderizacaoDoTelao
 {
     public static int Gerar(string pastaDados, string pastaSaida)
     {
+        // Fechar as janelas desenhadas escondidas não pode encerrar o programa no meio do trabalho.
+        Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         try
         {
             var relogio = TimeProvider.System;
@@ -109,6 +111,39 @@ internal static class RenderizacaoDoTelao
 
         moldura.Child = null;
         janela.Close();
+
+        SalvarDialogo(
+            Infra.Dialogo.Criar(null, "Sair do Remessa VIP",
+                "Fechar o Remessa VIP?\n\nO ranking e o Telão param de atualizar até você abrir o programa de novo.",
+                Infra.TipoDeDialogo.Pergunta, "Fechar", "Continuar aberto", principalEhPerigoso: true),
+            Path.Combine(pastaSaida, "dialogo-sair.png"));
+        SalvarDialogo(
+            Infra.Dialogo.Criar(null, "Arquivo com problema",
+                "Um arquivo de dados está com problema e o programa não consegue abrir.\n\n"
+                + "O arquivo \"meses\\2026-11.json\" está com problema: formato inválido perto da linha 12.\n\n"
+                + "Posso voltar para a cópia de segurança de 26/11/2026?",
+                Infra.TipoDeDialogo.Aviso, "Voltar a cópia", "Fechar sem mexer", principalEhPerigoso: false),
+            Path.Combine(pastaSaida, "dialogo-backup.png"));
+        SalvarDialogo(
+            Infra.Dialogo.Criar(null, "Erro inesperado",
+                "Aconteceu um erro inesperado, mas o programa continua aberto.",
+                Infra.TipoDeDialogo.Erro, "OK", null, principalEhPerigoso: false),
+            Path.Combine(pastaSaida, "dialogo-erro.png"));
+    }
+
+    /// <summary>A caixa de diálogo desenhada sozinha (fundo transparente, com a sombra).</summary>
+    private static void SalvarDialogo(Infra.DialogoWindow dialogo, string arquivo)
+    {
+        var conteudo = (FrameworkElement)dialogo.Content;
+        dialogo.Content = null;
+        var moldura = new System.Windows.Controls.Border { Width = dialogo.Width, Child = conteudo };
+        moldura.SetValue(TextElement.ForegroundProperty, dialogo.Foreground);
+        moldura.SetValue(TextElement.FontFamilyProperty, dialogo.FontFamily);
+        moldura.SetValue(TextElement.FontSizeProperty, dialogo.FontSize);
+        moldura.Measure(new Size(dialogo.Width, double.PositiveInfinity));
+        var altura = (int)Math.Ceiling(moldura.DesiredSize.Height);
+        Desenhar(moldura, (int)dialogo.Width, altura, arquivo);
+        dialogo.Close();
     }
 
     private static void Desenhar(FrameworkElement elemento, int largura, int altura, string arquivo)

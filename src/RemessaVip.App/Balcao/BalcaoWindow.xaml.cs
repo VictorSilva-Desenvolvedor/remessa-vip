@@ -11,6 +11,7 @@ public partial class BalcaoWindow : Window
     {
         InitializeComponent();
         DataContext = viewModel;
+        Infra.BarraDeTitulo.Escurecer(this);
     }
 
     private BalcaoViewModel ViewModel => (BalcaoViewModel)DataContext;
@@ -61,13 +62,14 @@ public partial class BalcaoWindow : Window
         var pendente = ViewModel.Configuracoes.TemMudancas
             ? "\n\nAtenção: há mudanças na aba Configurações que NÃO foram salvas e serão perdidas."
             : "";
-        var resposta = MessageBox.Show(
+        var fechar = Infra.Dialogo.Perguntar(
             this,
-            $"Fechar o Remessa VIP?\n\nO ranking para de atualizar até abrir de novo.{pendente}",
-            "Remessa VIP",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question,
-            MessageBoxResult.No);
-        e.Cancel = resposta != MessageBoxResult.Yes;
+            "Sair do Remessa VIP",
+            $"Fechar o Remessa VIP?\n\nO ranking e o Telão param de atualizar até você abrir o programa de novo.{pendente}",
+            sim: "Fechar",
+            nao: "Continuar aberto",
+            tipo: pendente.Length > 0 ? Infra.TipoDeDialogo.Aviso : Infra.TipoDeDialogo.Pergunta,
+            simEhPerigoso: true);
+        e.Cancel = !fechar;
     }
 }

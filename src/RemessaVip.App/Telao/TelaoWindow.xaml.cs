@@ -36,6 +36,7 @@ public partial class TelaoWindow : Window
             Width = 540;
             Height = 990;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            BarraDeTitulo.Escurecer(this);
             return;
         }
 
