@@ -41,4 +41,10 @@ internal sealed class RepositorioQueFalha(IRepositorio real) : IRepositorio
         TalvezFalhar();
         real.SalvarConfiguracao(configuracao);
     }
+
+    public string SalvarExportacao(string nomeDoArquivo, string conteudo)
+    {
+        TalvezFalhar();
+        return real.SalvarExportacao(nomeDoArquivo, conteudo);
+    }
 }

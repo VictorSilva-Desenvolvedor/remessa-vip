@@ -76,5 +76,6 @@ internal static class RenderizacaoDoTelao
         public IReadOnlyList<Core.Dominio.Competencia> CompetenciasGravadas() => real.CompetenciasGravadas();
         public Core.Dominio.ConfiguracaoApp CarregarConfiguracao() => real.CarregarConfiguracao();
         public void SalvarConfiguracao(Core.Dominio.ConfiguracaoApp configuracao) { }
+        public string SalvarExportacao(string nomeDoArquivo, string conteudo) => nomeDoArquivo;
     }
 }

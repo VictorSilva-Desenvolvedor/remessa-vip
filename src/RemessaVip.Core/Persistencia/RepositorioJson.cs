@@ -128,6 +128,21 @@ public sealed class RepositorioJson(string pasta, TimeProvider relogio) : IRepos
         Gravar(ArquivoConfiguracao, new ArquivoDeConfiguracao(
             VersaoAtual, c.Telao, c.Premios, c.FraseRodape, c.MostrarLinhaDeCorte, c.DiasCampeoesMesAnterior, c.IniciarComWindows));
 
+    public string SalvarExportacao(string nomeDoArquivo, string conteudo)
+    {
+        var caminho = Path.Combine(Pasta, "exportacoes", nomeDoArquivo);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(caminho)!);
+            File.WriteAllText(caminho, conteudo, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            return caminho;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new FalhaAoGravarException($"Não consegui salvar \"{nomeDoArquivo}\". Se ele estiver aberto no Excel, feche e tente de novo.", e);
+        }
+    }
+
     private static string CaminhoDoMes(Competencia competencia) => Path.Combine(PastaMeses, $"{competencia}.json");
 
     private T? Ler<T>(string relativo)

@@ -268,6 +268,9 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
             throw new OperacaoInvalidaException("Use só números positivos.");
         }
 
+        Recusar(Validacoes.FraseDoRodape(configuracao.FraseRodape));
+        configuracao = configuracao with { FraseRodape = configuracao.FraseRodape.Trim() };
+
         lock (_trava)
         {
             repositorio.SalvarConfiguracao(configuracao);
@@ -291,6 +294,16 @@ public sealed class ServicoDeRanking(IRepositorio repositorio, TimeProvider relo
         lock (_trava)
         {
             return competencia == _mes.Competencia ? _mes : repositorio.CarregarMes(competencia);
+        }
+    }
+
+    /// <summary>RN-33: grava <c>exportacoes/resultado-AAAA-MM.csv</c> e devolve o caminho.</summary>
+    public string ExportarCsv(Competencia competencia)
+    {
+        lock (_trava)
+        {
+            var mes = competencia == _mes.Competencia ? _mes : repositorio.CarregarMes(competencia);
+            return repositorio.SalvarExportacao(ExportacaoCsv.NomeDoArquivo(competencia), ExportacaoCsv.Gerar(mes));
         }
     }
 

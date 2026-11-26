@@ -352,6 +352,34 @@ public sealed class ServicoDeRankingTests : IDisposable
     }
 
     [Fact]
+    public void RN52_frase_longa_demais_e_recusada_sem_gravar()
+    {
+        var servico = Iniciar();
+
+        var erro = Assert.Throws<OperacaoInvalidaException>(() =>
+            servico.AtualizarConfiguracao(servico.Configuracao with { FraseRodape = new string('x', 61) }));
+
+        Assert.Equal("A frase pode ter no máximo 60 letras.", erro.Message);
+        Assert.Equal(ConfiguracaoApp.FraseRodapePadrao, _disco.CarregarConfiguracao().FraseRodape);
+    }
+
+    [Fact]
+    public void RN33_exportar_csv_do_mes_encerrado_grava_em_exportacoes()
+    {
+        var servico = Iniciar();
+        servico.Lancar(servico.CadastrarCliente("Loja").Id, 300);
+        _relogio.SetUtcNow(Em(2026, 12, 1, 0, 0, 30).ToUniversalTime());
+        servico.VerificarVirada();
+
+        var caminho = servico.ExportarCsv(Novembro);
+
+        Assert.Equal(_pasta.Arquivo("exportacoes", "resultado-2026-11.csv"), caminho);
+        var bytes = File.ReadAllBytes(caminho);
+        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes[..3]);
+        Assert.Contains("1;Loja;300;300;1000;", File.ReadAllText(caminho));
+    }
+
+    [Fact]
     public void RN02_virada_encerra_o_mes_e_comeca_zerado()
     {
         var servico = Iniciar();

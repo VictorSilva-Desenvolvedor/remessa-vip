@@ -24,4 +24,7 @@ public interface IRepositorio
     ConfiguracaoApp CarregarConfiguracao();
 
     void SalvarConfiguracao(ConfiguracaoApp configuracao);
+
+    /// <summary>Grava um arquivo em <c>exportacoes/</c> (UTF-8 com BOM, abre direto no Excel) e devolve o caminho.</summary>
+    string SalvarExportacao(string nomeDoArquivo, string conteudo);
 }

@@ -24,6 +24,20 @@ public static class Validacoes
         return Competencia.De(data) != Competencia.De(agora) ? "Só dá para lançar em dias deste mês." : null;
     }
 
+    public const int TamanhoMaximoDaFrase = 60;
+
+    /// <summary>RN-52: a frase do rodapé cabe em até duas linhas do Telão.</summary>
+    public static string? FraseDoRodape(string frase)
+    {
+        var limpa = frase.Trim();
+        if (limpa.Length == 0)
+        {
+            return "Escreva a frase do rodapé.";
+        }
+
+        return limpa.Length > TamanhoMaximoDaFrase ? "A frase pode ter no máximo 60 letras." : null;
+    }
+
     /// <summary>RN-40 (preenchido, até 24 letras) e RN-42 (único entre ativos).</summary>
     public static string? NomeDeCliente(string nome, IEnumerable<Cliente> existentes, Guid? ignorarId)
     {
