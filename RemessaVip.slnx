@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RemessaVip.App/RemessaVip.App.csproj" />
+    <Project Path="src/RemessaVip.Core/RemessaVip.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RemessaVip.Core.Tests/RemessaVip.Core.Tests.csproj" />
+  </Folder>
+</Solution>
