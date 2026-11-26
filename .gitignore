@@ -16,3 +16,6 @@ RemessaVip-dados/
 
 # Instalador gerado (compartilhe o .exe; não versionar)
 instalador/saida/
+
+# Cache do Python (instalador/gerar-imagens.py)
+__pycache__/
