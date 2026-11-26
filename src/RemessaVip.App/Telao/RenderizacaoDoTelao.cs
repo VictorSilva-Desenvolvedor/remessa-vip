@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using RemessaVip.App.Infra;
 using RemessaVip.Core;
+using RemessaVip.Core.Dominio;
 using RemessaVip.Core.Persistencia;
 using RemessaVip.Core.Servicos;
 
@@ -20,6 +21,9 @@ internal static class RenderizacaoDoTelao
     {
         // Fechar as janelas desenhadas escondidas não pode encerrar o programa no meio do trabalho.
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+        // Imagem parada e igual toda vez: sem animação contínua (fundo, brilhos) nem entrada em cascata.
+        AnimacoesDoTelao.Ligadas = false;
         try
         {
             var relogio = TimeProvider.System;
@@ -32,8 +36,16 @@ internal static class RenderizacaoDoTelao
             viewModel.Atualizar(servico.Painel with { CampeoesDoMesAnterior = anterior });
 
             Directory.CreateDirectory(pastaSaida);
-            Salvar(new RankingDoTelaoView { DataContext = viewModel }, Path.Combine(pastaSaida, "telao-ranking.png"));
-            Salvar(new CampeoesDoTelaoView { DataContext = viewModel }, Path.Combine(pastaSaida, "telao-campeoes.png"));
+            var escolhido = servico.Configuracao.Telao.Fundo;
+            Salvar(new RankingDoTelaoView { DataContext = viewModel }, escolhido, Path.Combine(pastaSaida, "telao-ranking.png"));
+            Salvar(new CampeoesDoTelaoView { DataContext = viewModel }, escolhido, Path.Combine(pastaSaida, "telao-campeoes.png"));
+
+            // RN-53: o ranking em cada um dos quatro fundos, para comparar.
+            foreach (var fundo in Enum.GetValues<FundoDoTelao>())
+            {
+                Salvar(new RankingDoTelaoView { DataContext = viewModel }, fundo, Path.Combine(pastaSaida, $"telao-fundo-{fundo}.png"));
+            }
+
             SalvarBalcao(servico, relogio, pastaDados, viewModel, pastaSaida);
             return 0;
         }
@@ -44,26 +56,31 @@ internal static class RenderizacaoDoTelao
         }
     }
 
-    private static void Salvar(FrameworkElement tela, string arquivo)
+    private static void Salvar(FrameworkElement tela, FundoDoTelao fundo, string arquivo)
     {
         const int Largura = 1080;
         const int Altura = 1920;
 
-        // Mesmo fundo da janela de verdade.
-        var fundo = new System.Windows.Controls.Grid { Width = Largura, Height = Altura };
-        fundo.Resources.MergedDictionaries.Add(new ResourceDictionary
+        // Mesma montagem da janela de verdade: tema, paleta do fundo, fundo (parado) e a tela por cima.
+        var superficie = new System.Windows.Controls.Grid { Width = Largura, Height = Altura };
+        superficie.Resources.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri("pack://application:,,,/Telao/TemaTelao.xaml"),
         });
-        fundo.SetResourceReference(System.Windows.Controls.Panel.BackgroundProperty, "TFundo");
-        fundo.Children.Add(tela);
+        PaletasDoTelao.Aplicar(superficie, fundo);
+        superficie.Children.Add(new FundoAnimado());
+        superficie.Children.Add(tela);
 
-        fundo.Measure(new Size(Largura, Altura));
-        fundo.Arrange(new Rect(0, 0, Largura, Altura));
-        fundo.UpdateLayout();
+        superficie.Measure(new Size(Largura, Altura));
+        superficie.Arrange(new Rect(0, 0, Largura, Altura));
+        superficie.UpdateLayout();
+
+        // Dá vez às ligações de dados pendentes antes de desenhar.
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+        superficie.UpdateLayout();
 
         var bitmap = new RenderTargetBitmap(Largura, Altura, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(fundo);
+        bitmap.Render(superficie);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(bitmap));
         using var arquivoPng = File.Create(arquivo);

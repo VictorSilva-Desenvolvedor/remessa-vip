@@ -1,0 +1,75 @@
+<!-- Paleta do Telão "Claro" (RN-53). Claro: creme e rosa-chá, com verde-oliva nos prêmios.
+     Mesmas chaves das outras três: o Telão troca de paleta sem recriar as telas (DynamicResource).
+     Ao criar ou mudar uma chave, faça o mesmo nas outras três e confira o contraste (cabeçalho de TemaTelao.xaml). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Fundo da página e luzes que passeiam devagar -->
+    <LinearGradientBrush x:Key="TFundoPagina" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFAF5" Offset="0" />
+        <GradientStop Color="#FBE9E2" Offset="0.5" />
+        <GradientStop Color="#F6D8D0" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="TBrilhoA">
+        <GradientStop Color="#FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="TBrilhoB">
+        <GradientStop Color="#F3C3BD" Offset="0" />
+        <GradientStop Color="#00F3C3BD" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- Etiquetas caindo no fundo (já com transparência: ficam atrás dos cartões sem competir com o texto) -->
+    <SolidColorBrush x:Key="TEtiquetaA" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="TEtiquetaB" Color="#50E58C84" />
+    <SolidColorBrush x:Key="TEtiquetaC" Color="#40A7B27A" />
+    <SolidColorBrush x:Key="TEtiquetaDetalhe" Color="#50806050" />
+
+    <!-- Superfícies -->
+    <SolidColorBrush x:Key="TFundoCartao" Color="#F5FFFFFF" />
+    <SolidColorBrush x:Key="TFundoCartaoLider" Color="#FAFFFBF0" />
+    <SolidColorBrush x:Key="TFundoLinha" Color="#EDFFFFFF" />
+    <SolidColorBrush x:Key="TFundoLinhaFora" Color="#D9FFFFFF" />
+    <SolidColorBrush x:Key="TFundoPremio" Color="#F2FBF6EE" />
+    <SolidColorBrush x:Key="TFundoSelo" Color="#F2FFFFFF" />
+    <SolidColorBrush x:Key="TBordaCartao" Color="#E6C4BC" />
+    <SolidColorBrush x:Key="TBordaLinha" Color="#EBD3CC" />
+    <SolidColorBrush x:Key="TBordaPremio" Color="#D9C7A0" />
+    <SolidColorBrush x:Key="TBordaSelo" Color="#E6C4BC" />
+    <SolidColorBrush x:Key="TVaga" Color="#E6D2CC" />
+
+    <!-- Texto: cor principal = quem e quantos pacotes; acento (TOuro) = o que se ganha -->
+    <SolidColorBrush x:Key="TTexto" Color="#2E2A20" />
+    <SolidColorBrush x:Key="TTextoSuave" Color="#5E524A" />
+    <SolidColorBrush x:Key="TOuro" Color="#4B5A22" />
+    <LinearGradientBrush x:Key="TOuroTexto" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#B4436A" Offset="0" />
+        <GradientStop Color="#8C2B4F" Offset="0.5" />
+        <GradientStop Color="#6E1F3D" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Formas douradas (coroa, troféu, moldura do 1º) -->
+    <LinearGradientBrush x:Key="TOuroGradiente" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFE6A6" Offset="0" />
+        <GradientStop Color="#EBBB4A" Offset="0.55" />
+        <GradientStop Color="#9A6C16" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TBordaLider" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFE6A6" Offset="0" />
+        <GradientStop Color="#EBBB4A" Offset="0.4" />
+        <GradientStop Color="#B8860B" Offset="0.7" />
+        <GradientStop Color="#FFE6A6" Offset="1" />
+    </LinearGradientBrush>
+    <Color x:Key="TCorReflexo">#FFFFFF</Color>
+
+    <!-- Marca Jasmine Dresses -->
+    <LinearGradientBrush x:Key="TLogoTexto" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#6B3A2E" Offset="0" />
+        <GradientStop Color="#4B5A22" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TLogoCabide" Color="#B08A2E" />
+    <LinearGradientBrush x:Key="TLogoPetala" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F2A9A0" Offset="0" />
+        <GradientStop Color="#D9766E" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

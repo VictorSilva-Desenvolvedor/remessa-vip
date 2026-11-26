@@ -1,47 +1,37 @@
 <!--
-  Tokens do Telão (monitor vertical virado para o cliente, lido a 2–4 m).
-  Superfície de referência: 1080×1920; a janela escala proporcionalmente (P-08).
-  Direção: preto, um único acento dourado — mês, 1º lugar e PRÊMIOS; prata/bronze só nas medalhas.
-  Branco = quem e quantos pacotes; dourado = o que se ganha. Menos espalhafatoso que o mockup
-  (docs/03-telas.md). Cor, tamanho de fonte e medida de bloco moram AQUI; as telas só referenciam.
+  Tokens fixos do Telão (monitor vertical de 21", lido a 2–4 m). Superfície de referência 1080×1920;
+  a janela escala proporcionalmente (P-08). As CORES que mudam com o fundo escolhido (RN-53) moram nas
+  paletas (Telao/Paletas/*.xaml) e são lidas com DynamicResource; aqui ficam tamanho, fonte, forma,
+  metal das medalhas e duração.
 
-  Contraste (WCAG) medido — alvo ≥ 7:1 para texto:
-    sobre CorCartao (#141416):      Texto 16,4 · TextoSuave 7,5 · Ouro 10,3
-    sobre CorCartaoLider (#1A170F): Texto 16,0 · TextoSuave 7,3 · Ouro 10,0
-    sobre CorLinha (#111113):       Texto 16,9 · TextoSuave 7,7 · Ouro 10,5
-    sobre CorBrilho (#2A2214, centro do brilho do fundo): Texto 14,0 · OuroTextoFim 7,5
-    TextoMedalha sobre as medalhas: ouro ≥ 7,7 · prata 13,4 · bronze 7,9
-  (CorOuroEscuro só pinta formas — coroa/troféu/medalha —, nunca texto: 4,3:1 no fundo.)
+  Contraste (WCAG) medido nas quatro paletas — alvo ≥ 7:1 para texto sobre cartão/linha:
+    Preto e dourado: Texto 16,0+ · TextoSuave 7,3+ · Ouro 10,0+
+    Verde Jasmine:   Texto 13,3+ · TextoSuave 8,3+ · Ouro 9,3+
+    Rosa noturno:    Texto 14,8+ · TextoSuave 9,1+ · Ouro 10,6+
+    Claro:           Texto 13,8+ · TextoSuave 7,3+ · Ouro (verde-oliva) 7,3+ · Rosa 7,6+
+  Texto direto sobre o fundo (título, faixa do corte, rodapé) usa Texto/Ouro, nunca TextoSuave.
 
-  Orçamento vertical (superfície 1920 px) — a soma abaixo tem que fechar com folga:
-    margens 24+28 ............................... 52
-    cabeçalho (coroa, título, mês, faixa) ....... 336   TAlturaCabecalho (conteúdo ~316 + 20 de respiro)
-    pódio 228 + 204 + 204 + 3×14 de espaço ...... 678   TAlturaCartaoLider/TAlturaCartao/TMargemCartao
-    legenda da lista ............................. 44   TAlturaLegendaLista
-    lista 7 × (84 + 8) ........................... 644   TAlturaLinha/TMargemLinha
-    linha de corte (reservada, some sem pular) ... 52   TAlturaCorte
-    ───────────────────────────────────────────────
-    fixo ........................................ 1806
-    rodapé (sobra: 114) — frase em até 2 linhas (TAlturaMaxRodape 92) ⇒ folga de 22 px no pior caso
-    e ~68 px com a frase padrão (1 linha). Antes de aumentar qualquer bloco, subtraia daqui.
+  Orçamento vertical (superfície 1920 px) — a soma tem que fechar com folga:
+    margens 16+16 ................................... 32
+    marca (logo Jasmine + transportadoras) ......... 136   TAlturaMarca
+    título (coroa, RANKING DE, mês) ................ 196   TAlturaTitulo
+    pódio 196 + 172 + 172 + 3×12 ................... 576   TAlturaCartaoLider/TAlturaCartao/TMargemCartao
+    legenda da lista ............................... 34   TAlturaLegendaLista
+    4º–10º: 7 × (60 + 6) .......................... 462   TAlturaLinha/TMargemLinha
+    faixa do corte (entre o 10º e o 11º) ........... 44   TAlturaCorte
+    11º–15º: 5 × (60 + 6) ......................... 330
+    ─────────────────────────────────────────────────
+    fixo ........................................ 1810
+    rodapé (sobra: 110) — frase em até 2 linhas (TAlturaMaxRodape 80). Antes de crescer um bloco, tire daqui.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- Cores -->
-    <Color x:Key="TCorFundo">#0A0A0B</Color>
-    <Color x:Key="TCorBrilho">#2A2214</Color>
-    <Color x:Key="TCorCartao">#141416</Color>
-    <Color x:Key="TCorCartaoLider">#1A170F</Color>
-    <Color x:Key="TCorLinha">#111113</Color>
-    <Color x:Key="TCorBordaCartao">#4A4A52</Color>
-    <Color x:Key="TCorTexto">#F4F2EC</Color>
-    <Color x:Key="TCorTextoSuave">#ABA598</Color>
+    <!-- Metais das medalhas: iguais em todas as paletas (ouro é ouro em qualquer fundo) -->
     <Color x:Key="TCorOuro">#EBBB4A</Color>
     <Color x:Key="TCorOuroClaro">#FFE6A6</Color>
     <Color x:Key="TCorOuroEscuro">#9A6C16</Color>
-    <Color x:Key="TCorOuroTextoFim">#DDAC3F</Color>
     <Color x:Key="TCorPrata">#D3D7DE</Color>
     <Color x:Key="TCorPrataEscura">#7D838D</Color>
     <Color x:Key="TCorPrataBrilho">#FFFFFF</Color>
@@ -49,40 +39,8 @@
     <Color x:Key="TCorBronzeClaro">#F6C79E</Color>
     <Color x:Key="TCorBronzeEscuro">#7E4A24</Color>
     <Color x:Key="TCorTextoMedalha">#1E1608</Color>
-    <Color x:Key="TCorVaga">#2A2A2E</Color>
-    <Color x:Key="TCorAnelMedalha">#40FFFFFF</Color>
 
-    <SolidColorBrush x:Key="TFundoCartao" Color="{StaticResource TCorCartao}" />
-    <SolidColorBrush x:Key="TFundoCartaoLider" Color="{StaticResource TCorCartaoLider}" />
-    <SolidColorBrush x:Key="TFundoLinha" Color="{StaticResource TCorLinha}" />
-    <SolidColorBrush x:Key="TBordaCartao" Color="{StaticResource TCorBordaCartao}" />
-    <SolidColorBrush x:Key="TTexto" Color="{StaticResource TCorTexto}" />
-    <SolidColorBrush x:Key="TTextoSuave" Color="{StaticResource TCorTextoSuave}" />
-    <SolidColorBrush x:Key="TOuro" Color="{StaticResource TCorOuro}" />
-    <SolidColorBrush x:Key="TVaga" Color="{StaticResource TCorVaga}" />
     <SolidColorBrush x:Key="TTextoMedalha" Color="{StaticResource TCorTextoMedalha}" />
-    <SolidColorBrush x:Key="TAnelMedalha" Color="{StaticResource TCorAnelMedalha}" />
-
-    <!-- Brilho discreto atrás do cabeçalho. Termina em TCorFundo antes da borda da superfície
-         (RadiusX 0,6) para não deixar emenda com as faixas pretas de um monitor que não seja 9:16. -->
-    <RadialGradientBrush x:Key="TFundo" Center="0.5,0.08" GradientOrigin="0.5,0.08" RadiusX="0.6" RadiusY="0.55">
-        <GradientStop Color="{StaticResource TCorBrilho}" Offset="0" />
-        <GradientStop Color="{StaticResource TCorFundo}" Offset="1" />
-    </RadialGradientBrush>
-
-    <!-- Formas (coroa, troféu, borda da faixa): pode escurecer até OuroEscuro -->
-    <LinearGradientBrush x:Key="TOuroGradiente" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="{StaticResource TCorOuroClaro}" Offset="0" />
-        <GradientStop Color="{StaticResource TCorOuro}" Offset="0.55" />
-        <GradientStop Color="{StaticResource TCorOuroEscuro}" Offset="1" />
-    </LinearGradientBrush>
-
-    <!-- Texto em degradê (nome do mês): o pé da letra também passa de 7:1 sobre o brilho -->
-    <LinearGradientBrush x:Key="TOuroTexto" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="{StaticResource TCorOuroClaro}" Offset="0" />
-        <GradientStop Color="{StaticResource TCorOuro}" Offset="0.55" />
-        <GradientStop Color="{StaticResource TCorOuroTextoFim}" Offset="1" />
-    </LinearGradientBrush>
 
     <RadialGradientBrush x:Key="TMedalhaOuro" GradientOrigin="0.35,0.3">
         <GradientStop Color="{StaticResource TCorOuroClaro}" Offset="0" />
@@ -100,103 +58,125 @@
         <GradientStop Color="{StaticResource TCorBronzeEscuro}" Offset="1" />
     </RadialGradientBrush>
 
-    <SolidColorBrush x:Key="TBordaOuro" Color="{StaticResource TCorOuro}" />
+    <!-- Aro e folhas: degradê em diagonal (luz vindo de cima à esquerda) -->
+    <LinearGradientBrush x:Key="TAroOuro" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFF3C9" Offset="0" />
+        <GradientStop Color="{StaticResource TCorOuro}" Offset="0.45" />
+        <GradientStop Color="#7A520C" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TAroPrata" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFF" Offset="0" />
+        <GradientStop Color="#B9BEC6" Offset="0.45" />
+        <GradientStop Color="#5E636B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TAroBronze" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFDDBD" Offset="0" />
+        <GradientStop Color="{StaticResource TCorBronze}" Offset="0.45" />
+        <GradientStop Color="#5E3418" Offset="1" />
+    </LinearGradientBrush>
 
-    <!-- Tipografia: Bahnschrift vem com o Windows 10/11; condensada cabe nomes longos -->
+    <!-- Tipografia: Bahnschrift vem com o Windows 10/11; condensada cabe nomes longos.
+         Gabriola (Windows) é a letra cursiva da marca Jasmine Dresses. -->
     <FontFamily x:Key="TFonteDisplay">Bahnschrift SemiBold Condensed, Bahnschrift, Segoe UI</FontFamily>
     <FontFamily x:Key="TFonteTexto">Bahnschrift, Segoe UI</FontFamily>
+    <FontFamily x:Key="TFonteMarca">Gabriola, Segoe Script, Georgia</FontFamily>
 
     <!-- Mínimos (docs/03-telas.md, 1080 px de largura): posição/total da lista ≥ 44 · nome da lista ≥ 40 · número do cartão ≥ 72 -->
-    <sys:Double x:Key="TTamanhoTitulo">72</sys:Double>
-    <sys:Double x:Key="TTamanhoMes">136</sys:Double>
-    <sys:Double x:Key="TTamanhoSubtitulo">32</sys:Double>
-    <sys:Double x:Key="TTamanhoNomePodio">58</sys:Double>
-    <sys:Double x:Key="TTamanhoNomePodioLider">64</sys:Double>
-    <sys:Double x:Key="TTamanhoNumeroPodio">80</sys:Double>
-    <sys:Double x:Key="TTamanhoNumeroPodioLider">92</sys:Double>
-    <sys:Double x:Key="TTamanhoPremio">48</sys:Double>
-    <sys:Double x:Key="TTamanhoLegenda">28</sys:Double>
-    <sys:Double x:Key="TTamanhoConvite">44</sys:Double>
-    <sys:Double x:Key="TTamanhoMedalha">66</sys:Double>
-    <sys:Double x:Key="TTamanhoLinha">52</sys:Double>
-    <sys:Double x:Key="TTamanhoLegendaLista">26</sys:Double>
-    <sys:Double x:Key="TTamanhoCorte">36</sys:Double>
-    <sys:Double x:Key="TTamanhoCorteNumero">42</sys:Double>
-    <sys:Double x:Key="TTamanhoRodape">40</sys:Double>
+    <sys:Double x:Key="TTamanhoTitulo">52</sys:Double>
+    <sys:Double x:Key="TTamanhoMes">116</sys:Double>
+    <sys:Double x:Key="TTamanhoNomePodio">52</sys:Double>
+    <sys:Double x:Key="TTamanhoNomePodioLider">58</sys:Double>
+    <sys:Double x:Key="TTamanhoNumeroPodio">72</sys:Double>
+    <sys:Double x:Key="TTamanhoNumeroPodioLider">84</sys:Double>
+    <sys:Double x:Key="TTamanhoPremio">40</sys:Double>
+    <sys:Double x:Key="TTamanhoLegenda">22</sys:Double>
+    <sys:Double x:Key="TTamanhoConvite">40</sys:Double>
+    <sys:Double x:Key="TTamanhoMedalha">48</sys:Double>
+    <sys:Double x:Key="TTamanhoLinha">44</sys:Double>
+    <sys:Double x:Key="TTamanhoLegendaLista">22</sys:Double>
+    <sys:Double x:Key="TTamanhoCorte">24</sys:Double>
+    <sys:Double x:Key="TTamanhoCorteNumero">28</sys:Double>
+    <sys:Double x:Key="TTamanhoRodape">34</sys:Double>
+    <sys:Double x:Key="TTamanhoAcrescimo">40</sys:Double>
+    <sys:Double x:Key="TTamanhoMarcaJasmine">82</sys:Double>
+    <sys:Double x:Key="TTamanhoMarcaDresses">58</sys:Double>
 
     <!-- Alturas de linha fixas (a fonte condensada tem entrelinha folgada; fixar mantém o orçamento) -->
-    <sys:Double x:Key="TAlturaLinhaTitulo">72</sys:Double>
-    <sys:Double x:Key="TAlturaLinhaMes">120</sys:Double>
-    <sys:Double x:Key="TAlturaLinhaPremio">50</sys:Double>
-    <sys:Double x:Key="TAlturaLinhaRodape">46</sys:Double>
+    <sys:Double x:Key="TAlturaLinhaTitulo">50</sys:Double>
+    <sys:Double x:Key="TAlturaLinhaMes">100</sys:Double>
+    <sys:Double x:Key="TAlturaLinhaPremio">42</sys:Double>
+    <sys:Double x:Key="TAlturaLinhaRodape">40</sys:Double>
 
     <!-- Medidas de bloco (somam no orçamento vertical do cabeçalho deste arquivo) -->
-    <GridLength x:Key="TAlturaCabecalho">336</GridLength>
-    <GridLength x:Key="TAlturaLegendaLista">44</GridLength>
-    <GridLength x:Key="TAlturaCorte">52</GridLength>
-    <sys:Double x:Key="TAlturaCartaoLider">228</sys:Double>
-    <sys:Double x:Key="TAlturaCartao">204</sys:Double>
-    <sys:Double x:Key="TAlturaLinha">84</sys:Double>
-    <sys:Double x:Key="TAlturaMaxRodape">92</sys:Double>
-    <sys:Double x:Key="TLarguraMaxRodape">800</sys:Double>
+    <GridLength x:Key="TAlturaMarca">136</GridLength>
+    <GridLength x:Key="TAlturaTitulo">196</GridLength>
+    <GridLength x:Key="TAlturaLegendaLista">34</GridLength>
+    <sys:Double x:Key="TAlturaCorte">44</sys:Double>
+    <sys:Double x:Key="TAlturaCartaoLider">196</sys:Double>
+    <sys:Double x:Key="TAlturaCartao">172</sys:Double>
+    <sys:Double x:Key="TAlturaLinha">60</sys:Double>
+    <sys:Double x:Key="TAlturaMaxRodape">80</sys:Double>
+    <sys:Double x:Key="TLarguraMaxRodape">840</sys:Double>
     <sys:Double x:Key="TLarguraMaxConvite">860</sys:Double>
-    <sys:Double x:Key="TDiscoMedalha">148</sys:Double>
-    <sys:Double x:Key="TLarguraCoroa">88</sys:Double>
-    <sys:Double x:Key="TAlturaCoroa">60</sys:Double>
-    <sys:Double x:Key="TLarguraTrofeuRodape">72</sys:Double>
-    <sys:Double x:Key="TAlturaTrofeuRodape">60</sys:Double>
+    <sys:Double x:Key="TDiscoMedalha">150</sys:Double>
+    <sys:Double x:Key="TLarguraCoroa">72</sys:Double>
+    <sys:Double x:Key="TAlturaCoroa">44</sys:Double>
+    <sys:Double x:Key="TLarguraTrofeuRodape">60</sys:Double>
+    <sys:Double x:Key="TAlturaTrofeuRodape">50</sys:Double>
     <sys:Double x:Key="TLarguraTrofeuCampeoes">176</sys:Double>
     <sys:Double x:Key="TAlturaTrofeuCampeoes">147</sys:Double>
+    <sys:Double x:Key="TLarguraPainelPremio">300</sys:Double>
+    <sys:Double x:Key="TLarguraIconePremio">58</sys:Double>
+    <sys:Double x:Key="TAlturaIconePremio">40</sys:Double>
+    <sys:Double x:Key="TLarguraIconeLinha">40</sys:Double>
+    <sys:Double x:Key="TAlturaIconeLinha">26</sys:Double>
 
-    <!-- Colunas da lista 4º–10º: a legenda (PACOTES / ETIQUETAS) usa as mesmas larguras -->
-    <GridLength x:Key="TLarguraColunaPosicao">100</GridLength>
-    <GridLength x:Key="TLarguraColunaPacotes">170</GridLength>
-    <GridLength x:Key="TLarguraColunaEtiquetas">210</GridLength>
+    <!-- Colunas da lista 4º–15º: a legenda (PACOTES / PRÊMIO) usa as mesmas larguras -->
+    <GridLength x:Key="TLarguraColunaPosicao">86</GridLength>
+    <GridLength x:Key="TLarguraColunaPacotes">150</GridLength>
+    <GridLength x:Key="TLarguraColunaEtiquetas">220</GridLength>
 
     <!-- Espaços -->
-    <Thickness x:Key="TMargemPagina">40,24,40,28</Thickness>
-    <Thickness x:Key="TMargemPaginaCampeoes">40,0</Thickness>
-    <Thickness x:Key="TMargemCartao">0,0,0,14</Thickness>
-    <Thickness x:Key="TMargemLinha">0,0,0,8</Thickness>
-    <Thickness x:Key="TPreenchimentoCartao">28,0</Thickness>
-    <Thickness x:Key="TPreenchimentoLinha">28,0</Thickness>
-    <Thickness x:Key="TMargemBrilho">-28,0</Thickness>
-    <!-- Legenda da lista: preenchimento da linha (28) + borda da linha (1), para alinhar com as colunas -->
-    <Thickness x:Key="TMargemLegendaLista">29,0</Thickness>
-    <Thickness x:Key="TEspacoAoLadoDaMedalha">28,0,0,0</Thickness>
-    <Thickness x:Key="TMargemPremio">0,0,0,6</Thickness>
-    <Thickness x:Key="TMargemLegendaPremio">12,0,0,6</Thickness>
+    <Thickness x:Key="TMargemPagina">36,16,36,16</Thickness>
+    <Thickness x:Key="TMargemPaginaCampeoes">36,16,36,16</Thickness>
+    <Thickness x:Key="TMargemCartao">0,0,0,12</Thickness>
+    <Thickness x:Key="TMargemLinha">0,0,0,6</Thickness>
+    <Thickness x:Key="TPreenchimentoCartao">16,0,18,0</Thickness>
+    <Thickness x:Key="TPreenchimentoLinha">24,0</Thickness>
+    <Thickness x:Key="TPreenchimentoPremio">14,8</Thickness>
+    <!-- Legenda da lista: preenchimento da linha (24) + borda da linha (1), para alinhar com as colunas -->
+    <Thickness x:Key="TMargemLegendaLista">25,0</Thickness>
+    <Thickness x:Key="TEspacoAoLadoDaMedalha">14,0,12,0</Thickness>
+    <Thickness x:Key="TMargemLegendaPremio">10,0,0,5</Thickness>
+    <Thickness x:Key="TMargemIconePremio">0,0,12,0</Thickness>
+    <Thickness x:Key="TMargemIconeLinha">0,0,10,0</Thickness>
     <Thickness x:Key="TMargemNomeNaLinha">0,0,16,0</Thickness>
-    <Thickness x:Key="TMargemTitulo">0,4,0,0</Thickness>
-    <Thickness x:Key="TMargemFaixa">0,6,0,0</Thickness>
-    <Thickness x:Key="TPreenchimentoFaixa">48,6</Thickness>
-    <Thickness x:Key="TMargemLegendaColuna">0,0,0,6</Thickness>
-    <Thickness x:Key="TEspacoDoTrofeuRodape">24,0,0,0</Thickness>
-    <Thickness x:Key="TEspacoTituloCampeoes">0,32,0,0</Thickness>
-    <Thickness x:Key="TEspacoPodioCampeoes">0,72,0,0</Thickness>
-    <Thickness x:Key="TEspacoConviteCampeoes">0,56,0,0</Thickness>
-    <Thickness x:Key="TBordaDoCartao">3</Thickness>
-    <Thickness x:Key="TBordaDoCartaoLider">4</Thickness>
+    <Thickness x:Key="TMargemLegendaColuna">0,0,0,4</Thickness>
+    <Thickness x:Key="TEspacoDoTrofeuRodape">20,0,0,0</Thickness>
+    <Thickness x:Key="TEspacoTituloCampeoes">0,24,0,0</Thickness>
+    <Thickness x:Key="TEspacoPodioCampeoes">0,56,0,0</Thickness>
+    <Thickness x:Key="TEspacoConviteCampeoes">0,48,0,0</Thickness>
+    <Thickness x:Key="TPreenchimentoFaixaCorte">28,4</Thickness>
+    <Thickness x:Key="TBordaDoCartao">2</Thickness>
+    <Thickness x:Key="TBordaDoCartaoLider">3</Thickness>
     <Thickness x:Key="TBordaDaLinha">1</Thickness>
     <Thickness x:Key="TBordaDaFaixa">2</Thickness>
-    <sys:Double x:Key="TEspessuraAnelMedalha">2</sys:Double>
-    <sys:Double x:Key="TEspessuraAroVaga">3</sys:Double>
-    <Thickness x:Key="TMargemAnelMedalha">10</Thickness>
 
-    <CornerRadius x:Key="TRaioCartao">22</CornerRadius>
+    <CornerRadius x:Key="TRaioCartao">24</CornerRadius>
     <CornerRadius x:Key="TRaioLinha">16</CornerRadius>
-    <CornerRadius x:Key="TRaioFaixa">40</CornerRadius>
+    <CornerRadius x:Key="TRaioPremio">16</CornerRadius>
+    <CornerRadius x:Key="TRaioFaixa">22</CornerRadius>
 
-    <!-- Durações (≤ 600 ms, docs/03-telas.md) e deslocamento da subida -->
-    <Duration x:Key="TDuracaoSubida">0:0:0.5</Duration>
-    <Duration x:Key="TDuracaoDestaque">0:0:0.6</Duration>
-    <Duration x:Key="TDuracaoTroca">0:0:0.4</Duration>
-    <sys:Double x:Key="TSubidaCartao">70</sys:Double>
-    <sys:Double x:Key="TSubidaLinha">50</sys:Double>
-    <sys:Double x:Key="TEscalaDestaque">1.2</sys:Double>
-    <sys:Double x:Key="TOpacidadeDestaque">0.22</sys:Double>
-    <sys:Double x:Key="TOpacidadeSubida">0.3</sys:Double>
+    <!-- Durações. Destaques pontuais curtos; a troca de posição é longa de propósito (vê-se de longe quem subiu) -->
+    <Duration x:Key="TDuracaoDestaque">0:0:0.7</Duration>
+    <Duration x:Key="TDuracaoAcrescimo">0:0:1.8</Duration>
+    <Duration x:Key="TDuracaoTroca">0:0:0.6</Duration>
+    <Duration x:Key="TDuracaoPulso">0:0:2.4</Duration>
+    <Duration x:Key="TDuracaoFlutuar">0:0:2.6</Duration>
+    <sys:Double x:Key="TEscalaDestaque">1.18</sys:Double>
+    <sys:Double x:Key="TOpacidadeDestaque">0.3</sys:Double>
     <sys:Double x:Key="TOpacidadeVaga">0.7</sys:Double>
+    <sys:Double x:Key="TOpacidadeForaDoPremio">0.9</sys:Double>
 
     <!-- Textos fixos do Telão. A tela de campeões troca TTextoVaga (DynamicResource) -->
     <sys:String x:Key="TTextoVaga">Posição livre · pode ser você</sys:String>
@@ -206,18 +186,18 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
-    <!-- Legenda ao lado de um número ("envelopes de segurança", "etiquetas") -->
+    <!-- Legenda ao lado de um número ("envelopes", "etiquetas") -->
     <Style x:Key="TLegenda" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource TFonteTexto}" />
         <Setter Property="FontSize" Value="{StaticResource TTamanhoLegenda}" />
-        <Setter Property="Foreground" Value="{StaticResource TTextoSuave}" />
+        <Setter Property="Foreground" Value="{DynamicResource TTextoSuave}" />
     </Style>
 
     <!-- Cabeçalho das duas telas: título em duas linhas (RANKING DE / mês) -->
     <Style x:Key="TTitulo" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource TFonteDisplay}" />
         <Setter Property="FontSize" Value="{StaticResource TTamanhoTitulo}" />
-        <Setter Property="Foreground" Value="{StaticResource TTexto}" />
+        <Setter Property="Foreground" Value="{DynamicResource TTexto}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="LineHeight" Value="{StaticResource TAlturaLinhaTitulo}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
@@ -225,23 +205,10 @@
     <Style x:Key="TMes" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource TFonteDisplay}" />
         <Setter Property="FontSize" Value="{StaticResource TTamanhoMes}" />
-        <Setter Property="Foreground" Value="{StaticResource TOuroTexto}" />
+        <Setter Property="Foreground" Value="{DynamicResource TOuroTexto}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="LineHeight" Value="{StaticResource TAlturaLinhaMes}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
-    </Style>
-    <Style x:Key="TFaixaSubtitulo" TargetType="Border">
-        <Setter Property="BorderBrush" Value="{StaticResource TOuro}" />
-        <Setter Property="BorderThickness" Value="{StaticResource TBordaDaFaixa}" />
-        <Setter Property="CornerRadius" Value="{StaticResource TRaioFaixa}" />
-        <Setter Property="Padding" Value="{StaticResource TPreenchimentoFaixa}" />
-        <Setter Property="Margin" Value="{StaticResource TMargemFaixa}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
-    <Style x:Key="TTextoDaFaixa" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource TFonteTexto}" />
-        <Setter Property="FontSize" Value="{StaticResource TTamanhoSubtitulo}" />
-        <Setter Property="Foreground" Value="{StaticResource TTexto}" />
     </Style>
 
     <!-- Coroa e troféu desenhados em vetor (sem imagem) -->
@@ -250,7 +217,72 @@
 
     <!-- B-02: seta de "subiu hoje" -->
     <Geometry x:Key="TSetaSubida">M 0,10 L 6,0 L 12,10 Z</Geometry>
-    <sys:Double x:Key="TLarguraSeta">30</sys:Double>
-    <sys:Double x:Key="TLarguraSetaLinha">26</sys:Double>
-    <Thickness x:Key="TMargemSeta">0,0,14,0</Thickness>
+    <sys:Double x:Key="TLarguraSeta">28</sys:Double>
+    <sys:Double x:Key="TLarguraSetaLinha">24</sys:Double>
+    <Thickness x:Key="TMargemSeta">0,0,12,0</Thickness>
+
+    <!-- Etiqueta (a mesma forma cai no fundo e marca o prêmio): corpo com ponta, furo e código de barras -->
+    <Geometry x:Key="TEtiqueta">F0 M 24,0 L 100,0 A 8,8 0 0 1 108,8 L 108,56 A 8,8 0 0 1 100,64 L 24,64 L 0,32 Z M 13,32 A 7,7 0 1 0 27,32 A 7,7 0 1 0 13,32 Z</Geometry>
+    <Geometry x:Key="TEtiquetaBarras">M 42,16 h 5 v 32 h -5 Z M 51,16 h 2 v 32 h -2 Z M 57,16 h 6 v 32 h -6 Z M 67,16 h 2 v 32 h -2 Z M 73,16 h 4 v 32 h -4 Z M 81,16 h 2 v 32 h -2 Z M 87,16 h 6 v 32 h -6 Z</Geometry>
+
+    <!-- Ícone de prêmio: envelope de segurança (aba, fita adesiva e etiqueta de endereço) -->
+    <DrawingImage x:Key="TIconeEnvelope">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Geometry="M 6,0 H 134 A 6,6 0 0 1 140,6 V 90 A 6,6 0 0 1 134,96 H 6 A 6,6 0 0 1 0,90 V 6 A 6,6 0 0 1 6,0 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FFFFFF" Offset="0" />
+                            <GradientStop Color="#E9E4F2" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#8F86A8" Thickness="3" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <!-- Aba -->
+                <GeometryDrawing Brush="#D9D2EA" Geometry="M 2,4 L 70,46 L 138,4 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#8F86A8" Thickness="3" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <!-- Fita de segurança -->
+                <GeometryDrawing Brush="#E8505B" Geometry="M 0,8 H 140 V 18 H 0 Z" />
+                <GeometryDrawing Brush="#FFFFFF" Geometry="M 10,11 h 8 v 4 h -8 Z M 26,11 h 8 v 4 h -8 Z M 42,11 h 8 v 4 h -8 Z M 90,11 h 8 v 4 h -8 Z M 106,11 h 8 v 4 h -8 Z M 122,11 h 8 v 4 h -8 Z" />
+                <!-- Etiqueta de endereço -->
+                <GeometryDrawing Brush="#FFFFFF" Geometry="M 78,58 H 128 V 86 H 78 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#B7AFCB" Thickness="2" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#8F86A8" Geometry="M 84,64 h 32 v 3 h -32 Z M 84,71 h 38 v 3 h -38 Z M 84,78 h 24 v 3 h -24 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Ícone de prêmio: etiqueta dourada com barbante -->
+    <DrawingImage x:Key="TIconeEtiqueta">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Geometry="M 20,32 C 8,18 2,8 10,2">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#C9962E" Thickness="3" StartLineCap="Round" EndLineCap="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Geometry="{StaticResource TEtiqueta}">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FFF0C2" Offset="0" />
+                            <GradientStop Color="{StaticResource TCorOuro}" Offset="0.55" />
+                            <GradientStop Color="#B8860B" Offset="1" />
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#8A6410" Thickness="2" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#5A420A" Geometry="{StaticResource TEtiquetaBarras}" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
 </ResourceDictionary>

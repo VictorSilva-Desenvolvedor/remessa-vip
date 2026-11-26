@@ -1,0 +1,84 @@
+<UserControl x:Class="RemessaVip.App.Telao.Transportadoras"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False" Focusable="False">
+
+    <!-- "Ponto de Coleta" com as transportadoras atendidas, pequeno, no canto de cima à direita (como na fachada).
+         Selos redesenhados em vetor com as cores de cada marca; não são os arquivos oficiais. Um reflexo passa
+         por eles em sequência de tempos em tempos. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="TemaTelao.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        <Style x:Key="Selo" TargetType="Border">
+            <Setter Property="Width" Value="128" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="3" />
+            <Setter Property="CornerRadius" Value="9" />
+            <!-- Contorno discreto: no fundo claro, o selo branco não some no painel branco -->
+            <Setter Property="BorderBrush" Value="#26000000" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style x:Key="Marca" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource TFundoSelo}" BorderBrush="{DynamicResource TBordaSelo}" BorderThickness="1"
+            CornerRadius="14" Padding="8,6,8,6">
+        <StackPanel>
+            <TextBlock Text="PONTO DE COLETA" HorizontalAlignment="Center" Margin="0,0,0,3"
+                       FontFamily="{StaticResource TFonteTexto}" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TTexto}" />
+            <UniformGrid Columns="2">
+                <!-- Loggi -->
+                <Border x:Name="SeloLoggi" Style="{StaticResource Selo}" Background="#FFFFFF">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Path Width="20" Height="20" Stretch="Uniform" Fill="#1E8AE6" VerticalAlignment="Center" Margin="0,0,5,0"
+                                  Data="M 10,2 C 15,2 19,6 19,11 C 19,16 15,20 10,20 L 3,20 L 5,16 C 2,14 1,12 1,11 C 1,6 5,2 10,2 Z" />
+                            <TextBlock Style="{StaticResource Marca}" Text="loggi" FontSize="21" Foreground="#1E8AE6" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <!-- J&T Express -->
+                <Border x:Name="SeloJeT" Style="{StaticResource Selo}" Background="#FFFFFF">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource Marca}" Text="J&amp;T" FontFamily="Segoe UI Black" FontStyle="Italic"
+                                   FontSize="20" Foreground="#E3262E" />
+                        <TextBlock Style="{StaticResource Marca}" Text="EXPRESS" FontStyle="Italic" FontSize="10"
+                                   Foreground="#E3262E" Margin="2,5,0,0" />
+                    </StackPanel>
+                </Border>
+                <!-- Shopee -->
+                <Border x:Name="SeloShopee" Style="{StaticResource Selo}" Background="#EE4D2D">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Grid Width="20" Height="22" VerticalAlignment="Center" Margin="0,0,5,0">
+                            <Path Stroke="#FFFFFF" StrokeThickness="2" Data="M 6,7 C 6,2 14,2 14,7" />
+                            <Path Fill="#FFFFFF" Data="M 2,7 L 18,7 L 17,21 L 3,21 Z" />
+                            <TextBlock Text="S" FontFamily="Segoe UI Black" FontSize="12" Foreground="#EE4D2D"
+                                       HorizontalAlignment="Center" Margin="0,6,0,0" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Marca}" Text="Shopee" FontSize="18" Foreground="#FFFFFF" />
+                    </StackPanel>
+                </Border>
+                <!-- TikTok Shop -->
+                <Border x:Name="SeloTikTok" Style="{StaticResource Selo}" Background="#111111" BorderBrush="#40FFFFFF">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Grid VerticalAlignment="Center" Margin="0,0,4,0">
+                            <TextBlock Text="♪" FontSize="22" FontWeight="Bold" Foreground="#25F4EE" Margin="0,0,2,2" />
+                            <TextBlock Text="♪" FontSize="22" FontWeight="Bold" Foreground="#FE2C55" Margin="2,2,0,0" />
+                            <TextBlock Text="♪" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" Margin="1,1,1,1" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Marca}" Text="TikTok Shop" FontSize="14" Foreground="#FFFFFF" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -13,83 +13,148 @@
 
     <!-- Superfície de referência 1080×1920 (docs/03-telas.md). O orçamento vertical, linha a linha,
          está no cabeçalho de TemaTelao.xaml; as alturas abaixo são os tokens dele. A última linha
-         (rodapé) pega o que sobrar e comporta a frase em até 2 linhas. -->
-    <Grid Margin="{StaticResource TMargemPagina}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="{StaticResource TAlturaCabecalho}" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="{StaticResource TAlturaLegendaLista}" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="{StaticResource TAlturaCorte}" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+         (rodapé) pega o que sobrar. Por cima de tudo, a camada "Festa" (etiquetas que estouram
+         quando alguém chega ao pódio). -->
+    <Grid x:Name="Raiz">
+        <Grid Margin="{StaticResource TMargemPagina}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{StaticResource TAlturaMarca}" />
+                <RowDefinition Height="{StaticResource TAlturaTitulo}" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="{StaticResource TAlturaLegendaLista}" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <!-- Cabeçalho -->
-        <StackPanel Grid.Row="0" HorizontalAlignment="Center">
-            <Path Data="{StaticResource TCoroa}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
-                  Width="{StaticResource TLarguraCoroa}" Height="{StaticResource TAlturaCoroa}" HorizontalAlignment="Center" />
-            <TextBlock Text="{Binding Titulo}" Style="{StaticResource TTitulo}" Margin="{StaticResource TMargemTitulo}" />
-            <TextBlock Text="{Binding Mes}" Style="{StaticResource TMes}" />
-            <Border Style="{StaticResource TFaixaSubtitulo}">
-                <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource TTextoDaFaixa}" />
-            </Border>
-        </StackPanel>
+            <!-- Marca da loja à esquerda; transportadoras pequenas à direita -->
+            <local:LogoJasmine Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <local:Transportadoras Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Center" />
 
-        <!-- 1º ao 3º -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Podio}" ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False" />
+            <!-- Título -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path x:Name="Coroa" Data="{StaticResource TCoroa}" Fill="{DynamicResource TOuroGradiente}" Stretch="Uniform"
+                      Width="{StaticResource TLarguraCoroa}" Height="{StaticResource TAlturaCoroa}" HorizontalAlignment="Center"
+                      RenderTransformOrigin="0.5,1">
+                    <Path.RenderTransform>
+                        <TranslateTransform x:Name="FlutuarCoroa" />
+                    </Path.RenderTransform>
+                </Path>
+                <TextBlock Text="{Binding Titulo}" Style="{StaticResource TTitulo}" Margin="0,4,0,0" />
+                <Grid HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Mes}" Style="{StaticResource TMes}" />
+                    <!-- Reflexo que passa pelas letras do mês (as letras servem de máscara) -->
+                    <TextBlock x:Name="ReflexoDoMes" Text="{Binding Mes}" Style="{StaticResource TMes}" IsHitTestVisible="False">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.3" MappingMode="RelativeToBoundingBox">
+                                <LinearGradientBrush.RelativeTransform>
+                                    <TranslateTransform x:Name="AndarReflexoDoMes" X="-1.2" />
+                                </LinearGradientBrush.RelativeTransform>
+                                <GradientStop Color="#00FFFFFF" Offset="0.35" />
+                                <GradientStop Color="#B0FFFFFF" Offset="0.5" />
+                                <GradientStop Color="#00FFFFFF" Offset="0.65" />
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                    </TextBlock>
+                </Grid>
+            </StackPanel>
 
-        <!-- Legenda das colunas da lista: uma vez só, nas mesmas larguras das linhas -->
-        <Grid Grid.Row="2" Margin="{StaticResource TMargemLegendaLista}" VerticalAlignment="Bottom">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="{StaticResource TLarguraColunaPosicao}" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="{StaticResource TLarguraColunaPacotes}" />
-                <ColumnDefinition Width="{StaticResource TLarguraColunaEtiquetas}" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="2" Text="PACOTES" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
-                       FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
-                       Foreground="{StaticResource TTextoSuave}" />
-            <TextBlock Grid.Column="3" Text="ETIQUETAS" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
-                       FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
-                       Foreground="{StaticResource TTextoSuave}" />
+            <!-- 1º ao 3º -->
+            <ItemsControl x:Name="ListaDoPodio" Grid.Row="2" ItemsSource="{Binding Podio}" ItemTemplate="{StaticResource TCartaoDoPodio}" Focusable="False" />
+
+            <!-- Legenda das colunas da lista: uma vez só, nas mesmas larguras das linhas -->
+            <Grid Grid.Row="3" Margin="{StaticResource TMargemLegendaLista}" VerticalAlignment="Bottom">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource TLarguraColunaPosicao}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="{StaticResource TLarguraColunaPacotes}" />
+                    <ColumnDefinition Width="{StaticResource TLarguraColunaEtiquetas}" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="2" Text="PACOTES" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
+                           FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
+                           Foreground="{DynamicResource TTexto}" />
+                <TextBlock Grid.Column="3" Text="ETIQUETAS" HorizontalAlignment="Right" Margin="{StaticResource TMargemLegendaColuna}"
+                           FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoLegendaLista}"
+                           Foreground="{DynamicResource TTexto}" />
+            </Grid>
+
+            <!-- 4º ao 10º (com prêmio) -->
+            <ItemsControl x:Name="ListaPremiada" Grid.Row="4" ItemsSource="{Binding Lista}" ItemTemplate="{StaticResource TLinhaDaLista}" Focusable="False" />
+
+            <!-- Faixa do Top 10 entre o 10º e o 11º. RN-25: com a linha de corte, diz quanto é preciso para entrar. -->
+            <Grid Grid.Row="5" Height="{StaticResource TAlturaCorte}" Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Height="2" VerticalAlignment="Center" Margin="0,0,14,0" Fill="{DynamicResource TOuro}" Opacity="0.7" />
+                <Rectangle Grid.Column="2" Height="2" VerticalAlignment="Center" Margin="14,0,0,0" Fill="{DynamicResource TOuro}" Opacity="0.7" />
+                <Border Grid.Column="1" BorderBrush="{DynamicResource TOuro}" BorderThickness="{StaticResource TBordaDaFaixa}"
+                        CornerRadius="{StaticResource TRaioFaixa}" Background="{DynamicResource TFundoCartao}"
+                        Padding="{StaticResource TPreenchimentoFaixaCorte}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Path x:Name="SetaDoCorte" Data="{StaticResource TSetaSubida}" Fill="{DynamicResource TOuro}" Stretch="Uniform"
+                              Width="18" Height="14" VerticalAlignment="Center" Margin="0,0,12,0" RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                                <TranslateTransform x:Name="PularSeta" />
+                            </Path.RenderTransform>
+                        </Path>
+                        <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoCorte}"
+                                   Foreground="{DynamicResource TTexto}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TemLinhaDeCorte}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                            <Run Text="Para entrar no TOP 10: mais de " />
+                            <Run Text="{Binding LinhaDeCorte, Mode=OneWay}" FontFamily="{StaticResource TFonteDisplay}"
+                                 Foreground="{DynamicResource TOuro}" FontSize="{StaticResource TTamanhoCorteNumero}" />
+                            <Run Text=" pacotes" />
+                        </TextBlock>
+                        <TextBlock Text="O TOP 10 GANHA PRÊMIO" VerticalAlignment="Center" FontFamily="{StaticResource TFonteTexto}"
+                                   FontSize="{StaticResource TTamanhoCorte}" Foreground="{DynamicResource TTexto}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TemLinhaDeCorte}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 11º ao 15º (sem prêmio, RN-24) -->
+            <ItemsControl x:Name="ListaQuaseLa" Grid.Row="6" ItemsSource="{Binding QuaseLa}" ItemTemplate="{StaticResource TLinhaDaLista}" Focusable="False" />
+
+            <!-- Rodapé (RN-52). A frase é configurável e sem limite: até 2 linhas, o resto vira reticências. -->
+            <Grid Grid.Row="7" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource TTrofeu}" Fill="{DynamicResource TOuroGradiente}" Stretch="Uniform"
+                      Width="{StaticResource TLarguraTrofeuRodape}" Height="{StaticResource TAlturaTrofeuRodape}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Rodape}" Margin="{StaticResource TEspacoDoTrofeuRodape}"
+                           MaxWidth="{StaticResource TLarguraMaxRodape}" MaxHeight="{StaticResource TAlturaMaxRodape}"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                           LineHeight="{StaticResource TAlturaLinhaRodape}" LineStackingStrategy="BlockLineHeight"
+                           FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoRodape}"
+                           Foreground="{DynamicResource TTexto}" VerticalAlignment="Center" />
+            </Grid>
         </Grid>
 
-        <!-- 4º ao 10º -->
-        <ItemsControl Grid.Row="3" ItemsSource="{Binding Lista}" ItemTemplate="{StaticResource TLinhaDaLista}" Focusable="False" />
-
-        <!-- RN-25: linha de corte (o espaço fica reservado para não pular o layout) -->
-        <TextBlock Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontFamily="{StaticResource TFonteTexto}" FontSize="{StaticResource TTamanhoCorte}"
-                   Foreground="{StaticResource TTextoSuave}">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding TemLinhaDeCorte}" Value="False">
-                            <Setter Property="Visibility" Value="Hidden" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-            <Run Text="Para entrar no TOP 10: mais de " />
-            <Run Text="{Binding LinhaDeCorte, Mode=OneWay}" FontFamily="{StaticResource TFonteDisplay}"
-                 Foreground="{StaticResource TOuro}" FontSize="{StaticResource TTamanhoCorteNumero}" />
-            <Run Text=" pacotes" />
-        </TextBlock>
-
-        <!-- Rodapé (RN-52). A frase é configurável e sem limite: até 2 linhas, o resto vira reticências. -->
-        <Grid Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Path Data="{StaticResource TTrofeu}" Fill="{StaticResource TOuroGradiente}" Stretch="Uniform"
-                  Width="{StaticResource TLarguraTrofeuRodape}" Height="{StaticResource TAlturaTrofeuRodape}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="{Binding Rodape}" Margin="{StaticResource TEspacoDoTrofeuRodape}"
-                       MaxWidth="{StaticResource TLarguraMaxRodape}" MaxHeight="{StaticResource TAlturaMaxRodape}"
-                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                       LineHeight="{StaticResource TAlturaLinhaRodape}" LineStackingStrategy="BlockLineHeight"
-                       FontFamily="{StaticResource TFonteDisplay}" FontSize="{StaticResource TTamanhoRodape}"
-                       Foreground="{StaticResource TTexto}" VerticalAlignment="Center" />
-        </Grid>
+        <Canvas x:Name="Festa" IsHitTestVisible="False" />
     </Grid>
 </UserControl>

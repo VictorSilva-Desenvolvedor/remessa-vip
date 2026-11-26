@@ -1,0 +1,61 @@
+<UserControl x:Class="RemessaVip.App.Telao.LogoJasmine"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RemessaVip.App.Telao"
+             IsHitTestVisible="False" Focusable="False">
+
+    <!-- Marca da loja redesenhada em vetor a partir da fachada: cabide dourado, vestido de pétalas rosa
+         e "Jasmine Dresses" em letra cursiva. Só aparece no Telão (o Balcão e o instalador continuam Remessa VIP).
+         As pétalas balançam e o nome brilha devagar. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="TemaTelao.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        <Geometry x:Key="Petala">M 0,0 C 8,12 10,40 0,58 C -10,40 -8,12 0,0 Z</Geometry>
+        <Style x:Key="PetalaDaSaia" TargetType="Path">
+            <Setter Property="Data" Value="{StaticResource Petala}" />
+            <Setter Property="Fill" Value="{DynamicResource TLogoPetala}" />
+            <Setter Property="Stroke" Value="{DynamicResource TLogoCabide}" />
+            <Setter Property="StrokeThickness" Value="1.2" />
+            <Setter Property="Canvas.Left" Value="56" />
+            <Setter Property="Canvas.Top" Value="76" />
+        </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal">
+        <Canvas x:Name="Desenho" Width="112" Height="136" VerticalAlignment="Center">
+            <!-- Cabide: gancho e ombros com voltinha nas pontas -->
+            <Path Stroke="{DynamicResource TLogoCabide}" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 56,30 L 56,22 C 56,16 63,15 63,9 C 63,3 58,0 54,1 C 50,2 48,5 49,8" />
+            <Path Stroke="{DynamicResource TLogoCabide}" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 56,30 C 44,32 30,36 18,46 C 13,50 15,56 21,53 M 56,30 C 68,32 82,36 94,46 C 99,50 97,56 91,53" />
+
+            <!-- Corpete: duas pétalas em V e uma no meio -->
+            <Path Fill="{DynamicResource TLogoPetala}" Data="M 56,76 C 47,66 39,56 36,44 C 47,48 55,58 56,76 Z" />
+            <Path Fill="{DynamicResource TLogoPetala}" Data="M 56,76 C 65,66 73,56 76,44 C 65,48 57,58 56,76 Z" />
+            <Path Fill="{DynamicResource TLogoPetala}" Opacity="0.85" Data="M 56,72 C 51,62 52,54 56,47 C 60,54 61,62 56,72 Z" />
+
+            <!-- Saia: leque de pétalas a partir da cintura (as de trás primeiro) -->
+            <Path Style="{StaticResource PetalaDaSaia}" Opacity="0.8"><Path.RenderTransform><RotateTransform x:Name="P1" Angle="46" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}" Opacity="0.8"><Path.RenderTransform><RotateTransform x:Name="P7" Angle="-46" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}" Opacity="0.9"><Path.RenderTransform><RotateTransform x:Name="P2" Angle="30" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}" Opacity="0.9"><Path.RenderTransform><RotateTransform x:Name="P6" Angle="-30" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}"><Path.RenderTransform><RotateTransform x:Name="P3" Angle="15" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}"><Path.RenderTransform><RotateTransform x:Name="P5" Angle="-15" /></Path.RenderTransform></Path>
+            <Path Style="{StaticResource PetalaDaSaia}"><Path.RenderTransform><RotateTransform x:Name="P4" Angle="0" /></Path.RenderTransform></Path>
+
+        </Canvas>
+
+        <Grid Margin="10,0,0,0" VerticalAlignment="Center">
+            <Grid.Effect>
+                <DropShadowEffect x:Name="Brilho" Color="#FFE6A6" BlurRadius="16" ShadowDepth="0" Opacity="0.35" />
+            </Grid.Effect>
+            <TextBlock Text="Jasmine" FontFamily="{StaticResource TFonteMarca}" FontSize="{StaticResource TTamanhoMarcaJasmine}"
+                       Foreground="{DynamicResource TLogoTexto}" Margin="0,-14,0,0" />
+            <TextBlock Text="Dresses" FontFamily="{StaticResource TFonteMarca}" FontSize="{StaticResource TTamanhoMarcaDresses}"
+                       Foreground="{DynamicResource TLogoTexto}" Margin="86,52,0,0" />
+        </Grid>
+    </StackPanel>
+</UserControl>

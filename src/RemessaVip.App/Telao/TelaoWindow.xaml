@@ -8,19 +8,20 @@
         d:DataContext="{d:DesignInstance Type=local:TelaoViewModel}"
         Title="Remessa VIP — Telão"
         ShowActivated="False"
-        Background="{DynamicResource TFundoJanela}">
+        Background="Black">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="TemaTelao.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <SolidColorBrush x:Key="TFundoJanela" Color="{StaticResource TCorFundo}" />
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- Desenhado em 1080×1920 e escalado para o monitor real; sobra vira faixa preta (P-08) -->
+    <!-- Desenhado em 1080×1920 e escalado para o monitor real; sobra vira faixa preta (P-08).
+         A paleta do fundo escolhido (RN-53) entra nos recursos de "Superficie" (PaletasDoTelao). -->
     <Viewbox Stretch="Uniform">
-        <Grid Width="1080" Height="1920" Background="{StaticResource TFundo}" ClipToBounds="True">
+        <Grid x:Name="Superficie" Width="1080" Height="1920" ClipToBounds="True">
+            <local:FundoAnimado />
             <local:RankingDoTelaoView x:Name="Ranking" />
             <local:CampeoesDoTelaoView x:Name="Campeoes" Opacity="0" />
         </Grid>

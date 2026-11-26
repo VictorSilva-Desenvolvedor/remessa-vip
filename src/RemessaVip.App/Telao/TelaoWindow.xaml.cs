@@ -18,15 +18,25 @@ public partial class TelaoWindow : Window
     internal TelaoWindow(TelaoViewModel viewModel, Monitores.Monitor? monitor)
     {
         InitializeComponent();
+        PaletasDoTelao.Aplicar(Superficie, viewModel.Fundo);
         DataContext = viewModel;
         _monitor = monitor;
-        viewModel.PropertyChanged += (_, e) =>
+
+        // O ViewModel vive mais que a janela: assina ao abrir e larga ao fechar.
+        void AoMudar(object? _, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(TelaoViewModel.MostrandoCampeoes))
             {
                 TrocarTela(viewModel.MostrandoCampeoes);
             }
-        };
+            else if (e.PropertyName == nameof(TelaoViewModel.Fundo))
+            {
+                PaletasDoTelao.Aplicar(Superficie, viewModel.Fundo);
+            }
+        }
+
+        viewModel.PropertyChanged += AoMudar;
+        Closed += (_, _) => viewModel.PropertyChanged -= AoMudar;
         MouseLeftButtonDown += (_, _) => Pegar();
         PreviewKeyDown += AoTeclar;
 
