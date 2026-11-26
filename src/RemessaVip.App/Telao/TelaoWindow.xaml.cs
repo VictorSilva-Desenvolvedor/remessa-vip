@@ -8,7 +8,8 @@ namespace RemessaVip.App.Telao;
 
 /// <summary>
 /// Janela do cliente. Com um monitor extra, ocupa-o inteiro, sem borda, sem cursor e sem nunca
-/// receber foco (regra de fronteira 5). Só com o monitor principal, abre como janela de prévia.
+/// receber foco sozinho (regra de fronteira 5); clicar nele e apertar ESC fecha. Só com o monitor
+/// principal, abre como janela de prévia.
 /// </summary>
 public partial class TelaoWindow : Window
 {
@@ -26,6 +27,8 @@ public partial class TelaoWindow : Window
                 TrocarTela(viewModel.MostrandoCampeoes);
             }
         };
+        MouseLeftButtonDown += (_, _) => Pegar();
+        PreviewKeyDown += AoTeclar;
 
         if (monitor is null)
         {
@@ -46,6 +49,30 @@ public partial class TelaoWindow : Window
             Monitores.NuncaAtivar(janela);
             Monitores.OcuparMonitor(janela, monitor);
         };
+    }
+
+    /// <summary>
+    /// Em tela cheia o Telão não recebe foco sozinho (clique sem querer não tira o teclado do Balcão).
+    /// Clicar nele é intenção: ele pega o teclado para o ESC funcionar.
+    /// </summary>
+    private void Pegar()
+    {
+        Activate();
+        Focus();
+        Keyboard.Focus(this);
+    }
+
+    /// <summary>ESC fecha o Telão. Qualquer outra tecla devolve o teclado ao Balcão.</summary>
+    private void AoTeclar(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        if (e.Key == Key.Escape)
+        {
+            Close();
+            return;
+        }
+
+        Application.Current.MainWindow?.Activate();
     }
 
     /// <summary>RN-26: troca suave (~400 ms) entre o ranking e os campeões do mês anterior.</summary>

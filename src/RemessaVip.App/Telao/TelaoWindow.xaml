@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:TelaoViewModel}"
         Title="Remessa VIP — Telão"
-        ShowActivated="False" Focusable="False"
+        ShowActivated="False"
         Background="{DynamicResource TFundoJanela}">
     <Window.Resources>
         <ResourceDictionary>

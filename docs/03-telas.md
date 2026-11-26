@@ -23,7 +23,9 @@ Duas janelas no mesmo programa. Cada uma no seu monitor.
 
 - Tela cheia, sem borda, sem barra de título, sem cursor, sempre no monitor escolhido
   nas configurações (lembrado entre aberturas).
-- Não recebe foco nem clique. Nunca mostra diálogo ou erro técnico (regra de
+- Não recebe foco sozinho: clique sem querer não tira o teclado do Balcão. **Clicar no Telão e
+  apertar ESC fecha o Telão** (outra tecla devolve o teclado ao Balcão). Reabrir pelo botão do Balcão.
+- Não reage a outro clique. Nunca mostra diálogo ou erro técnico (regra de
   fronteira 5 do CLAUDE.md). Se algo der errado, continua mostrando o último ranking válido.
 - Atualiza **no mesmo instante** do lançamento no Balcão.
 - Quando alguém muda de posição: animação curta (≤ 600 ms) da linha subindo e um
