@@ -48,7 +48,7 @@
                         </TextBlock.Style>
                     </TextBlock>
 
-                    <TextBlock Text="BUSCAR" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                    <TextBlock Text="BUSCAR" Style="{StaticResource Rotulo}" Margin="0,20,0,8" />
                     <TextBox Style="{StaticResource Campo}" Text="{Binding Filtro, UpdateSourceTrigger=PropertyChanged}"
                              MinHeight="40"
                              AutomationProperties.Name="Buscar cliente" />
@@ -69,7 +69,13 @@
                         </ListView.ItemContainerStyle>
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="Cliente" Width="240" DisplayMemberBinding="{Binding Nome}" />
+                                <GridViewColumn Header="Cliente" Width="240">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Nome}" ToolTip="{Binding Nome}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
                                 <GridViewColumn Width="150">
                                     <GridViewColumn.Header>
                                         <TextBlock Text="Neste mês" HorizontalAlignment="Right" />
@@ -137,7 +143,7 @@
                             </TextBox>
                         </DockPanel>
 
-                        <TextBlock Text="OBSERVAÇÃO (só aparece aqui)" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                        <TextBlock Text="OBSERVAÇÃO (só aparece aqui)" Style="{StaticResource Rotulo}" Margin="0,20,0,8" />
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Salvar"
                                     Margin="10,0,0,0" Command="{Binding SalvarObservacaoCommand}"
@@ -171,7 +177,7 @@
                             </TextBlock.Style>
                         </TextBlock>
 
-                        <TextBlock Text="LANÇAMENTOS NESTE MÊS" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                        <TextBlock Text="LANÇAMENTOS NESTE MÊS" Style="{StaticResource Rotulo}" Margin="0,20,0,8" />
                     </StackPanel>
 
                     <Grid>
@@ -189,14 +195,14 @@
                             </ListView.ItemContainerStyle>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="Quando" Width="120">
+                                    <GridViewColumn Header="Quando" Width="112">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding Quando}" Style="{StaticResource Numero}" HorizontalAlignment="Left" />
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
-                                    <GridViewColumn Width="90">
+                                    <GridViewColumn Width="72">
                                         <GridViewColumn.Header>
                                             <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
                                         </GridViewColumn.Header>
@@ -206,6 +212,7 @@
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
+                                    <!-- 190: cabe a confirmação "Cancelar? Sim Não" (~165 px + 12 de margem das células); a coluna do cartão tem ~380 px -->
                                     <GridViewColumn Header="" Width="190">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>

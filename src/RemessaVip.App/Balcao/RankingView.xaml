@@ -16,6 +16,16 @@
             </StackPanel>
             <ListView ItemsSource="{Binding Linhas}" BorderThickness="0"
                       AutomationProperties.Name="Ranking completo do mês">
+                <!-- Sem ninguém no ranking o "Resumo" já diz isso; o cabeçalho das colunas sozinho ficaria solto -->
+                <ListView.Style>
+                    <Style TargetType="ListView" BasedOn="{StaticResource {x:Type ListView}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Linhas.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.Style>
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
                         <Style.Triggers>
@@ -28,7 +38,9 @@
                 </ListView.ItemContainerStyle>
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Width="60">
+                        <!-- Larguras somam 920 px: cabem no cartão a 1280 px (936 de miolo; 924 se a barra de rolagem aparecer) e
+                             "Para subir" é a que cede, com reticências, quando a janela é estreita. -->
+                        <GridViewColumn Width="56">
                             <GridViewColumn.Header>
                                 <TextBlock Text="Pos." HorizontalAlignment="Right" />
                             </GridViewColumn.Header>
@@ -38,8 +50,14 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="Cliente" Width="260" DisplayMemberBinding="{Binding Cliente}" />
-                        <GridViewColumn Width="100">
+                        <GridViewColumn Header="Cliente" Width="236">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Cliente}" ToolTip="{Binding Cliente}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Width="88">
                             <GridViewColumn.Header>
                                 <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
                             </GridViewColumn.Header>
@@ -49,7 +67,7 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Width="100">
+                        <GridViewColumn Width="88">
                             <GridViewColumn.Header>
                                 <TextBlock Text="Etiquetas" HorizontalAlignment="Right" />
                             </GridViewColumn.Header>
@@ -59,7 +77,7 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Width="90">
+                        <GridViewColumn Width="72">
                             <GridViewColumn.Header>
                                 <TextBlock Text="Sacos" HorizontalAlignment="Right" />
                             </GridViewColumn.Header>
@@ -69,7 +87,13 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="Para subir uma posição" Width="340" DisplayMemberBinding="{Binding ParaPassar}" />
+                        <GridViewColumn Header="Para subir uma posição" Width="380">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ParaPassar}" ToolTip="{Binding ParaPassar}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                     </GridView>
                 </ListView.View>
             </ListView>

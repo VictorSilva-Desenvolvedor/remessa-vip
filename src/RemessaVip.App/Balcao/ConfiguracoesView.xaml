@@ -50,7 +50,9 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+        <!-- Barra por cima do conteúdo (RolagemSobreposta): com a barra do sistema os cartões encolhiam 17 px e deixavam
+             de alinhar com a faixa de aviso e com a barra do Salvar logo abaixo. -->
+        <ScrollViewer Grid.Row="0" Style="{StaticResource RolagemSobreposta}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

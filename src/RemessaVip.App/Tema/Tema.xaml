@@ -7,9 +7,17 @@
   no balcão e faz Balcão e Telão parecerem um produto só.
 
   Contraste medido (WCAG, alvo ≥ 4,5:1 para texto) sobre Superficie #18181B:
-  Texto 15,6:1 · TextoSuave 6,9:1 · Acento 9,6:1 · Sucesso 10,4:1 · Erro 7,8:1 · Aviso 10,8:1.
-  Sobre Fundo #0F0F11 e Selecao #26262B todos continuam ≥ 6:1. BordaForte 3,3:1 (contorno de
-  campo e botão, alvo 3:1). Texto do BotaoPrincipal (#17130A sobre Acento) 9,8:1.
+  Texto 14,9:1 · TextoSuave 6,9:1 · Acento 9,6:1 · Sucesso 10,2:1 · Erro 8,0:1 · Aviso 11,0:1.
+  Pior caso de cada cor de texto, entre todos os fundos do tema (Lateral, Fundo, Superficie,
+  Elevado, Selecao, Borda e as faixas AcentoFundo/SucessoFundo/ErroFundo/AvisoFundo):
+  Texto 12,0:1 · TextoSuave 5,6:1 (sobre Borda) · Acento 7,8:1 · Sucesso 8,2:1 · Erro 6,5:1 · Aviso 8,9:1.
+  BordaForte (contorno de campo, botão, caixa de marcar e polegar da rolagem) 3,4:1 sobre Superficie
+  e 3,1:1 sobre Elevado (alvo 3:1). Texto do BotaoPrincipal (#17130A sobre Acento) 9,8:1.
+  Desabilitado = Opacity 0,45: texto cai para ~3,8:1 (isento de contraste, mas ainda legível).
+  Selecao sobre Superficie é só 1,2:1: por isso a linha escolhida de uma lista leva também uma
+  barra dourada (LinhaDaLista), nunca só o fundo.
+  Aviso (#F3C65E) e Acento (#E8B84C) são quase o mesmo tom (1,15:1) de propósito: o aviso se
+  distingue pela forma (faixa com moldura), não pela cor.
 
   Fonte, tamanho e cor-base do texto NÃO vêm de um estilo implícito de TextBlock: um setter
   ali ganha de qualquer valor herdado e quebra Foreground/FontSize de botões e linhas de lista.
@@ -68,7 +76,8 @@
     </LinearGradientBrush>
 
     <!-- Tipografia: Bahnschrift (vem com o Windows 10/11), a mesma do Telão.
-         Escala: 13 rótulo · 15 texto · 18 destaque · 20 mensagem · 22 campo · 34 título -->
+         Escala: 13 rótulo · 15 texto · 18 destaque · 20 mensagem · 22 campo · 34 título.
+         Fora da escala, só o que é identidade ou navegação: 16 item da barra lateral, 25 marca, 26 número do resumo. -->
     <FontFamily x:Key="Fonte">Bahnschrift, Segoe UI</FontFamily>
     <FontFamily x:Key="FonteDisplay">Bahnschrift SemiBold Condensed, Bahnschrift, Segoe UI</FontFamily>
     <FontFamily x:Key="FonteIcones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -79,6 +88,8 @@
     <sys:Double x:Key="TamanhoMensagem">20</sys:Double>
     <sys:Double x:Key="TamanhoTitulo">34</sys:Double>
     <sys:Double x:Key="TamanhoNumeroResumo">26</sys:Double>
+    <sys:Double x:Key="TamanhoNavegacao">16</sys:Double>
+    <sys:Double x:Key="TamanhoMarca">25</sys:Double>
     <sys:Double x:Key="TamanhoIcone">16</sys:Double>
 
     <!-- Espaço e forma -->
@@ -137,6 +148,7 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Caixa" Property="Opacity" Value="0.45" />
+                            <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -190,7 +202,11 @@
         </Setter>
     </Style>
 
-    <!-- Ação principal: dourada, como o que se ganha no Telão. Uma por tela. -->
+    <!-- Ação principal: dourada, como o que se ganha no Telão. Uma por tela.
+         Foco: anel claro FORA do botão (2 px, com folga). A borda de dentro já é dourada como o
+         preenchimento, então trocá-la por creme (1,6:1 contra o dourado) quase não se notava.
+         Desabilitado: vira botão comum apagado; dourado a 45% ficava um marrom-oliva que ainda
+         parecia a ação principal. -->
     <Style x:Key="BotaoPrincipal" TargetType="Button" BasedOn="{StaticResource Botao}">
         <Setter Property="Background" Value="{StaticResource Acento}" />
         <Setter Property="Foreground" Value="{StaticResource TextoSobreAcento}" />
@@ -199,21 +215,31 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Caixa" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource RaioPequeno}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Anel" Margin="-4" CornerRadius="12" BorderThickness="2" BorderBrush="{StaticResource Texto}"
+                                Visibility="Collapsed" IsHitTestVisible="False" />
+                        <Border x:Name="Caixa" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource RaioPequeno}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Caixa" Property="Background" Value="{StaticResource AcentoClaro}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource AcentoClaro}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Texto}" />
-                            <Setter TargetName="Caixa" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Anel" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Caixa" Property="Opacity" Value="0.85" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Elevado}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource BordaForte}" />
                             <Setter TargetName="Caixa" Property="Opacity" Value="0.45" />
+                            <Setter Property="Foreground" Value="{StaticResource Texto}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -286,10 +312,12 @@
         <Setter Property="BorderBrush" Value="{StaticResource Borda}" />
     </Style>
 
-    <!-- Cabeçalho de coluna: mesmo papel do Rotulo, linha fina embaixo, sem o degradê do sistema. -->
+    <!-- Cabeçalho de coluna: mesmo papel do Rotulo, linha fina embaixo, sem o degradê do sistema.
+         Padding 4,6,8,6: o texto do cabeçalho começa 2 px à esquerda e termina 2 px mais à esquerda
+         do que o da célula (o algarismo tabular deixa folga), então isto casa a borda visível das duas. -->
     <Style TargetType="GridViewColumnHeader">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="6,6" />
+        <Setter Property="Padding" Value="4,6,8,6" />
         <Setter Property="FontSize" Value="{StaticResource TamanhoRotulo}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
@@ -306,7 +334,9 @@
         </Setter>
     </Style>
 
-    <!-- Linha de lista (ListView/GridView). -->
+    <!-- Linha de lista (ListView/GridView). A linha escolhida leva barra dourada à esquerda (como a
+         sugestão de cliente): Selecao sobre Superficie é só 1,2:1, o fundo sozinho não se enxerga.
+         Com o foco do teclado numa linha ainda não escolhida, a barra é creme. -->
     <Style x:Key="LinhaDaLista" TargetType="ListViewItem">
         <Setter Property="Foreground" Value="{StaticResource Texto}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -314,19 +344,27 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListViewItem">
-                    <Border x:Name="Caixa" Background="Transparent" Padding="{TemplateBinding Padding}"
-                            BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1"
-                            CornerRadius="0" SnapsToDevicePixels="True">
-                        <GridViewRowPresenter Content="{TemplateBinding Content}"
-                                              Columns="{TemplateBinding GridView.ColumnCollection}"
-                                              VerticalAlignment="Center" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Caixa" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1"
+                                CornerRadius="0" SnapsToDevicePixels="True">
+                            <GridViewRowPresenter Content="{TemplateBinding Content}"
+                                                  Columns="{TemplateBinding GridView.ColumnCollection}"
+                                                  VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" Margin="0,5,0,6" CornerRadius="2"
+                                Background="Transparent" IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Elevado}" />
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Barra" Property="Background" Value="{StaticResource Texto}" />
+                        </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Selecao}" />
+                            <Setter TargetName="Barra" Property="Background" Value="{StaticResource Acento}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -361,7 +399,8 @@
         </Setter>
     </Style>
 
-    <!-- Caixa de marcar: quadrado escuro, marca dourada. -->
+    <!-- Caixa de marcar: quadrado escuro, marca dourada. Foco: anel creme fora do quadrado (a troca de
+         borda sozinha não aparecia na caixa já marcada, que é dourada por inteiro). -->
     <Style TargetType="CheckBox">
         <Setter Property="FontFamily" Value="{StaticResource Fonte}" />
         <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
@@ -376,6 +415,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
+                        <Border x:Name="Anel" Margin="-4" CornerRadius="8" BorderThickness="2" BorderBrush="{StaticResource Texto}"
+                                VerticalAlignment="Center" Height="30" Visibility="Collapsed" IsHitTestVisible="False" />
                         <Border x:Name="Quadro" Width="22" Height="22" CornerRadius="5" VerticalAlignment="Center"
                                 Background="{StaticResource Elevado}" BorderBrush="{StaticResource BordaForte}" BorderThickness="2">
                             <Path x:Name="Marca" Data="M 2,7 L 6,11 L 13,2" Stroke="{StaticResource TextoSobreAcento}"
@@ -394,7 +435,7 @@
                             <Setter TargetName="Quadro" Property="BorderBrush" Value="{StaticResource TextoSuave}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Quadro" Property="BorderBrush" Value="{StaticResource Texto}" />
+                            <Setter TargetName="Anel" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45" />
@@ -505,6 +546,9 @@
         </Setter>
     </Style>
 
+    <!-- Campo da data: mesma caixa dos outros campos (raio, contorno, foco dourado) e o ícone de
+         calendário no tom do tema (o do Windows é uma figura colorida colada no alto do campo).
+         Os nomes PART_* são o contrato do DatePicker: não renomear. -->
     <Style TargetType="DatePicker">
         <Setter Property="Foreground" Value="{StaticResource Texto}" />
         <Setter Property="Background" Value="{StaticResource Elevado}" />
@@ -512,6 +556,426 @@
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="MinHeight" Value="40" />
         <Setter Property="Padding" Value="2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePicker">
+                    <Border x:Name="Caixa" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"
+                            CornerRadius="{StaticResource RaioPequeno}" SnapsToDevicePixels="True">
+                        <Grid x:Name="PART_Root">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Focusable="{TemplateBinding Focusable}"
+                                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                               VerticalContentAlignment="Center" />
+                            <Button x:Name="PART_Button" Grid.Column="1" Width="36" Focusable="False" Cursor="Hand"
+                                    AutomationProperties.Name="Abrir o calendário">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Fundo" Background="Transparent" CornerRadius="6">
+                                            <TextBlock Text="&#xE787;" FontFamily="{StaticResource FonteIcones}"
+                                                       FontSize="{StaticResource TamanhoIcone}" Foreground="{StaticResource TextoSuave}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Fundo" Property="Background" Value="{StaticResource Selecao}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding ElementName=Caixa}"
+                                   StaysOpen="False" AllowsTransparency="True" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Acento}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Caixa" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CalendarioItem" TargetType="CalendarItem">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarItem">
+                    <ControlTemplate.Resources>
+                        <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                            <TextBlock Text="{Binding}" Foreground="{StaticResource TextoSuave}" FontWeight="SemiBold"
+                                       FontSize="{StaticResource TamanhoRotulo}" Margin="0,4,0,6"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </DataTemplate>
+                        <ControlTemplate x:Key="SetaParaTras" TargetType="Button">
+                            <Border x:Name="Fundo" Background="Transparent" CornerRadius="6">
+                                <Path x:Name="Seta" Data="M 6,0 L 0,5 L 6,10 Z" Fill="{StaticResource TextoSuave}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fundo" Property="Background" Value="{StaticResource Selecao}" />
+                                    <Setter TargetName="Seta" Property="Fill" Value="{StaticResource Texto}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Seta" Property="Opacity" Value="0.35" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                        <ControlTemplate x:Key="SetaParaFrente" TargetType="Button">
+                            <Border x:Name="Fundo" Background="Transparent" CornerRadius="6">
+                                <Path x:Name="Seta" Data="M 0,0 L 6,5 L 0,10 Z" Fill="{StaticResource TextoSuave}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fundo" Property="Background" Value="{StaticResource Selecao}" />
+                                    <Setter TargetName="Seta" Property="Fill" Value="{StaticResource Texto}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Seta" Property="Opacity" Value="0.35" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                        <ControlTemplate x:Key="TituloDoMes" TargetType="Button">
+                            <Border x:Name="Fundo" Background="Transparent" CornerRadius="6" Padding="12,4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextElement.Foreground="{StaticResource Texto}" TextElement.FontWeight="SemiBold" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fundo" Property="Background" Value="{StaticResource Selecao}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Fundo" Property="Opacity" Value="0.6" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ControlTemplate.Resources>
+                    <Grid x:Name="PART_Root">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource RaioPequeno}"
+                                Padding="10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="PART_PreviousButton" Grid.Column="0" Width="34" Height="30" Focusable="False"
+                                        Template="{StaticResource SetaParaTras}" AutomationProperties.Name="Mês anterior" />
+                                <Button x:Name="PART_HeaderButton" Grid.Column="1" Focusable="False" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" Template="{StaticResource TituloDoMes}" />
+                                <Button x:Name="PART_NextButton" Grid.Column="2" Width="34" Height="30" Focusable="False"
+                                        Template="{StaticResource SetaParaFrente}" AutomationProperties.Name="Próximo mês" />
+                                <Grid x:Name="PART_MonthView" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0"
+                                      HorizontalAlignment="Center" Visibility="Visible">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                                <Grid x:Name="PART_YearView" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0"
+                                      HorizontalAlignment="Center" Visibility="Hidden">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <Rectangle x:Name="PART_DisabledVisual" Fill="{StaticResource Fundo}" Opacity="0.5"
+                                   Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Dia: realce no mouse, anel dourado no dia de hoje, preenchimento dourado no dia escolhido. -->
+    <Style x:Key="CalendarioDia" TargetType="CalendarDayButton">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="5" />
+        <Setter Property="MinHeight" Value="5" />
+        <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarDayButton">
+                    <Grid x:Name="Raiz" Margin="1">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="MouseOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Realce" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Realce" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected" />
+                                <VisualState x:Name="Selected">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Escolhido" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Texto" Storyboard.TargetProperty="(TextElement.Foreground)">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource TextoSobreAcento}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CalendarButtonFocusStates">
+                                <VisualState x:Name="CalendarButtonUnfocused" />
+                                <VisualState x:Name="CalendarButtonFocused">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Foco" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ActiveStates">
+                                <VisualState x:Name="Active" />
+                                <VisualState x:Name="Inactive">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Texto" Storyboard.TargetProperty="(TextElement.Foreground)">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource TextoSuave}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DayStates">
+                                <VisualState x:Name="RegularDay" />
+                                <VisualState x:Name="Today">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Hoje" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="BlackoutDayStates">
+                                <VisualState x:Name="NormalDay" />
+                                <VisualState x:Name="BlackoutDay">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Texto" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Realce" Background="{StaticResource Selecao}" CornerRadius="{StaticResource RaioPequeno}" Opacity="0" />
+                        <Border x:Name="Escolhido" Background="{StaticResource Acento}" CornerRadius="{StaticResource RaioPequeno}" Opacity="0" />
+                        <Border x:Name="Hoje" BorderBrush="{StaticResource Acento}" BorderThickness="1.5"
+                                CornerRadius="{StaticResource RaioPequeno}" Opacity="0" />
+                        <ContentPresenter x:Name="Texto" TextElement.Foreground="{StaticResource Texto}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Foco" BorderBrush="{StaticResource Texto}" BorderThickness="2"
+                                CornerRadius="{StaticResource RaioPequeno}" Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Mês e ano (visão de meses/anos do calendário). -->
+    <Style x:Key="CalendarioMesAno" TargetType="CalendarButton">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinWidth" Value="5" />
+        <Setter Property="MinHeight" Value="5" />
+        <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarButton">
+                    <Grid x:Name="Raiz" Margin="1">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="MouseOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Realce" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Realce" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Raiz" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="SelectionStates">
+                                <VisualState x:Name="Unselected" />
+                                <VisualState x:Name="Selected">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Escolhido" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Texto" Storyboard.TargetProperty="(TextElement.Foreground)">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource TextoSobreAcento}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="ActiveStates">
+                                <VisualState x:Name="Active" />
+                                <VisualState x:Name="Inactive">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Texto" Storyboard.TargetProperty="(TextElement.Foreground)">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{StaticResource TextoSuave}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CalendarButtonFocusStates">
+                                <VisualState x:Name="CalendarButtonUnfocused" />
+                                <VisualState x:Name="CalendarButtonFocused">
+                                    <Storyboard>
+                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Foco" Storyboard.TargetProperty="Visibility">
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                        </ObjectAnimationUsingKeyFrames>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Realce" Background="{StaticResource Selecao}" CornerRadius="{StaticResource RaioPequeno}" Opacity="0" />
+                        <Border x:Name="Escolhido" Background="{StaticResource Acento}" CornerRadius="{StaticResource RaioPequeno}" Opacity="0" />
+                        <ContentPresenter x:Name="Texto" TextElement.Foreground="{StaticResource Texto}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Foco" BorderBrush="{StaticResource Texto}" BorderThickness="2"
+                                CornerRadius="{StaticResource RaioPequeno}" Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Calendário aberto pelo campo da data. O modelo do Windows pinta tudo de claro com cores fixas
+         (dias da semana e setas em cinza-escuro), então não basta trocar Background: os modelos abaixo
+         refazem o calendário no tema. Nomes PART_* e nomes de estado (Today, Selected, Inactive...) são
+         o contrato do Calendar: não renomear. Dia fora do intervalo permitido fica apagado (Disabled).
+         Os três estilos internos entram pelas propriedades CalendarItemStyle/CalendarDayButtonStyle/
+         CalendarButtonStyle: o Calendar liga o Style desses elementos a elas e, com a propriedade vazia,
+         o estilo implícito do tema não era usado (ficava o modelo claro do Windows). -->
+    <Style TargetType="Calendar">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Background" Value="{StaticResource Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BordaForte}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource Fonte}" />
+        <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="CalendarItemStyle" Value="{StaticResource CalendarioItem}" />
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource CalendarioDia}" />
+        <Setter Property="CalendarButtonStyle" Value="{StaticResource CalendarioMesAno}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Calendar">
+                    <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                        <CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}"
+                                      Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Menu do botão direito nas caixas de texto (Recortar/Copiar/Colar): o do Windows é branco. -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Background" Value="{StaticResource Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BordaForte}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource Fonte}" />
+        <Setter Property="FontSize" Value="{StaticResource TamanhoTexto}" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Caixa" Background="Transparent" Margin="4,1" Padding="12,8" CornerRadius="6" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            <TextBlock x:Name="Atalho" Grid.Column="1" Text="{TemplateBinding InputGestureText}"
+                                       Foreground="{StaticResource TextoSuave}" FontSize="{StaticResource TamanhoRotulo}"
+                                       Margin="32,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Selecao}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Caixa" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="10,4" Background="{StaticResource Borda}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style TargetType="ToolTip">
@@ -521,15 +985,19 @@
         <Setter Property="Padding" Value="10,6" />
     </Style>
 
-    <!-- Barras de rolagem finas, no tom da superfície (as do sistema são claras). -->
+    <!-- Barras de rolagem finas, no tom da superfície (as do sistema são claras). O polegar usa
+         BordaForte inteiro (3,4:1 sobre Superficie; a 70% de opacidade caía para 2,2:1). -->
     <Style x:Key="PolegarDaRolagem" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="Polegar" Background="{StaticResource BordaForte}" CornerRadius="4" Opacity="0.7" />
+                    <Border x:Name="Polegar" Background="{StaticResource BordaForte}" CornerRadius="4" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Polegar" Property="Opacity" Value="1" />
+                            <Setter TargetName="Polegar" Property="Background" Value="{StaticResource TextoSuave}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Polegar" Property="Background" Value="{StaticResource Texto}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -548,9 +1016,12 @@
         </Setter>
     </Style>
 
+    <!-- MinWidth/MinHeight 0: sem isso a barra seguia a largura do sistema (17 px) e o Width abaixo não valia. -->
     <Style TargetType="ScrollBar">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Width" Value="10" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Width" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
@@ -571,7 +1042,7 @@
         <Style.Triggers>
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto" />
-                <Setter Property="Height" Value="10" />
+                <Setter Property="Height" Value="12" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
@@ -591,6 +1062,30 @@
                 </Setter>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Rolagem de página com a barra POR CIMA do conteúdo (não reserva coluna): quando a barra aparece,
+         os cartões não encolhem e continuam alinhados com as faixas e a barra de baixo. A barra fica
+         dentro do preenchimento dos cartões (22 px), longe do texto. -->
+    <Style x:Key="RolagemSobreposta" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Orientation="Vertical"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Coroa (a mesma do Telão), para a marca na barra lateral. -->

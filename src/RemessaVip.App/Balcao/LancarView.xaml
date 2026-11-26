@@ -10,13 +10,17 @@
              DataContextChanged="AoTrocarContexto">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MinWidth="400" />
+            <!-- 9* / 11*: a lista de hoje precisa de ~470 px para caber a confirmação "Cancelar? Sim Não" na linha -->
+            <ColumnDefinition Width="9*" MinWidth="400" />
             <ColumnDefinition Width="{StaticResource EspacoColunas}" />
-            <ColumnDefinition Width="*" MinWidth="460" />
+            <ColumnDefinition Width="11*" MinWidth="460" />
         </Grid.ColumnDefinitions>
 
-        <!-- Formulário: cliente → Enter → pacotes → Enter -->
-        <StackPanel Grid.Column="0">
+        <!-- Formulário: cliente → Enter → pacotes → Enter.
+             A rolagem é rede de segurança: com a lista de sugestões cheia (340 px) a coluna passa da altura
+             da janela de 800 px e cortava os botões e a mensagem; a barra fica por cima, sem mexer na largura. -->
+        <ScrollViewer Grid.Column="0" Style="{StaticResource RolagemSobreposta}">
+        <StackPanel>
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
                     <TextBlock Text="CLIENTE" Style="{StaticResource Rotulo}" />
@@ -86,7 +90,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="PACOTES" Style="{StaticResource Rotulo}" Margin="0,20,0,6" />
+                    <TextBlock Text="PACOTES" Style="{StaticResource Rotulo}" Margin="0,20,0,8" />
                     <TextBox x:Name="CampoPacotes" Style="{StaticResource CampoGrande}" MaxLength="4" Width="200"
                              HorizontalAlignment="Left"
                              Text="{Binding Pacotes, UpdateSourceTrigger=PropertyChanged}"
@@ -109,10 +113,12 @@
                     </TextBlock>
 
                     <!-- RN-11: esqueceu de lançar ontem -->
-                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <StackPanel Margin="0,16,0,0">
                         <!-- MinHeight 40: o alvo do clique é o controle inteiro, não só a caixinha -->
                         <CheckBox Content="Lançar em outro dia deste mês" IsChecked="{Binding OutroDia}" MinHeight="40" />
-                        <DatePicker Margin="12,0,0,0" MinWidth="150" SelectedDate="{Binding Dia}"
+                        <!-- Embaixo da caixa, alinhado ao texto dela (22 de quadro + 10 de espaço): ao lado, na coluna
+                             de 430 px, a data passava do preenchimento do cartão. -->
+                        <DatePicker Margin="32,0,0,0" Width="190" HorizontalAlignment="Left" SelectedDate="{Binding Dia}"
                                     DisplayDateStart="{Binding PrimeiroDiaDoMes, Mode=OneWay}"
                                     DisplayDateEnd="{Binding Hoje, Mode=OneWay}"
                                     Visibility="{Binding OutroDia, Converter={StaticResource SeVerdadeiro}}"
@@ -128,7 +134,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Resultado do lançamento (some sozinho em ~4 s) -->
+            <!-- Resultado do lançamento (some sozinho em ~6 s; aviso de desfeito/erro, ~8 s) -->
             <Border Margin="0,16,0,0"
                     Visibility="{Binding TemMensagem, Converter={StaticResource SeVerdadeiro}}">
                 <Border.Style>
@@ -158,6 +164,7 @@
                 </TextBlock>
             </Border>
         </StackPanel>
+        </ScrollViewer>
 
         <!-- Lançamentos de hoje -->
         <Border Grid.Column="2" Style="{StaticResource Cartao}">
@@ -179,7 +186,7 @@
                                 <!-- o botão Cancelar já dá altura à linha -->
                                 <Setter Property="Padding" Value="0,2" />
                                 <Style.Triggers>
-                                    <!-- Cancelado: texto suave (contraste mantido, 5,2:1+) em vez de Opacity, que o derrubava a ~2,7:1 -->
+                                    <!-- Cancelado: texto suave (contraste mantido, ≥ 5,5:1 em qualquer fundo do tema) em vez de Opacity, que o derrubava a ~2,7:1 -->
                                     <DataTrigger Binding="{Binding Cancelado}" Value="True">
                                         <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
                                     </DataTrigger>
@@ -195,8 +202,15 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Cliente" Width="140" DisplayMemberBinding="{Binding Cliente}" />
-                                <GridViewColumn Width="74">
+                                <!-- Nome longo: reticências em vez de corte seco; o nome inteiro vai na dica -->
+                                <GridViewColumn Header="Cliente" Width="140">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Cliente}" ToolTip="{Binding Cliente}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="70">
                                     <GridViewColumn.Header>
                                         <TextBlock Text="Pacotes" HorizontalAlignment="Right" />
                                     </GridViewColumn.Header>
@@ -206,7 +220,9 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="" Width="176">
+                                <!-- 190: a confirmação "Cancelar? Sim Não" mede ~165 px mais 12 de margem das células; com 176 o
+                                     "Não" saía cortado -->
+                                <GridViewColumn Header="" Width="190">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <!-- MinHeight = altura do botão (40, o alvo mínimo do projeto): linha cancelada (sem botão) não fica mais baixa -->

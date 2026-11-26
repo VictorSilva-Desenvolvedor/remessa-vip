@@ -18,16 +18,16 @@
                             IsEnabled="{Binding TemMeses}" KeyboardNavigation.TabIndex="2"
                             AutomationProperties.HelpText="Grava uma planilha com o resultado do mês escolhido" />
                     <ComboBox ItemsSource="{Binding Meses}" SelectedItem="{Binding Mes}" DisplayMemberPath="Texto"
-                              MinHeight="40" MaxWidth="320" HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                              MinHeight="40" MinWidth="220" MaxWidth="320" HorizontalAlignment="Left" VerticalContentAlignment="Center"
                               FontSize="{StaticResource TamanhoTexto}" IsEnabled="{Binding TemMeses}"
                               KeyboardNavigation.TabIndex="1"
                               AutomationProperties.Name="Mês encerrado" />
                 </DockPanel>
 
                 <TextBlock Text="{Binding Resumo}" FontSize="{StaticResource TamanhoDestaque}" FontWeight="SemiBold"
-                           Margin="0,16,0,0" TextWrapping="Wrap" />
+                           Margin="0,20,0,12" TextWrapping="Wrap" />
 
-                <DockPanel Margin="0,8,0,12" LastChildFill="False"
+                <DockPanel Margin="0,0,0,12" LastChildFill="False"
                            Visibility="{Binding TemMensagem, Converter={StaticResource SeVerdadeiro}}">
                     <TextBlock Text="{Binding Mensagem}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
                                AutomationProperties.LiveSetting="Polite">
@@ -66,6 +66,16 @@
                  botões das linhas ficam inalcançáveis pelo teclado) — mesmo arranjo da lista da aba Lançar. -->
             <ListView ItemsSource="{Binding Premiados}" BorderThickness="0" AutomationProperties.Name="Premiados do mês"
                       Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                <!-- Sem mês encerrado o "Resumo" já explica; o cabeçalho das colunas sozinho ficaria solto -->
+                <ListView.Style>
+                    <Style TargetType="ListView" BasedOn="{StaticResource {x:Type ListView}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Premiados.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.Style>
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource LinhaDaLista}">
                         <Setter Property="Focusable" Value="False" />
@@ -88,7 +98,13 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="Cliente" Width="240" DisplayMemberBinding="{Binding Nome}" />
+                        <GridViewColumn Header="Cliente" Width="240">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Nome}" ToolTip="{Binding Nome}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                         <GridViewColumn Width="100">
                             <GridViewColumn.Header>
                                 <TextBlock Text="Pacotes" HorizontalAlignment="Right" />

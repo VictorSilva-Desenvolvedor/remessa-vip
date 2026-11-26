@@ -20,7 +20,7 @@
         <!-- Foreground do TabItem é herdado pelo conteúdo da aba (árvore lógica): tem que ser o Texto. -->
         <Style x:Key="ItemDeNavegacao" TargetType="TabItem">
             <Setter Property="Foreground" Value="{StaticResource Texto}" />
-            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontSize" Value="{StaticResource TamanhoNavegacao}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -92,7 +92,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <Path Data="{StaticResource Coroa}" Fill="{StaticResource OuroGradiente}" Stretch="Uniform"
                                                   Width="30" Height="21" VerticalAlignment="Center" />
-                                            <TextBlock Text="REMESSA VIP" FontFamily="{StaticResource FonteDisplay}" FontSize="25"
+                                            <TextBlock Text="REMESSA VIP" FontFamily="{StaticResource FonteDisplay}" FontSize="{StaticResource TamanhoMarca}"
                                                        Margin="10,0,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="Balcão do atendente" Foreground="{StaticResource TextoSuave}"
@@ -174,7 +174,7 @@
                                                 <TextBlock Text="LÍDER" Style="{StaticResource Rotulo}" Margin="0,0,0,2" />
                                                 <TextBlock Text="{Binding ResumoLider}" FontFamily="{StaticResource FonteDisplay}"
                                                            FontSize="{StaticResource TamanhoNumeroResumo}" Foreground="{StaticResource Acento}"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding ResumoLider}" />
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
